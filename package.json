@@ -1,0 +1,22 @@
+{
+  "name": "sau-phone",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "concurrently --names \"web,voice\" -c \"cyan,green\" \"pnpm dev:web\" \"pnpm dev:voice\"",
+    "dev:web": "pnpm --dir apps/web dev",
+    "dev:voice": "uv run --directory apps/voice uvicorn app.main:create_app --factory --reload --host 0.0.0.0 --port 8000",
+    "check": "pnpm --dir apps/web check && uv run --directory apps/voice ruff check . && uv run --directory apps/voice ruff format --check . && uv run --directory apps/voice mypy app && uv run --directory apps/voice pytest",
+    "e2e": "pnpm --dir apps/web e2e",
+    "simulate": "uv run --directory apps/voice python -m app.tools.simulate",
+    "db:migrate": "uv run --directory apps/voice alembic upgrade head",
+    "seed": "uv run --directory apps/voice python -m app.tools.seed"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}
