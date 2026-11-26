@@ -106,6 +106,7 @@ Not used: GSAP, Barba.js, three.js, Redux, Zustand, TanStack Query (SSE + fetch 
 | python-ulid | | sortable ids |
 | loguru | (Pipecat already uses it) | structured logs with a masking filter |
 | pyyaml, jsonschema | | playbooks, contract tests |
+| python-multipart, tzdata | | FastAPI form-encoded Vobiz callbacks; IANA timezone data for `zoneinfo` on Windows |
 | google-genai | optional | Gemini verifier when `VERIFIER_PROVIDER=gemini` |
 | Dev: pytest, pytest-asyncio, respx, time-machine, ruff, mypy | | |
 

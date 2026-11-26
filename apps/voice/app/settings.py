@@ -1,0 +1,179 @@
+"""Application settings loaded from the repository-root .env file."""
+
+from __future__ import annotations
+
+from datetime import datetime, time
+from pathlib import Path
+from typing import Literal
+from zoneinfo import ZoneInfo
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+class Settings(BaseSettings):
+    """Typed voice service configuration mirroring .env.example."""
+
+    model_config = SettingsConfigDict(
+        env_file=REPO_ROOT / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    # Mode and safety
+    app_mode: Literal["demo", "live"] = "demo"
+    live_dial_enabled: bool = False
+    live_access_code: str = ""
+    admin_token: str = ""
+    app_secret: str = ""
+    allowlist_path: str = "data/allowlist.csv"
+    allow_non_indian_test_numbers: bool = False
+    max_parallel_calls: int = Field(default=8, ge=1)
+    max_concurrent_calls: int = Field(default=3, ge=1)
+    max_live_calls_per_day: int = Field(default=60, ge=1)
+    max_calls_per_shop_per_day: int = Field(default=3, ge=1)
+    max_hunts_per_ip_per_day: int = Field(default=20, ge=1)
+    call_ring_timeout_s: int = Field(default=20, ge=5)
+    call_max_duration_s: int = Field(default=90, ge=15)
+    line_wait_max_s: int = Field(default=60, ge=5)
+    hunt_max_duration_s: int = Field(default=300, ge=30)
+    dial_interval_ms: int = Field(default=1100, ge=0)
+    call_window_start: str = "09:00"
+    call_window_end: str = "21:30"
+    tz_name: str = "Asia/Kolkata"
+    transcript_retention_days: int = Field(default=7, ge=1)
+    hunt_retention_days: int = Field(default=30, ge=1)
+    demo_speed: float = Field(default=1.0, gt=0)
+
+    # Voice service
+    voice_host: str = "0.0.0.0"
+    voice_port: int = Field(default=8000, ge=1, le=65535)
+    public_base_url: str = ""
+    web_origin: str = "http://localhost:3000"
+    database_url: str = ""
+    trust_proxy_headers: bool = False
+    log_level: str = "INFO"
+    log_format: Literal["pretty", "json"] = "pretty"
+
+    # Sarvam AI
+    sarvam_api_key: str = ""
+    sarvam_stt_model: str = "saaras:v4"
+    sarvam_llm_model: str = "sarvam-105b"
+    sarvam_tts_model: str = "bulbul:v4-flash"
+    sarvam_tts_voice: str = "simran_en_customer"
+    sarvam_tts_voice_hi: str = ""
+    sarvam_tts_voice_te: str = ""
+    sarvam_tts_pace: float = Field(default=1.0, gt=0)
+    sarvam_translate_model: str = "sarvam-translate:v1"
+    sarvam_mock: bool = False
+
+    # Vobiz (ADR-018)
+    vobiz_auth_id: str = ""
+    vobiz_auth_token: str = ""
+    vobiz_from_number: str = ""
+
+    # Post-call verifier
+    verifier_provider: Literal["sarvam", "gemini"] = "sarvam"
+    gemini_api_key: str = ""
+    gemini_model: str = ""
+
+    # Notifications and extras
+    enable_callback_call: bool = False
+    enable_sms: bool = False
+    enable_caption_translation: bool = True
+
+    def resolve_path(self, path_str: str) -> Path:
+        """Resolve a path relative to the repository root unless already absolute."""
+        candidate = Path(path_str)
+        if candidate.is_absolute():
+            return candidate
+        return REPO_ROOT / candidate
+
+    @property
+    def allowlist_file(self) -> Path:
+        return self.resolve_path(self.allowlist_path)
+
+    @property
+    def playbooks_dir(self) -> Path:
+        return REPO_ROOT / "playbooks"
+
+    @property
+    def effective_database_url(self) -> str:
+        if self.database_url:
+            return self.database_url
+        db_file = REPO_ROOT / "apps" / "voice" / "sau_phone.db"
+        return f"sqlite+aiosqlite:///{db_file.as_posix()}"
+
+    @property
+    def has_sarvam_key(self) -> bool:
+        return bool(self.sarvam_api_key.strip())
+
+    @property
+    def has_vobiz_keys(self) -> bool:
+        return bool(
+            self.vobiz_auth_id.strip()
+            and self.vobiz_auth_token.strip()
+            and self.vobiz_from_number.strip()
+        )
+
+    def parse_window_times(self) -> tuple[time, time]:
+        start_h, start_m = (int(part) for part in self.call_window_start.split(":", 1))
+        end_h, end_m = (int(part) for part in self.call_window_end.split(":", 1))
+        return time(start_h, start_m), time(end_h, end_m)
+
+    def is_call_window_open(self, now: datetime | None = None) -> bool:
+        tz = ZoneInfo(self.tz_name)
+        current = now.astimezone(tz) if now is not None else datetime.now(tz)
+        start, end = self.parse_window_times()
+        current_time = current.time().replace(tzinfo=None)
+        return start <= current_time <= end
+
+    def live_reasons(self, allowlist_count: int) -> list[str]:
+        """Return reasons why live dialing is currently unavailable."""
+        reasons: list[str] = []
+        if self.app_mode != "live":
+            reasons.append("APP_MODE is demo")
+        if not self.live_dial_enabled:
+            reasons.append("LIVE_DIAL_ENABLED is false")
+        if not self.has_sarvam_key:
+            reasons.append("SARVAM_API_KEY is missing")
+        if not self.has_vobiz_keys:
+            reasons.append("VOBIZ credentials are missing")
+        if not self.app_secret.strip():
+            reasons.append("APP_SECRET is missing")
+        if not self.public_base_url.strip():
+            reasons.append("PUBLIC_BASE_URL is missing")
+        if not self.sarvam_tts_voice.strip():
+            reasons.append("SARVAM_TTS_VOICE is empty")
+        if allowlist_count <= 0:
+            reasons.append("allowlist is empty")
+        return reasons
+
+    def validate_startup(self, allowlist_count: int) -> None:
+        """Fail fast at startup if APP_MODE=live is missing required configuration."""
+        if self.app_mode != "live":
+            return
+        missing: list[str] = []
+        if not self.has_sarvam_key:
+            missing.append("SARVAM_API_KEY")
+        if not self.vobiz_auth_id.strip():
+            missing.append("VOBIZ_AUTH_ID")
+        if not self.vobiz_auth_token.strip():
+            missing.append("VOBIZ_AUTH_TOKEN")
+        if not self.vobiz_from_number.strip():
+            missing.append("VOBIZ_FROM_NUMBER")
+        if not self.app_secret.strip():
+            missing.append("APP_SECRET")
+        if not self.public_base_url.strip():
+            missing.append("PUBLIC_BASE_URL")
+        if not self.sarvam_tts_voice.strip():
+            missing.append("SARVAM_TTS_VOICE")
+        if allowlist_count <= 0:
+            missing.append(f"non-empty allowlist at {self.allowlist_path}")
+        if missing:
+            raise RuntimeError(
+                "Refusing to start in APP_MODE=live with missing configuration: "
+                + ", ".join(missing)
+            )
