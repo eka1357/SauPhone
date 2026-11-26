@@ -35,7 +35,7 @@ uv run --project apps/voice pytest -k dial_guard # one area
 
 - `test_states.py`: every legal transition; every illegal one raises; terminal states are final.
 - `test_dial_guard.py`: table test over mode, flags, kill flag, allowlist, consent, `do_not_call`, number format, window edges (08:59, 09:00, 21:30, 21:31 IST), daily and per-shop caps, concurrency. Each refusal reason asserted.
-- `test_no_unguarded_dial.py`: scans `apps/voice/app` for `calls.create` and asserts the only hit is in `telephony/twilio_provider.py`.
+- `test_no_unguarded_dial.py`: scans `apps/voice/app` for the Vobiz Make Call path (`/Call/`) and asserts the only hit is in `telephony/vobiz_provider.py`.
 - `test_numbers.py`: all `number` golden cases plus property checks (render then parse round-trips 1 to 999 for hi and en).
 - `test_verify_rules.py`: all `affirmation` cases; decision table rows from `ARCHITECTURE.md` section 8, including verifier unavailable.
 - `test_readback.py`: templates render for each language with no leftover `{placeholder}`.
@@ -49,7 +49,7 @@ uv run --project apps/voice pytest -k dial_guard # one area
 - `test_early_stop.py`: two fake live workers confirm 50 ms apart; exactly one `found` transition; the other active call ends `stopped` within 5 s (simulated clock).
 - `test_sse_resume.py`: connect, read 5 events, disconnect, reconnect with `Last-Event-ID`, receive the rest with no gaps or duplicates.
 - `test_backpressure.py`: a slow subscriber is disconnected, not allowed to block the orchestrator.
-- `test_twilio_webhooks.py`: valid signature accepted; invalid rejected with 403; duplicate `SequenceNumber` ignored; status mapping to call statuses.
+- `test_vobiz_callbacks.py`: valid `X-Vobiz-Signature` accepted; invalid rejected with 403; a retried callback (same `CallUUID` and `Event`) ignored; hangup causes mapped to call statuses; answer XML has `bidirectional="true"`, `audioTrack="inbound"` and 8 kHz.
 - `test_media_ws_auth.py`: wrong `sig` closes with 1008.
 - `test_limits.py`: `MAX_PARALLEL_CALLS`, `MAX_CONCURRENT_CALLS`, watchdog ends overrunning calls.
 - `test_kill_switch.py`: AC-12.

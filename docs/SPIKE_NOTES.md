@@ -10,19 +10,20 @@ Ground truth from real experiments. When this file and an agent's memory of an A
 |---|---|---|
 | pipecat-ai | | |
 | sarvamai | | |
-| twilio | | |
+| pipecat-vobiz | | |
 | fastapi | | |
 | next | | |
 
 ## 2. Pipecat APIs we actually use (copy working snippets)
 
-- Transport and serializer for Twilio media (imports, params):
-- Reading custom `<Parameter>` values from the stream start:
+- Transport and serializer for Vobiz audio (`pipecat_vobiz` imports, `parse_vobiz_start`, params):
+- Reading `call_id` and `sig` from the media WebSocket query string:
 - `SarvamRealtimeSTTService` settings and live update call:
 - `SarvamLLMService` with `reasoning_effort="none"` and tools (how tools are declared and handlers registered):
 - `SarvamTTSService` at 8 kHz and voice persona:
 - Speaking a fixed line (`TTSSpeakFrame` or pre-rendered audio) and adding it to context:
-- Ending the pipeline gracefully so Twilio hangs up:
+- Ending the pipeline gracefully so Vobiz hangs up (`auto_hang_up`):
+- Vobiz hang-up endpoint (exact path) and callback signature check (which header, what is signed):
 - Idle handling (`user_idle_timeout` handler) and how line wait pauses it:
 - Metrics observer output format:
 

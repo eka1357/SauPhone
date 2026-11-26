@@ -13,7 +13,7 @@ Background: `playbooks/README.md`, `IMPLEMENTATION_PLAN.md` section 4 (Round 2 p
 - Languages and the demo story in 6 steps.
 
 ## Steps
-1. Classify fit (A direct, B partial, C none) and write ADR-018 in `docs/DECISIONS.md`. For B or C, stop after step 2 and propose a plan instead of forcing a playbook.
+1. Classify fit (A direct, B partial, C none) and write a new ADR in `docs/DECISIONS.md`. For B or C, stop after step 2 and propose a plan instead of forcing a playbook.
 2. Write the one-paragraph brief at the top of `docs/ROUND2.md`.
 3. Copy `playbooks/medicine_hunt/` to `playbooks/<new_id>/` (snake_case id).
 4. `playbook.yaml`: id, title, languages, request fields and required ones, clarify order, limits, decision rule, early-stop rule, UI labels, file map.

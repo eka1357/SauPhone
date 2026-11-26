@@ -8,7 +8,7 @@ description: Apply when code, prompts, data or config touch dialing, phone numbe
 Full rules: `SECURITY.md`. These are the ones agents most often break.
 
 1. **No real calls without a human.** Never run a command that dials a real number without asking the human first, and never from tests, CI or the simulator.
-2. **Dial guard only.** All dialing goes through `core/dial_guard.can_dial` and the single `calls.create` site. Live needs `APP_MODE=live`, `LIVE_DIAL_ENABLED=true`, an allowlisted number with consent, not `do_not_call`, inside 09:00 to 21:30 IST, under daily caps.
+2. **Dial guard only.** All dialing goes through `core/dial_guard.can_dial` and the single Vobiz Make Call site in `app/telephony/vobiz_provider.py`. Live needs `APP_MODE=live`, `LIVE_DIAL_ENABLED=true`, an allowlisted number with consent, not `do_not_call`, inside 09:00 to 21:30 IST, under daily caps.
 3. **Disclosure first.** The agent's first sentence on every call is the fixed AI disclosure line.
 4. **Never green without proof.** `confirmed` requires a read-back the shop affirmed, deterministic checks and verifier agreement. When unsure, `needs_check`.
 5. **Minimal data.** Shops hear only the first name. No call audio recording. No captions, names, medicine names or phone numbers in logs or analytics. Mask numbers as `+91******1234`.

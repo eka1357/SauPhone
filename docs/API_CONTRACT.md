@@ -92,7 +92,7 @@ See `ARCHITECTURE.md` section 6. Fields: `in_stock`, `quantity_available`, `unit
 `200` when the DB answers and playbooks loaded; `503` otherwise.
 
 ```json
-{ "status": "ready", "checks": { "db": "ok", "playbooks": "ok", "allowlist": "3 loaded", "sarvam_key": "present", "twilio_keys": "present" } }
+{ "status": "ready", "checks": { "db": "ok", "playbooks": "ok", "allowlist": "3 loaded", "sarvam_key": "present", "vobiz_keys": "present" } }
 ```
 
 ### `GET /api/config`
@@ -269,10 +269,11 @@ Demo shop list for the scenario (public view, no phones).
 - `GET /api/admin/metrics` returns per-hunt and per-call metrics (`ARCHITECTURE.md` section 13).
 - `POST /api/admin/allowlist/reload` returns `{"loaded": 3, "rejected": [{"row": 4, "reason": "consent_at missing"}]}`.
 
-### Twilio (called by Twilio only)
+### Vobiz (called by Vobiz only)
 
-- `POST /twilio/status?call_id=...` form-encoded Twilio status callback, `X-Twilio-Signature` required, returns `204`. Unknown or invalid: `403`.
-- `WS /twilio/media` Twilio Media Stream. The `start` message must carry custom parameters `call_id` and `sig` (HMAC-SHA256 of `call_id` with `APP_SECRET`); otherwise the socket is closed with code 1008.
+- `POST /vobiz/answer?call_id=...&sig=...` called when the shop answers. Verifies the Vobiz signature and `sig` (HMAC-SHA256 of `call_id` with `APP_SECRET`), then returns `application/xml` with a bidirectional `<Stream>` to `wss://<host>/vobiz/media?call_id=...&sig=...` (`ARCHITECTURE.md` section 11.2). Unknown or invalid: `403`.
+- `POST /vobiz/ring?call_id=...` and `POST /vobiz/hangup?call_id=...` signed callbacks (`X-Vobiz-Signature` headers). Deduped on (`CallUUID`, `Event`); reply `200` quickly, because Vobiz retries non-200 responses up to 3 times.
+- `WS /vobiz/media?call_id=...&sig=...` Vobiz audio stream (`start`, `media`, `stop` JSON events, μ-law 8 kHz). Invalid `sig` or unknown call: close with code 1008.
 
 ## 4. Server-Sent Events
 

@@ -19,7 +19,7 @@ Usage: `/verify-milestone M2` (any of M0 to M8). Without an id, verify the miles
    ```
 3. Safety checks (all must be clean):
    ```bash
-   git grep -n "calls.create" -- apps/voice          # only app/telephony/twilio_provider.py may appear
+   git grep -n "/Call/" -- apps/voice                # only app/telephony/vobiz_provider.py may appear
    git grep -nE "\+91[6-9][0-9]{9}"                  # no real Indian mobile numbers anywhere in the repo
    git ls-files .env data/allowlist.csv              # must print nothing
    ```

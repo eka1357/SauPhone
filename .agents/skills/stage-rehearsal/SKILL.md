@@ -9,9 +9,9 @@ Source of truth: `docs/DEMO_SCRIPT.md` sections 5 and 7, `SECURITY.md` section 1
 
 ## Steps
 1. **Config:** print (masked) `APP_MODE`, `LIVE_DIAL_ENABLED`, `PUBLIC_BASE_URL`, `MAX_*` limits, call window, `VERIFIER_PROVIDER`. Confirm the current IST time is inside the window.
-2. **Health:** `GET /readyz` locally and on the deployed URL; `GET <PUBLIC_BASE_URL>/healthz` from outside (Twilio must reach it).
+2. **Health:** `GET /readyz` locally and on the deployed URL; `GET <PUBLIC_BASE_URL>/healthz` from outside (Vobiz must reach it).
 3. **Allowlist:** list rows (names and masked numbers) with consent dates; confirm only today's stage volunteers are present and none is `do_not_call`; check today's per-number call counts leave room for the run.
-4. **Accounts (ask the human):** Twilio balance and usage alert; Sarvam credits; volunteers ready with their cards.
+4. **Accounts (ask the human):** Vobiz balance and concurrency; Sarvam credits; volunteers ready with their cards.
 5. **Warm the TTS cache:** run `uv run --project apps/voice python -m app.tools.warm_cache` (create it if missing: it requests `/api/tts` for each demo scenario's sample read-back and spoken result in hi-IN and en-IN).
 6. **Dry runs:** demo "found" and "not_found" at `DEMO_SPEED=1.0`; check timings (found near 25 s) and labels (DEMO badge).
 7. **Fallbacks:** open the rehearsal replay `/r/<share_id>`; locate the video file; keep a terminal ready with the kill-switch command (`VOICE_URL` here is a shell variable holding the voice service base URL, for example the value of `PUBLIC_BASE_URL`):

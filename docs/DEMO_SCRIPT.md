@@ -22,11 +22,11 @@ Honesty rules (INV-8): label demo, simulated and replayed content on screen and 
 | 1:00 | Zoom on Shree Ram: line-wait countdown; Noor Pharmacy in Telugu with English gloss | "It waits when asked to hold, and speaks each shop's language." |
 | 1:12 | Sai Medicals turns green; others stop; Gupta hears the early-stop line | "The moment one shop confirms, the others are thanked and the calls end." |
 | 1:22 | Result sheet; spoken result plays | "And Ravi hears exactly where to go." |
-| 1:35 | Split screen: laptop plus a volunteer's phone ringing. Caption: "Real call to a consenting team member" | "This is a real call through Twilio and Sarvam's Indian-language models." (play 20 s of the live call) |
+| 1:35 | Split screen: laptop plus a volunteer's phone ringing. Caption: "Real call to a consenting team member" | "This is a real phone call from an Indian number, through Vobiz and Sarvam's Indian-language models." (play 20 s of the live call) |
 | 2:05 | Not-found scenario: amber "Check" tile and referral | "If anything is unclear, it never shows green. It says check." |
 | 2:20 | Architecture slide (one diagram) and safety list | "Disclosure first, first name only, no medical advice, consenting numbers only." |
 | 2:35 | Playbook folder and Round 2 adaptation (if relevant) | "The engine is a playbook. Today it finds medicines; the same engine can call blood donors or hospitals." |
-| 2:50 | Logo, tagline, "Built with Sarvam, Pipecat, Twilio, Wispr Flow" | "Ek baar bolo, sau jagah phone." |
+| 2:50 | Logo, tagline, "Built with Sarvam, Pipecat, Vobiz, Wispr Flow" | "Ek baar bolo, sau jagah phone." |
 
 Recording tips: 1440p screen capture, 125% browser zoom, dark theme, notifications off, cursor highlight on, record voice-over separately with Wispr Flow off, keep captions on screen long enough to read (DEMO_SPEED 1.0).
 
@@ -75,7 +75,7 @@ Keep the kill switch one keystroke away (a terminal with the `curl` ready). If a
 | Where do shop numbers come from? | For the pilot, chemists who agreed in person. Later, partnerships with chemist associations and distributors, with opt-out honored automatically. |
 | Why does the user side need voice? | Stress, low literacy, keypad phones: 200 million plus Indians still use them. Missed-call intake is next, with an Indian number. |
 | Business model? | Free for families. Hospitals, insurers and NGOs pay per successful find; distributors get demand signals. |
-| What did you build versus use? | We built the orchestration, parallel calls, early stop, verification, playbooks and UI. We use Sarvam models, Pipecat, Twilio and Wispr Flow. |
+| What did you build versus use? | We built the orchestration, parallel calls, early stop, verification, playbooks and UI. We use Sarvam models, Pipecat, Vobiz and Wispr Flow. |
 | How does it scale? | Each hunt is an isolated orchestrator; scale is telephony concurrency and an Indian provider. The ledger reduces calls over time. |
 
 ## 7. Stage checklist
@@ -84,7 +84,7 @@ Keep the kill switch one keystroke away (a terminal with the `curl` ready). If a
 - [ ] Deployed and local voice services both work; demo "found" and "not found" run end to end.
 - [ ] Rehearsal hunt recorded; replay link opens; video file on the laptop.
 - [ ] Allowlist contains only the 3 stage volunteers; consent notes current; `MAX_CALLS_PER_SHOP_PER_DAY` allows rehearsals.
-- [ ] Twilio balance and usage alert checked; Sarvam credits checked.
+- [ ] Vobiz balance and concurrency checked; Sarvam credits checked.
 - [ ] TTS cache warmed for the sample request, read-back and results (`/stage-rehearsal`).
 
 **One hour before**

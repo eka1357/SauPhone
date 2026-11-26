@@ -7,7 +7,7 @@ Short records of choices that are expensive to reverse. Format: context, decisio
 ## ADR-001 Two services: Next.js web and a Python voice service
 
 - **Context:** Real-time telephony audio, Pipecat and Sarvam's maintained integrations are Python. The UI needs a modern React stack and SEO for the landing page.
-- **Decision:** `apps/web` (Next.js) and `apps/voice` (FastAPI + Pipecat). The web never talks to Twilio or Sarvam directly.
+- **Decision:** `apps/web` (Next.js) and `apps/voice` (FastAPI + Pipecat). The web never talks to Vobiz or Sarvam directly.
 - **Consequences:** Two deploys and a contract to keep in sync (`packages/contracts/events.schema.json`, contract tests on both sides). Each side can be built in parallel from fixtures.
 
 ## ADR-002 Pipecat with Sarvam for STT, LLM and TTS
@@ -16,7 +16,7 @@ Short records of choices that are expensive to reverse. Format: context, decisio
 - **Decision:** Pipecat >= 1.14 pipeline with `SarvamRealtimeSTTService` (`saaras:v4`), `SarvamLLMService` (`sarvam-105b`, reasoning off) and `SarvamTTSService` (`bulbul:v4-flash`, 8 kHz). Managed agent platforms (Sarvam Voice Agents, Vapi) were rejected for the hackathon because we need custom tools, parallel orchestration, early stop and our own event stream.
 - **Consequences:** One AI vendor for the voice loop, built for Indian languages and accents, and a published production guide we follow (`ARCHITECTURE.md` section 11.3). We own turn-taking tuning.
 
-## ADR-003 Twilio now, provider interface for an Indian-number provider later
+## ADR-003 Twilio now, provider interface for an Indian-number provider later (superseded by ADR-018)
 
 - **Context:** Twilio has the best docs and the Sarvam guide we follow. Twilio's India guidelines allow outbound calls to India only from international numbers, and warn that many short calls can trigger carrier blocks. TRAI's 2026 rules require software-dialled calls to be declared.
 - **Decision:** Use Twilio with an international number for the hackathon, calling only consenting volunteers. Hide it behind `TelephonyProvider` (`place_call`, `cancel_call`, `complete_call`, `validate_webhook`).
@@ -30,8 +30,8 @@ Short records of choices that are expensive to reverse. Format: context, decisio
 
 ## ADR-005 SSE for the browser, WebSocket only for telephony media
 
-- **Context:** The browser only receives updates; Twilio media is bidirectional audio.
-- **Decision:** Server-Sent Events for `GET /api/hunts/{id}/events`; WebSocket for `/twilio/media`. Commands (create, cancel) are plain REST.
+- **Context:** The browser only receives updates; phone audio is bidirectional.
+- **Decision:** Server-Sent Events for `GET /api/hunts/{id}/events`; WebSocket for `/vobiz/media`. Commands (create, cancel) are plain REST.
 - **Consequences:** Native browser reconnect and `Last-Event-ID`, works through most proxies, no socket library on the web. Token goes in the query string because EventSource cannot set headers.
 
 ## ADR-006 Single-writer orchestrator per hunt, single service instance
@@ -81,7 +81,7 @@ Short records of choices that are expensive to reverse. Format: context, decisio
 
 ## ADR-014 No audio recording; short transcript retention
 
-- **Decision:** Twilio recording stays off. Text captions are stored as events for live view, verification and replay, then deleted after 7 days. Structured results stay.
+- **Decision:** Call recording stays off (no `<Record>` in the answer XML). Text captions are stored as events for live view, verification and replay, then deleted after 7 days. Structured results stay.
 - **Consequences:** Less evidence for disputes; better privacy. Verification must happen at call end.
 
 ## ADR-015 Playbooks make the engine reusable
@@ -99,3 +99,9 @@ Short records of choices that are expensive to reverse. Format: context, decisio
 
 - **Decision:** In demo mode the result is spoken in the browser via `/api/tts`. The phone callback (FR-RE-3) runs only in live mode to an allowlisted number.
 - **Consequences:** No accidental calls during demos; the stage demo still "speaks" the result.
+
+## ADR-018 Vobiz replaces Twilio for phone calls
+
+- **Context:** Twilio's free trial blocks `<Stream>` and only runs Twilio's sample call templates, so the Pipecat agent cannot run on it, and the team will not pay for an upgrade. Twilio can also call India only from a foreign number.
+- **Decision:** Use Vobiz, an Indian provider: Make Call REST API, `<Stream bidirectional="true">` audio over WebSocket, the official `pipecat-vobiz` serializer, and a +91 caller ID over domestic routes. Trial: outbound only, ₹25 credit, small concurrency, KYC with Aadhaar and PAN.
+- **Consequences:** The Pipecat and Sarvam pipeline is unchanged; only `app/telephony/vobiz_provider.py`, the `/vobiz/*` endpoints and env vars differ from the Twilio plan. An Indian caller ID makes calls to chemists more realistic. Trial concurrency limits live demos to a few real phones (hybrid hunts fill the rest). If KYC or the trial blocks live calls, demos fall back to in-browser calls with Pipecat's SmallWebRTC transport, labelled as such.

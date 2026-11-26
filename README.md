@@ -23,7 +23,7 @@ Every call is visible live (status, timer, bilingual captions). Demo mode replay
 ## Architecture in one picture
 
 ```
-Browser (Next.js) --REST/SSE--> Voice service (FastAPI + Pipecat) --REST/WSS--> Twilio --PSTN--> shop phones
+Browser (Next.js) --REST/SSE--> Voice service (FastAPI + Pipecat) --REST/WSS--> Vobiz --PSTN--> shop phones
                                          |                                         
                                          +--> Sarvam: Saaras v4 STT, sarvam-105b LLM, Bulbul v4 TTS
                                          +--> Postgres or SQLite (event log, hunts, calls, ledger)
@@ -46,7 +46,7 @@ pnpm dev                      # web http://localhost:3000, voice http://localhos
 
 Open http://localhost:3000/app, pick the "Found" scenario, tap "Use example", confirm.
 
-**Live mode** (real calls, consenting numbers only): read `SECURITY.md` first, then set `APP_MODE=live`, `LIVE_DIAL_ENABLED=true`, Twilio keys, `PUBLIC_BASE_URL` (tunnel), `LIVE_ACCESS_CODE`, and fill `data/allowlist.csv` with consent records.
+**Live mode** (real calls, consenting numbers only): read `SECURITY.md` first, then set `APP_MODE=live`, `LIVE_DIAL_ENABLED=true`, Vobiz keys, `PUBLIC_BASE_URL` (tunnel), `LIVE_ACCESS_CODE`, and fill `data/allowlist.csv` with consent records.
 
 ## Repository guide
 
@@ -81,7 +81,7 @@ Open http://localhost:3000/app, pick the "Found" scenario, tap "Use example", co
 
 ## Built with
 
-Sarvam AI (Saaras v4, sarvam-105b, Bulbul v4), Pipecat, Twilio, Next.js, Tailwind CSS, Motion, FastAPI. Prompts dictated with Wispr Flow.
+Sarvam AI (Saaras v4, sarvam-105b, Bulbul v4), Pipecat, Vobiz, Next.js, Tailwind CSS, Motion, FastAPI. Prompts dictated with Wispr Flow.
 
 ## Team
 

@@ -26,15 +26,15 @@ Check: `node -v`, `pnpm -v`, `uv --version`, `uv run python --version`.
 2. Create a key, copy it to `SARVAM_API_KEY`. Check your credit balance.
 3. Listen to Bulbul v4 Flash voices in the Voices guide (https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/voices). Pick one conversational persona; set `SARVAM_TTS_VOICE` (and optional `SARVAM_TTS_VOICE_HI`, `SARVAM_TTS_VOICE_TE`). Confirm on a real phone call in M1, because 8 kHz phone audio changes how voices sound.
 
-### 2.2 Twilio (today, required for live calls)
+### 2.2 Vobiz (required for live calls)
 
-1. Sign up at https://console.twilio.com. Copy **Account SID** and **Auth Token** to `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`.
-2. **Upgrade the account** (add a small balance, for example USD 20). Trial accounts can only call up to 5 verified numbers, play a trial message before your TwiML, allow at most 5 concurrent calls and cut calls at 10 minutes.
-3. Buy one voice-capable number (a low-cost international number is fine). Twilio's India guidelines say calls to India can only be made from international, non-Indian numbers. Put it in `TWILIO_FROM_NUMBER` (E.164, for example `+1...`).
-4. In Voice settings, open **Geo permissions** and enable **India** (and your own test country only if needed). Leave everything else off.
-5. Create a **usage trigger** (billing alert) at a low amount, for example USD 10.
-6. Tell volunteers the caller ID will look foreign.
-7. Note: the default outbound rate is about 1 call per second; we pace with `DIAL_INTERVAL_MS=1100`.
+1. Sign up at https://console.vobiz.ai (new accounts get ₹25 of credit).
+2. Copy **Auth ID** and **Auth Token** from the dashboard into `VOBIZ_AUTH_ID` and `VOBIZ_AUTH_TOKEN`.
+3. Your trial number is under **Numbers > My number** (a `+9180...` Bengaluru number). Put it in `VOBIZ_FROM_NUMBER` in E.164, for example `+918064264631`. No need to link it to an app or trunk: the voice service sends the answer URL with every call.
+4. Complete **KYC** from the sidebar (Aadhaar and PAN for an individual). Calls within India need it.
+5. Open **Concurrency** and **CPS** in the sidebar; set `MAX_CONCURRENT_CALLS` to the concurrency shown.
+6. Trial numbers are outbound only, which is all Sau Phone needs. Keep the balance small.
+7. Why not Twilio: its free trial blocks the live audio stream the agent needs (ADR-018).
 
 ### 2.3 Tunnel for local live tests
 
@@ -94,7 +94,7 @@ uv run python -c "import secrets; print(secrets.token_urlsafe(9))"    # LIVE_ACC
 |---|---|---|
 | `SARVAM_API_KEY` | intake, live calls, verifier (sarvam) | section 2.1 |
 | `SARVAM_TTS_VOICE*` | phone and browser voice | Sarvam Voices guide, chosen by ear |
-| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | live calls | section 2.2 |
+| `VOBIZ_AUTH_ID`, `VOBIZ_AUTH_TOKEN`, `VOBIZ_FROM_NUMBER` | live calls | section 2.2 |
 | `PUBLIC_BASE_URL` | live calls | tunnel (2.3) or voice host (2.7) |
 | `APP_SECRET`, `ADMIN_TOKEN`, `LIVE_ACCESS_CODE` | always (live needs all) | section 3 |
 | `DATABASE_URL` | deployed | section 2.4 (empty locally) |
@@ -107,5 +107,5 @@ uv run python -c "import secrets; print(secrets.token_urlsafe(9))"    # LIVE_ACC
 - [ ] `pnpm dev` runs; http://localhost:3000 loads; http://localhost:8000/readyz is `ready`.
 - [ ] Demo hunt "found" completes in the browser.
 - [ ] `uv run --project apps/voice python -m app.tools.dial_test --shop vol-01` (M1) rings a volunteer phone after you type the confirmation.
-- [ ] Twilio usage alert configured; geo permissions India only.
+- [ ] Vobiz KYC done; concurrency checked; balance small.
 - [ ] No secrets in git: `git status` shows `.env` and `data/allowlist.csv` untracked.

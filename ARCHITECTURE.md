@@ -21,7 +21,7 @@ flowchart LR
     BUS[(Event bus + store)]
   end
   DB[(Postgres or SQLite)]
-  TW[Twilio Voice<br/>REST + Media Streams]
+  TW[Vobiz Voice<br/>REST + audio stream]
   SV[Sarvam AI<br/>Saaras v4 STT, sarvam-105b, Bulbul v4]
   PH[Shop phones]
 
@@ -29,9 +29,9 @@ flowchart LR
   W -- SSE events --> API
   API --> ORC
   ORC --> LW & DW
-  LW -- calls.create / update --> TW
+  LW -- Make Call / hang up --> TW
   TW <-- PSTN --> PH
-  TW -- status webhooks --> API
+  TW -- signed callbacks --> API
   TW <-- wss media 8 kHz --> PIPE
   PIPE <--> SV
   LW --- PIPE
@@ -43,7 +43,7 @@ flowchart LR
 Two deployables:
 
 1. **Web** (`apps/web`): Next.js on Vercel. Renders the landing page, the intake flow, the hunt view and replays. Talks only to the voice service.
-2. **Voice service** (`apps/voice`): one long-running Python process. Owns hunts, dialing, Pipecat pipelines, verification, events and the database. Needs public HTTPS and WSS for Twilio.
+2. **Voice service** (`apps/voice`): one long-running Python process. Owns hunts, dialing, Pipecat pipelines, verification, events and the database. Needs public HTTPS and WSS for Vobiz.
 
 Everything a user sees is driven by an **append-only event log per hunt**. Live calls, demo scenarios and replays all produce the same events, so the UI has one code path (ADR-004).
 
@@ -56,12 +56,12 @@ Everything a user sees is driven by an **append-only event log per hunt**. Live 
 | HuntOrchestrator | `app/orchestrator/hunt.py` | the hunt state, the call plan, early stop, final status, all event emission for its hunt | share state with other hunts |
 | Planner | `app/core/planner.py` | ordered call plan from shops, observations and limits | do I/O |
 | Dial guard | `app/core/dial_guard.py` | the only yes/no on placing a real call | be bypassed |
-| LiveCallWorker | `app/orchestrator/workers/live.py` | one real call: Twilio create, status tracking, hosting the Pipecat pipeline, hang-up | write to the DB |
+| LiveCallWorker | `app/orchestrator/workers/live.py` | one real call: Vobiz Make Call, status tracking, hosting the Pipecat pipeline, hang-up | write to the DB |
 | DemoCallWorker | `app/orchestrator/workers/demo.py` | replay one shop's scripted timeline, react to stop | touch the network |
 | Pipecat pipeline | `app/voice/pipeline.py` | audio in, STT, LLM with tools, TTS, audio out, captions | decide `confirmed` |
 | Verifier | `app/voice/verifier.py` + `app/core/verify_rules.py` | deterministic checks and LLM verification of each finished call | run during the call |
 | Event bus and store | `app/events/` | sequence numbers, persistence, fan-out, resume | drop status events silently |
-| Telephony provider | `app/telephony/` | Twilio specifics behind a small interface | leak provider types to the orchestrator |
+| Telephony provider | `app/telephony/` | Vobiz specifics behind a small interface | leak provider types to the orchestrator |
 | Playbook loader | `app/playbooks/loader.py` | load and validate `playbooks/<id>/` | contain use-case logic in Python |
 | Web hunt stream | `apps/web/src/lib/use-hunt-stream.ts` | EventSource, reconnect, pure reducer | compute business rules |
 
@@ -95,12 +95,12 @@ Not used: GSAP, Barba.js, three.js, Redux, Zustand, TanStack Query (SSE + fetch 
 |---|---|---|
 | python | 3.12 (Pipecat needs 3.11+) | |
 | uv | latest | env and lockfile, fast on Windows and macOS |
-| pipecat-ai[websocket,sarvam,runner] | >= 1.14 | Sarvam realtime STT, Bulbul v4 Flash, Twilio serializer, `PipelineWorker` API |
-| fastapi + uvicorn[standard] | latest | REST, WebSocket for Twilio media |
+| pipecat-ai[websocket,sarvam,runner] | >= 1.14 | Sarvam realtime STT, Bulbul v4 Flash, FastAPI WebSocket transport, `PipelineWorker` API |
+| fastapi + uvicorn[standard] | latest | REST, WebSocket for Vobiz audio |
 | sse-starlette | latest | SSE with ping and disconnect handling |
 | pydantic v2, pydantic-settings | | models and settings |
 | sqlalchemy[asyncio] 2.x, alembic, aiosqlite, asyncpg | | DB, migrations |
-| twilio | latest | REST client, `RequestValidator` |
+| pipecat-vobiz | >= 0.1.1 (Vobiz tested it with Pipecat 1.15) | `VobizFrameSerializer` and `parse_vobiz_start` for Vobiz audio streams; Vobiz REST calls use plain httpx |
 | sarvamai | latest | official SDK for REST STT, chat, TTS, translate in intake |
 | httpx, tenacity | | HTTP and retries |
 | python-ulid | | sortable ids |
@@ -152,11 +152,11 @@ sau-phone/
       app/
         main.py            app factory, routers, lifespan (load playbooks, allowlist, warm TTS cache)
         settings.py        Settings (reads repo-root .env)
-        api/               config, intake, hunts, share, admin, twilio_webhooks, errors
+        api/               config, intake, hunts, share, admin, vobiz_webhooks, errors
         core/              pure logic: states, dial_guard, planner, numbers, verify_rules, readback, redact
         orchestrator/      hunt.py, registry.py, signals.py, workers/{base,live,demo}.py
         voice/             pipeline.py, tools.py, lines.py, caption_tap.py, verifier.py
-        telephony/         base.py, twilio_provider.py
+        telephony/         base.py, vobiz_provider.py
         playbooks/         loader.py
         events/            models.py, bus.py, store.py, sse.py
         db/                models.py, session.py, repos.py
@@ -203,7 +203,7 @@ sequenceDiagram
   participant V as Voice API
   participant O as Orchestrator
   participant G as Dial guard
-  participant T as Twilio
+  participant T as Vobiz
   participant P as Pipecat pipeline
   W->>V: POST /api/hunts {request, mode: live}
   V->>O: start(hunt)
@@ -211,11 +211,13 @@ sequenceDiagram
   loop every DIAL_INTERVAL_MS while slots free
     O->>G: can_dial(shop, now, counters)
     G-->>O: allowed or reason
-    O->>T: calls.create(to, from_, twiml Connect Stream + Parameters, status_callback, timeout, time_limit)
+    O->>T: Make Call (from, to, answer_url, ring_url, hangup_url, hangup_on_ring, time_limit)
   end
-  T-->>V: POST /twilio/status (initiated, ringing, answered, completed)
+  T-->>V: POST /vobiz/ring, later /vobiz/hangup (signed callbacks)
   V->>O: CallSignal(status)
-  T->>V: WS /twilio/media (start event with customParameters call_id, sig)
+  T->>V: POST /vobiz/answer?call_id&sig (shop answered)
+  V-->>T: XML Stream bidirectional to wss host /vobiz/media?call_id&sig
+  T->>V: WS /vobiz/media (start event: callId, streamId, mediaFormat)
   V->>P: build pipeline for call_id (verify sig first)
   P->>P: wait up to 1.5 s for "hello", speak disclosure line
   P->>P: conversation; tools record_answer, wait_on_line, switch_language, end_call
@@ -229,7 +231,7 @@ sequenceDiagram
 ### 5.3 Early stop
 
 1. Orchestrator sets `hunt.status = found` and emits `hunt.updated` immediately.
-2. For each non-terminal call: `queued` becomes `stopped` (never dialed); `ringing` gets `calls(sid).update(status="canceled")`; `talking` gets a stop signal: the pipeline speaks the courtesy line (`lines.yaml: agent.early_stop`) and ends.
+2. For each non-terminal call: `queued` becomes `stopped` (never dialed); `ringing` gets the Vobiz hang-up request (it also cancels a call not yet answered); `talking` gets a stop signal: the pipeline speaks the courtesy line (`lines.yaml: agent.early_stop`) and ends.
 3. Each call reaches `stopped` within 5 s (AC-08). Partial facts already heard (for example "only one vial") are kept in that call's `result` and sent in a `call.result` event with status `stopped` and verification decision `needs_check` (reason `stopped_early`), so the UI can show "Stopped, had 1 vial (unverified)".
 
 ### 5.4 Demo mode
@@ -249,11 +251,11 @@ SQLAlchemy 2.0 async models in `app/db/models.py`. All timestamps UTC (`timestam
 | `shops` | `id` text PK, `name`, `area`, `address`, `landmark` JSON, `lat`, `lng`, `languages` JSON (first = default), `phone_e164` nullable, `is_demo` bool, `allowlisted` bool, `consent_by`, `consent_at`, `consent_note`, `do_not_call` bool, timestamps | `phone_e164` never leaves the server; `do_not_call` is set when a shop refuses or asks not to be called again |
 | `medicines` | `id` slug PK, `generic_name`, `aliases` JSON, `forms` JSON, `common_strengths` JSON, `units` JSON, `confusable_with` JSON, `restricted` bool, `notes` | seeded from `data/medicines.seed.json` |
 | `hunts` | `id` ULID PK, `playbook`, `mode` (`demo`, `live`), `scenario` nullable, `status`, `request` JSON, `language`, `requested_quantity`, `held_quantity`, `winner_call_id`, `callback_phone_e164` nullable, `view_token_hash`, `share_id` unique, `idempotency_key` unique nullable, `client_ip_hash`, `created_at`, `started_at`, `ended_at` | `callback_phone_e164` purged 24 h after end |
-| `calls` | `id` ULID PK, `hunt_id` FK, `shop_id` FK, `seq`, `worker` (`live`, `demo`), `status`, `end_reason`, `provider_call_sid` unique nullable, `language`, `dialed_at`, `answered_at`, `ended_at`, `duration_s`, `line_wait` bool, `result` JSON, `verification` JSON | |
+| `calls` | `id` ULID PK, `hunt_id` FK, `shop_id` FK, `seq`, `worker` (`live`, `demo`), `status`, `end_reason`, `provider_call_id` unique nullable (Vobiz call UUID), `language`, `dialed_at`, `answered_at`, `ended_at`, `duration_s`, `line_wait` bool, `result` JSON, `verification` JSON | |
 | `events` | `id` bigint PK, `hunt_id` FK, `seq` int, `type`, `data` JSON, `created_at`; unique (`hunt_id`, `seq`) | append-only; `call.caption` rows deleted after `TRANSCRIPT_RETENTION_DAYS` |
 | `stock_observations` | `id`, `shop_id`, `medicine_id` nullable, `medicine_query`, `in_stock`, `quantity`, `price_inr`, `hold_agreed`, `verified`, `call_id`, `observed_at` | the ledger (FR-LE-1) |
 | `notifications` | `id`, `hunt_id`, `channel` (`browser`, `voice`, `sms`), `status` (`pending`, `sent`, `failed`, `skipped`), `attempts`, `last_error`, timestamps | failed rows are the dead-letter queue; retried by `jobs.py` up to 3 times |
-| `idempotency_keys` | `key` PK, `scope`, `created_at` | Twilio webhook dedupe and `POST /api/hunts` idempotency; expire after 48 h |
+| `idempotency_keys` | `key` PK, `scope`, `created_at` | Vobiz callback dedupe and `POST /api/hunts` idempotency; expire after 48 h |
 
 `CallResult` (stored in `calls.result`, sent in `call.result` events):
 
@@ -310,7 +312,7 @@ stateDiagram-v2
 | `queued` | stop before dial | `stopped` |
 | `queued` | guard refused or create failed | `failed` |
 | `ringing` | media stream started (answered) | `talking` |
-| `ringing` | Twilio `no-answer`, `busy`, `failed`, ring timeout | `no_answer` (end_reason `no_answer`, `busy`, `rejected`) |
+| `ringing` | Vobiz hangup callback before answer (no answer, busy, rejected) or ring timeout (`hangup_on_ring`) | `no_answer` (end_reason `no_answer`, `busy`, `rejected`) |
 | `ringing` | stop | `stopped` |
 | `talking` | call ended and decision made (section 8) | `confirmed`, `available`, `no_stock`, `needs_check` |
 | `talking` | stop (early stop, cancel, kill) | `stopped` |
@@ -326,10 +328,10 @@ Terminal: `confirmed`, `available`, `no_stock`, `no_answer`, `needs_check`, `sto
 
 | ID | Invariant | Enforced in | Test |
 |---|---|---|---|
-| INV-1 | Only allowlisted, consented, not do-not-call, valid Indian mobiles, in window, under caps, with both live flags | `core/dial_guard.py`, single call site in `telephony/twilio_provider.py` | `tests/unit/test_dial_guard.py` table tests; `tests/integration/test_no_unguarded_dial.py` greps for `calls.create` |
+| INV-1 | Only allowlisted, consented, not do-not-call, valid Indian mobiles, in window, under caps, with both live flags | `core/dial_guard.py`, single call site in `telephony/vobiz_provider.py` | `tests/unit/test_dial_guard.py` table tests; `tests/integration/test_no_unguarded_dial.py` greps for the Make Call path `/Call/` |
 | INV-2 | First agent utterance is the disclosure line | `voice/pipeline.py` bootstrap | `tests/unit/test_call_bootstrap.py` |
 | INV-3 | `confirmed` only via section 8 rules | `core/verify_rules.py` | golden + unit tests |
-| INV-4 | Parallel, concurrent, duration limits | orchestrator semaphores, watchdog, Twilio `time_limit` | `tests/integration/test_limits.py` |
+| INV-4 | Parallel, concurrent, duration limits | orchestrator semaphores, watchdog, Vobiz `time_limit` | `tests/integration/test_limits.py` |
 | INV-5 | No unmasked numbers or transcripts in logs | loguru filter in `services/logging.py` | `tests/unit/test_log_redaction.py` |
 | INV-7 | Restricted medicines refused | `api/intake.py`, `api/hunts.py` | unit + e2e |
 | INV-8 | Demo and replay labelled | web components | e2e text assertions |
@@ -385,37 +387,65 @@ Types: `hunt.snapshot`, `hunt.updated`, `call.updated`, `call.caption`, `call.re
 
 ## 11. Voice pipeline and telephony
 
-### 11.1 Twilio facts that shape the design (checked 26 Nov 2026)
+### 11.1 Vobiz facts that shape the design (checked 26 Nov 2026)
 
-- Outbound calls to India can only be made **from international (non-Indian) numbers**; high volumes of short calls may trigger carrier blocks (Twilio India voice guidelines). Caller ID will look foreign. Fine for consenting volunteers; not the long-term route (ADR-003).
-- Trial accounts: calls only to verified numbers (up to 5), a trial message plays before TwiML, at most 5 concurrent calls (error 10004), 10-minute call limit. **Upgrade before milestone M3.**
-- Default outbound rate is about 1 call per second per account; we pace with `DIAL_INTERVAL_MS=1100`.
-- SMS to Indian numbers works over Twilio's international route without DLT registration (random short-code sender, no URL shorteners). Domestic route needs DLT. We use international, behind `ENABLE_SMS`.
+- **Why Vobiz, not Twilio (ADR-018):** Twilio's free trial blocks `<Stream>` and lets its call API run only Twilio's sample templates, so a Pipecat agent cannot run without paying; Twilio also calls India only from a foreign number. Vobiz is an Indian provider: calls go out from a Vobiz +91 number over domestic routes, with bidirectional WebSocket audio and an official Pipecat serializer.
+- **Trial:** outbound only (inbound needs KYC and a dedicated number), ₹25 credit, small concurrency (a third-party guide says 3; read the real value on the console's Concurrency page and set `MAX_CONCURRENT_CALLS`). The trial caller ID is a Bengaluru `+9180...` number.
+- **KYC and media anchoring:** domestic calling needs KYC (Aadhaar and PAN for an individual). Media must stay in India: never bridge a domestic call leg to an international one (the call fails with "Violates Media Anchoring").
+- **Limits:** a calls-per-second (CPS) limit and a concurrency limit per account; exceeding either returns HTTP 429. We pace with `DIAL_INTERVAL_MS=1100` and cap live calls with `MAX_CONCURRENT_CALLS`. Demo and SIM tiles do not count.
+- **Callbacks** (ring, answer, hangup) are signed automatically with the auth token: `X-Vobiz-Signature` (HMAC-SHA1, also covers the callback parameters) and `X-Vobiz-Signature-V2` / `-V3` (HMAC-SHA256). Vobiz retries non-200 callbacks up to 3 times, so handlers are idempotent. `Hangup` is the authoritative end-of-call signal.
+- **SMS** (`ENABLE_SMS`, P1) would use Vobiz messaging with India DLT registration; not set up, keep the flag off.
+- **Scale:** B2C calling in India calls for 140-series numbers and a declared caller; Vobiz offers these after KYC. Relevant only beyond consenting volunteers.
 
-### 11.2 Placing a call (only inside `twilio_provider.py`, only after `dial_guard`)
+### 11.2 Placing a call (only inside `vobiz_provider.py`, only after `dial_guard`)
 
 ```python
-call = client.calls.create(
-    to=shop.phone_e164,
-    from_=settings.twilio_from_number,
-    twiml=(
-        '<Response><Connect><Stream url="wss://{host}/twilio/media">'
-        '<Parameter name="call_id" value="{call_id}"/>'
-        '<Parameter name="sig" value="{hmac_sha256(APP_SECRET, call_id)}"/>'
-        "</Stream></Connect></Response>"
-    ),
-    status_callback=f"{PUBLIC_BASE_URL}/twilio/status?call_id={call_id}",
-    status_callback_event=["initiated", "ringing", "answered", "completed"],
-    status_callback_method="POST",
-    timeout=settings.call_ring_timeout_s,        # ring time, 20 s
-    time_limit=settings.call_max_duration_s + 15, # hard stop at Twilio
+resp = await http.post(
+    f"https://api.vobiz.ai/api/v1/Account/{settings.vobiz_auth_id}/Call/",  # capital A and C, trailing slash
+    headers={"X-Auth-ID": settings.vobiz_auth_id, "X-Auth-Token": settings.vobiz_auth_token},
+    json={
+        "from": settings.vobiz_from_number,
+        "to": shop.phone_e164,
+        "answer_url": f"{PUBLIC_BASE_URL}/vobiz/answer?call_id={call_id}&sig={sig}",
+        "answer_method": "POST",
+        "ring_url": f"{PUBLIC_BASE_URL}/vobiz/ring?call_id={call_id}",
+        "hangup_url": f"{PUBLIC_BASE_URL}/vobiz/hangup?call_id={call_id}",
+        "hangup_on_ring": settings.call_ring_timeout_s,   # ring timeout, 20 s
+        "time_limit": settings.call_max_duration_s + 15,  # hard stop after answer
+        "machine_detection": "false",
+    },
+    timeout=10,
 )
+provider_call_id = resp.json()["request_uuid"]  # equivalent to the call UUID
 ```
 
-- Cancel ringing: `client.calls(sid).update(status="canceled")`. End in-progress: `update(status="completed")` (normally the pipeline ends itself).
-- Status webhook: validate `X-Twilio-Signature` with `twilio.request_validator.RequestValidator` using the URL rebuilt from `PUBLIC_BASE_URL`. Dedupe on (`CallSid`, `SequenceNumber`) in `idempotency_keys`. Reject unknown `call_id`.
-- Media WebSocket: read Twilio's `start` message, take `call_id` and `sig` from the custom parameters, verify the HMAC, then build the pipeline. Pipecat's runner helper `parse_telephony_websocket` returns these (pattern from `pipecat-examples/twilio-chatbot/outbound`); confirm in the M1 spike.
-- Serializer: `TwilioFrameSerializer(stream_sid, call_sid, account_sid, auth_token, params=TwilioFrameSerializer.InputParams(auto_hang_up=True))` so ending the pipeline hangs up the call.
+- `sig` = HMAC-SHA256(`APP_SECRET`, `call_id`) as hex; checked on the answer URL and on the media WebSocket.
+- `POST /vobiz/answer` verifies the Vobiz signature and `sig`, then returns:
+
+```xml
+<Response>
+  <Stream bidirectional="true" audioTrack="inbound" contentType="audio/x-mulaw;rate=8000">wss://{host}/vobiz/media?call_id={call_id}&amp;sig={sig}</Stream>
+</Response>
+```
+
+  `audioTrack` must be `inbound` when `bidirectional="true"` (`both` silently sends no audio). Use 8000 Hz (24000 is unreliable). Escape `&` as `&amp;` inside the XML. No `<Record>` (ADR-014). Leave `keepCallAlive` off so the call ends when our stream ends.
+- **Media WebSocket:** accept, then `start = await parse_vobiz_start(websocket)` (returns `call_id`, `stream_id`, `encoding`, `sample_rate`; the start event's media format is authoritative), check `call_id` and `sig` from the query string, then build:
+
+```python
+from pipecat_vobiz import VobizFrameSerializer, parse_vobiz_start
+
+serializer = VobizFrameSerializer(
+    stream_id=start["stream_id"], call_id=start["call_id"],
+    auth_id=settings.vobiz_auth_id, auth_token=settings.vobiz_auth_token,
+    params=VobizFrameSerializer.InputParams(encoding=start["encoding"], vobiz_sample_rate=start["sample_rate"]),
+)  # auto_hang_up=True by default: ending the pipeline hangs up the call
+transport = FastAPIWebsocketTransport(websocket, params=FastAPIWebsocketParams(
+    audio_in_enabled=True, audio_out_enabled=True, add_wav_header=False, serializer=serializer))
+```
+
+  `add_wav_header=False` is required (a WAV header is played as noise).
+- **Ending from outside the pipeline** (early stop of a ringing call, kill switch): the Vobiz "Hang up a call" endpoint, which also cancels a call not yet answered. Confirm its exact path in the M1 spike and record it in `docs/SPIKE_NOTES.md`.
+- **Callbacks** `/vobiz/ring` and `/vobiz/hangup`: verify the signature, dedupe on (`CallUUID`, `Event`) in `idempotency_keys`, reject unknown `call_id`, answer `200` fast.
 
 ### 11.3 Pipecat pipeline per call (values from Sarvam's Pipecat production guide, Pipecat >= 1.14)
 
@@ -432,7 +462,7 @@ transport.input()  >  SarvamRealtimeSTTService  >  CaptionTap(user)  >  user_agg
 | Turn strategies | start `ExternalUserTurnStartStrategy()`; stop `ExternalUserTurnStopStrategy(timeout=0.2, wait_for_transcript=True)` | only try `MinWordsUserTurnStartStrategy(min_words=2, use_interim=True)` if "haan" causes false barge-in, and first prove single-word answers still register |
 | Aggregator | `user_idle_timeout=8.0` with a re-prompt handler that is paused during line wait; `user_turn_stop_timeout=3.0` | dead-air recovery |
 | LLM | `SarvamLLMService(settings=Settings(model="sarvam-105b", reasoning_effort="none", system_instruction=<rendered call_prompt.md>))`, `max_tokens` about 150 | reasoning on by default adds seconds; `"none"` (string) turns it off |
-| TTS | `SarvamTTSService(api_key, settings=Settings(model="bulbul:v4-flash", voice=<persona>, language=<lang>, pace=1.0, min_buffer_size=30), sample_rate=8000)` | v4 must be set explicitly; 8 kHz matches Twilio; 30 is the minimum buffer |
+| TTS | `SarvamTTSService(api_key, settings=Settings(model="bulbul:v4-flash", voice=<persona>, language=<lang>, pace=1.0, min_buffer_size=30), sample_rate=8000)` | v4 must be set explicitly; 8 kHz matches the phone stream; 30 is the minimum buffer |
 | Pipeline params | `PipelineParams(audio_in_sample_rate=8000, audio_out_sample_rate=8000, enable_metrics=True, enable_usage_metrics=True)` | metrics feed NFR-2 |
 | Worker | `PipelineWorker(..., observers=[MetricsLogObserver(), MetricsCollector()], processor_unusable_policy=ProcessorUnusablePolicy.END)` | a dead STT ends the call instead of leaving silence |
 | STT failure | handle `on_usable_changed(False)`: mark call `failed`, end | NFR-11 |
@@ -457,7 +487,7 @@ class TelephonyProvider(Protocol):
     def validate_webhook(self, url: str, params: dict[str, str], signature: str) -> bool: ...
 ```
 
-Twilio is the only implementation now. Exotel and Plivo have Pipecat serializers and Sarvam publishes integration guides for Exotel and Vobiz, which makes an Indian-number provider a contained change later.
+Vobiz is the implementation (ADR-018). Twilio, Exotel and Plivo also have Pipecat serializers, so another provider stays a contained change in `app/telephony/` and the media endpoint.
 
 ## 12. Reliability
 
@@ -468,10 +498,10 @@ Twilio is the only implementation now. Exotel and Plivo have Pipecat serializers
 | Sarvam STT REST (intake, audio <= 30 s) | 15 s | 1 retry on timeout or 5xx |
 | Sarvam chat (parse) | 10 s | 1 retry; then clarify fallback |
 | Sarvam TTS REST (read-back, result) | 10 s | 1 retry; cache by `sha256(text+lang+voice)` |
-| Twilio `calls.create` | 10 s | up to 3 on 429 or 5xx, exponential backoff 0.5 s base, 4 s cap, full jitter |
-| Twilio `calls(sid).update` | 5 s | 2 |
-| Ring | `CALL_RING_TIMEOUT_S` 20 s | none (P2: one retry after 2 min) |
-| Call | `CALL_MAX_DURATION_S` 90 s soft (agent wraps up at 80 s), Twilio `time_limit` 105 s hard | none |
+| Vobiz Make Call | 10 s | up to 3 on 429 or 5xx, exponential backoff 0.5 s base, 4 s cap, full jitter |
+| Vobiz hang up | 5 s | 2 |
+| Ring | `CALL_RING_TIMEOUT_S` 20 s, sent as `hangup_on_ring` | none (P2: one retry after 2 min) |
+| Call | `CALL_MAX_DURATION_S` 90 s soft (agent wraps up at 80 s), Vobiz `time_limit` 105 s hard | none |
 | Line wait | `LINE_WAIT_MAX_S` 60 s | one "are you there?" |
 | Greeting wait | 1.5 s | |
 | In-call idle | 8 s re-prompt, second idle ends the call | |
@@ -481,9 +511,9 @@ Twilio is the only implementation now. Exotel and Plivo have Pipecat serializers
 
 ### 12.2 Circuit breakers (`services/breaker.py`)
 
-One breaker per dependency: `sarvam_stt_rest`, `sarvam_chat`, `sarvam_tts_rest`, `twilio_rest`, `verifier`. Open after 5 consecutive failures within 60 s, half-open after 30 s. Effects:
+One breaker per dependency: `sarvam_stt_rest`, `sarvam_chat`, `sarvam_tts_rest`, `vobiz_rest`, `verifier`. Open after 5 consecutive failures within 60 s, half-open after 30 s. Effects:
 
-- `twilio_rest` or any Sarvam breaker open: new live hunts get 503 `live_unavailable`; the web offers "Run the demo instead".
+- `vobiz_rest` or any Sarvam breaker open: new live hunts get 503 `live_unavailable`; the web offers "Run the demo instead".
 - `verifier` open: the decision rule uses the deterministic-only path.
 
 ### 12.3 Watchdog
@@ -503,13 +533,13 @@ A 1 s loop in `orchestrator/registry.py` ends any call older than `CALL_MAX_DURA
 
 ### 12.5 Process model
 
-One instance of the voice service. Hunts live in memory in their orchestrator and in the DB. A restart marks in-flight hunts `failed` with `end_reason=error` at startup (calls are ended by Twilio `time_limit`). Horizontal scaling would need hunt-to-instance routing or a distributed lock; out of scope (ADR-006).
+One instance of the voice service. Hunts live in memory in their orchestrator and in the DB. A restart marks in-flight hunts `failed` with `end_reason=error` at startup (calls are ended by Vobiz `time_limit`). Horizontal scaling would need hunt-to-instance routing or a distributed lock; out of scope (ADR-006).
 
 ## 13. Observability
 
 - **Logs:** JSON lines via loguru (`LOG_FORMAT=json`, `pretty` locally). Fields: `ts`, `level`, `msg`, `hunt_id`, `call_id`, `shop_id`, `provider_sid`, `event`, `duration_ms`. A filter masks phone numbers (`+91******1234`) and drops tokens. Transcripts are never logged; they exist only as `call.caption` events with retention.
 - **Metrics:** collected per call from Pipecat `MetricsFrame`s (TTFB for STT, LLM, TTS; usage) plus our timings: `ring_s`, `answered`, `first_audio_ms`, `reply_latency_ms` (p50, p95), `talk_s`, outcome. Per hunt: `time_to_first_ring_s`, `time_to_found_s`, calls placed, answer rate. Exposed at `GET /api/admin/metrics` (admin token) and summarized in `docs/SPIKE_NOTES.md` after each test session.
-- **Correlation:** `hunt_id` and `call_id` on every log line and event; Twilio `CallSid` stored on the call.
+- **Correlation:** `hunt_id` and `call_id` on every log line and event; Vobiz call UUID stored on the call.
 - **Demo SLOs:** NFR-1 to NFR-5 in `PRODUCT.md`. INV-1 violations: zero, ever.
 
 ## 14. Configuration
@@ -537,16 +567,16 @@ Do not run the voice service on serverless functions: calls need persistent WebS
 |---|---|
 | Rate limiting | per-IP token buckets on intake and hunt creation; per-shop and global daily call caps; dial pacing |
 | Caching | TTS cache for read-backs and fixed lines; playbooks and catalog cached at startup |
-| Idempotency | `Idempotency-Key` on `POST /api/hunts`; Twilio webhook dedupe on (`CallSid`, `SequenceNumber`); reducer ignores old `seq` |
+| Idempotency | `Idempotency-Key` on `POST /api/hunts`; Vobiz callback dedupe on (`CallUUID`, `Event`); reducer ignores old `seq` |
 | Event-driven, pub/sub | per-hunt event bus; workers to orchestrator via signals |
 | Event sourcing (light) | append-only `events` table; snapshot plus replay |
-| Webhooks | Twilio status callbacks, signature-validated |
+| Webhooks | Vobiz callbacks (ring, answer, hangup), signature-validated |
 | SSE | dashboard updates with resume |
-| WebSockets | Twilio media streams only |
+| WebSockets | Vobiz audio streams only |
 | Timeouts, retries, exponential backoff with jitter | section 12.1 |
 | Circuit breakers | section 12.2 |
 | Dead-letter queue | `notifications` rows with `failed` status, retried by a job |
-| Backpressure | bounded subscriber queues; dial semaphore; Twilio pacing |
+| Backpressure | bounded subscriber queues; dial semaphore; provider CPS pacing |
 | Race-condition control | single-writer orchestrator; conditional updates; unique constraints |
 | Health checks | `/healthz` (process), `/readyz` (DB, playbooks, allowlist, keys present) |
 | Structured logging, metrics, correlation ids | section 13 |
@@ -569,14 +599,17 @@ Sharding, read replicas, consistent hashing, CDN for the API, message brokers (K
 
 ## 17. References
 
-- Sarvam, Build a Voice Agent using Twilio: https://docs.sarvam.ai/api/integration/build-voice-agent-with-twilio
+- Sarvam, Build a Voice Agent using Twilio (pipeline settings still apply; telephony differs): https://docs.sarvam.ai/api/integration/build-voice-agent-with-twilio
+- Sarvam, Build a Voice Agent using Vobiz: https://docs.sarvam.ai/api/integration/build-voice-agent-with-vobiz
 - Sarvam, Pipecat Production Guide: https://docs.sarvam.ai/api/integration/pipecat-production-guide
 - Sarvam voices (Bulbul v4 Flash personas): https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/voices
 - Pipecat docs: https://docs.pipecat.ai and serializers: https://docs.pipecat.ai/api-reference/server/services/serializers/introduction
-- Pipecat outbound Twilio example: https://github.com/pipecat-ai/pipecat-examples (twilio-chatbot/outbound)
-- Twilio Media Streams: https://www.twilio.com/docs/voice/twiml/stream
-- Twilio India voice guidelines: https://www.twilio.com/en-us/guidelines/in/voice
-- Twilio India SMS guidelines: https://www.twilio.com/en-us/guidelines/in/sms
-- Twilio trial limitations: https://help.twilio.com/articles/360036052753
+- Vobiz x Pipecat reference repo (dial-out pattern): https://github.com/vobiz-ai/Vobiz-X-Pipecat
+- Vobiz + Pipecat: https://www.vobiz.ai/docs/integrations/pipecat and the serializer: https://pypi.org/project/pipecat-vobiz/
+- Vobiz Make Call API: https://www.vobiz.ai/docs/call/make-call
+- Vobiz Stream XML: https://www.vobiz.ai/docs/xml/stream
+- Vobiz callbacks and signatures: https://www.vobiz.ai/docs/concepts/callbacks
+- Vobiz domestic calling (caller ID, media anchoring, KYC): https://www.vobiz.ai/docs/faq/domestic-calling-india
+- Twilio trial limits (why we left Twilio): https://www.twilio.com/docs/usage/trials/try-out-voice
 - Next.js: https://nextjs.org/docs
 - Motion for React: https://motion.dev/docs/react

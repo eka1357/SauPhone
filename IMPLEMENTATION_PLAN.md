@@ -10,7 +10,7 @@ Prioritized, risk-first roadmap from an empty repo (26 Nov 2026) to the finale (
 
 1. Give the agent one milestone task group at a time using the **Agent prompt** under each milestone. Ask it to write a plan first and approve it before it edits files.
 2. Keep tasks small (an hour or two each). Small tasks keep a fast model from drifting.
-3. When the agent is unsure about an external API (Pipecat, Sarvam, Twilio), it must open the official docs (`ARCHITECTURE.md` section 17) and record what it used in `docs/SPIKE_NOTES.md`. Do not accept guessed parameter names.
+3. When the agent is unsure about an external API (Pipecat, Sarvam, Vobiz), it must open the official docs (`ARCHITECTURE.md` section 17) and record what it used in `docs/SPIKE_NOTES.md`. Do not accept guessed parameter names.
 4. End every milestone with `/verify-milestone M<n>` and fix everything it reports.
 5. Commit after every green task (Conventional Commits). Push at least twice a day.
 6. Dictate prompts with Wispr Flow; it is faster and it is the sponsor's tool (mention it in the video).
@@ -34,7 +34,7 @@ Prioritized, risk-first roadmap from an empty repo (26 Nov 2026) to the finale (
 1. **R1 Phone audio, latency, STT accuracy** decide whether the product works at all, so the voice spike (M1) runs on day one.
 2. **R3 Unknown Round 2 statement:** build the generic engine and demo mode before Sau-Phone-only polish.
 3. **R6 Stage reliability:** demo mode (M2) gives a working product even if telephony fails; it is built in parallel with M1.
-4. **R2 Accounts and money:** Twilio upgrade and India permissions are done on day one (M0.9).
+4. **R2 Accounts:** Vobiz account, KYC and trial number are done on day one (M0.9). Twilio was dropped (ADR-018).
 5. Everything else (landing, share, SMS, Telugu UI) is after the shortlist.
 
 Full risk register: section 7.
@@ -53,7 +53,7 @@ Full risk register: section 7.
 | M0.6 | Contracts: pydantic event models (`app/events/models.py`) and zod schemas (`src/lib/contracts.ts`) mirroring `events.schema.json`; contract tests validating `packages/contracts/fixtures/events.examples.json` on both sides | A + B | tests green on both sides |
 | M0.7 | Playbook loader with startup validation (`app/playbooks/loader.py`), regex placeholder renderer that fails on missing keys | A | loader test loads `medicine_hunt` and rejects a broken copy |
 | M0.8 | CI: GitHub Actions running `pnpm check` on push | B | green badge |
-| M0.9 | **Human tasks (Eka):** Sarvam key; Twilio upgrade (trial allows only 5 verified numbers and 5 concurrent calls), buy a voice number, enable India in Voice geographic permissions, set a usage alert; ngrok or cloudflared; collect 3 volunteer phones with written consent into `data/allowlist.csv` (`docs/SETUP_ACCOUNTS.md`) | human | keys in `.env`, allowlist has 3 rows |
+| M0.9 | **Human tasks (Eka):** Sarvam key; Vobiz Auth ID, Auth Token and trial number in `.env` (done), KYC, concurrency checked; ngrok or cloudflared; collect 3 volunteer phones with written consent into `data/allowlist.csv` (`docs/SETUP_ACCOUNTS.md`) | human | keys in `.env`, allowlist has 3 rows |
 
 **Acceptance:** `pnpm dev` serves `localhost:3000` and `localhost:8000/healthz`; `pnpm check` passes; `/api/config` shows `mode: demo`; contract tests pass on both sides.
 
@@ -66,11 +66,11 @@ Goal: prove phone-quality Hindi conversation with Sarvam through Pipecat, and pi
 
 | ID | Task | Done when |
 |---|---|---|
-| M1.1 | `app/telephony/twilio_provider.py` minimal `place_call` with TwiML `<Connect><Stream>` and `<Parameter>` call_id and sig; `WS /twilio/media` verifying the HMAC; `app/tools/dial_test.py --shop vol-01` that refuses anything not in the allowlist and asks for typed confirmation | a team phone rings |
+| M1.1 | `app/telephony/vobiz_provider.py` minimal `place_call` (Make Call with `answer_url`, `ring_url`, `hangup_url`, `hangup_on_ring`, `time_limit`); `POST /vobiz/answer` returning the bidirectional `<Stream>` XML; `WS /vobiz/media` with `parse_vobiz_start`, `VobizFrameSerializer` and the HMAC check; `app/tools/dial_test.py --shop vol-01` that refuses anything not in the allowlist and asks for typed confirmation | a team phone rings from the +91 Vobiz number |
 | M1.2 | Pipecat pipeline per `ARCHITECTURE.md` section 11.3 (realtime STT `saaras:v4` hi-IN, sarvam-105b with `reasoning_effort="none"`, Bulbul v4 Flash at 8 kHz, external turn strategies, no Pipecat VAD); greeting from `lines.yaml` via `TTSSpeakFrame` after the 1.5 s hello wait; `call_prompt.md` rendered with a test request; tools registered but only logging | a 60 s conversation completes |
 | M1.3 | Measure with `MetricsLogObserver`: first audio after hello, reply latency p50 and p95 over 10 turns, STT accuracy on 10 scripted utterances including "chaar sau bees", "dhai sau", "haan ji" | numbers recorded |
 | M1.4 | Try barge-in with "haan" and "achha" while the agent talks; try "ruko" and 20 s silence; try Telugu and English calls; try switching language mid-call (STT settings update live; check TTS) | behaviors recorded |
-| M1.5 | Write `docs/SPIKE_NOTES.md`: Pipecat version, exact imports and APIs used (function calling, speak frame, end of pipeline, settings update), Sarvam voices chosen for hi, te, en, latency table, problems, decisions | file complete and reviewed |
+| M1.5 | Write `docs/SPIKE_NOTES.md`: Pipecat version, exact imports and APIs used (function calling, speak frame, end of pipeline, settings update, Vobiz hang-up endpoint, callback signature check), Sarvam voices chosen for hi, te, en, latency table, problems, decisions | file complete and reviewed |
 
 **Acceptance:** AC-07 (p50 reply latency <= 1.2 s on a real call) or a written plan to get there; AC-04 disclosure line is the first audio.
 
@@ -113,16 +113,16 @@ Goal: prove phone-quality Hindi conversation with Sarvam through Pipecat, and pi
 
 | ID | Task | Done when |
 |---|---|---|
-| M3.1 | Full `TelephonyProvider` for Twilio: place, cancel, complete, validate webhook; retries with backoff and jitter; circuit breaker | unit tests with a fake client |
+| M3.1 | Full `TelephonyProvider` for Vobiz: place, cancel, complete, validate webhook; retries with backoff and jitter; circuit breaker | unit tests with a fake client |
 | M3.2 | `core/dial_guard.py` and allowlist loader (FR-OP-2), `do_not_call` check, call window, daily and per-shop caps, both live flags | AC-03 table tests and the grep test |
 | M3.3 | `LiveCallWorker`: spike pipeline plus `CaptionTap`, tool handlers (`record_answer` to signal, `wait_on_line`, `switch_language`, `end_call` with `end_call_lines`), idle re-prompt paused in line wait, wrap-up at 80 s, stop signal speaks `early_stop` | a single live call produces correct events |
-| M3.4 | `POST /twilio/status` (signature, dedupe on CallSid and SequenceNumber) mapping to call statuses; media WS bootstrap | webhook tests |
-| M3.5 | Kill switch (`POST /api/admin/kill`), watchdog, Twilio `time_limit` | AC-12 |
+| M3.4 | `POST /vobiz/ring` and `/vobiz/hangup` (signature, dedupe on CallUUID and Event) mapping to call statuses; `/vobiz/answer` and media WS bootstrap | callback tests |
+| M3.5 | Kill switch (`POST /api/admin/kill`), watchdog, Vobiz `time_limit` | AC-12 |
 | M3.6 | Simulator (`pnpm simulate`): text-mode agent loop with the same prompt and tools against the 12 personas in `docs/CONVERSATION_DESIGN.md` section 10 | AC-06 |
 | M3.7 | Live test LT-2 (3 volunteer phones, early stop) from `docs/TESTING.md` section 11; add metrics to `docs/SPIKE_NOTES.md` | AC-08 |
 
 **Agent prompt (M3):**
-> Read AGENTS.md, SECURITY.md sections 3 and 4, ARCHITECTURE.md sections 11 and 12, docs/CONVERSATION_DESIGN.md, docs/SPIKE_NOTES.md and IMPLEMENTATION_PLAN.md M3. Implement M3.1 to M3.6 in order. calls.create may appear only in twilio_provider.py and only after dial_guard allows it; add the test that proves it. Reuse the exact Pipecat APIs recorded in SPIKE_NOTES.md. Run the simulator after any prompt or tool change. Ask me before any real call.
+> Read AGENTS.md, SECURITY.md sections 3 and 4, ARCHITECTURE.md sections 11 and 12, docs/CONVERSATION_DESIGN.md, docs/SPIKE_NOTES.md and IMPLEMENTATION_PLAN.md M3. Implement M3.1 to M3.6 in order. The Vobiz Make Call request may appear only in vobiz_provider.py and only after dial_guard allows it; add the test that proves it. Reuse the exact Pipecat APIs recorded in SPIKE_NOTES.md. Run the simulator after any prompt or tool change. Ask me before any real call.
 
 ### M4 Voice intake and read-back (27 to 28 Nov, A for APIs, B for UI)
 
@@ -183,7 +183,7 @@ Goal: prove phone-quality Hindi conversation with Sarvam through Pipecat, and pi
    - **C, none:** reuse the stack, design system and deployment only.
 3. Write the one-paragraph brief (who, what, success, must never happen) and a 6-step demo story before any code.
 4. Decide the cut list for the Round 2 build (section 5) and update section 1 dates.
-5. Record the decision as ADR-018 in `docs/DECISIONS.md`.
+5. Record the decision as a new ADR in `docs/DECISIONS.md`.
 
 ## 5. Cut list (drop from the top when behind; never drop the "keep" column)
 
@@ -205,12 +205,12 @@ Goal: prove phone-quality Hindi conversation with Sarvam through Pipecat, and pi
 | ID | Risk | Likelihood | Impact | Mitigation | Trigger to act |
 |---|---|---|---|---|---|
 | R1 | Reply latency or STT accuracy poor on phone audio | medium | high | Spike first; explicit language; VAD tuning; reasoning off; short prompts; pre-synthesized lines | p50 > 1.5 s after tuning |
-| R2 | Twilio account, India permission or international caller ID problems | medium | high | Do M0.9 on day one; volunteers expect the call; demo mode | no successful call by 26 Nov night |
+| R2 | Vobiz KYC delay or trial limits (concurrency, ₹25 credit) | medium | high | KYC on day one; short calls; hybrid hunts; in-browser call fallback (SmallWebRTC); demo mode | no successful call by 27 Nov night |
 | R3 | Round 2 statement does not fit | medium | high | Generic engine, playbooks, protocol in section 4 | statement read |
 | R4 | Agent writes outdated Pipecat code | high | medium | Pin version; SPIKE_NOTES as the source; tests | API errors at runtime |
 | R5 | 8 parallel calls unstable | medium | medium | Test 3 then 8; `MAX_CONCURRENT_CALLS`; hybrid hunt with SIM tiles | dropped audio or lag |
 | R6 | Venue network fails | medium | high | Hotspot; local voice service; pre-warmed TTS cache; replay fallback | ping loss on site |
 | R7 | Chemists hang up on an AI caller | high | medium | Measure honestly in M8; shorter greeting; same engine for donor or hospital calling | answer rate < 30% |
 | R8 | Regulatory exposure (TRAI) | low with consent | high | Consent-only calls, low volume, disclosure, declared caller before scale | any call beyond volunteers |
-| R9 | Costs overrun | low | medium | Daily caps, demo default, usage alerts | alert fires |
+| R9 | Costs overrun | low | medium | Daily caps, demo default, small prepaid Vobiz balance | balance drops fast |
 | R10 | Two-person bandwidth | high | medium | Cut list; parallel tracks; no gold-plating before 2 Dec | behind schedule by 4 h |

@@ -28,7 +28,7 @@ Area rules load automatically from `.agents/rules/` (web, voice, playbooks, safe
 
 ```
 apps/web/            Next.js 16 App Router, TypeScript, Tailwind v4, shadcn/ui, Motion
-apps/voice/          Python 3.12, FastAPI, Pipecat >= 1.14, Twilio, Sarvam (STT, LLM, TTS)
+apps/voice/          Python 3.12, FastAPI, Pipecat >= 1.14, Vobiz (phone calls), Sarvam (STT, LLM, TTS)
 packages/contracts/  events.schema.json: the single source of truth for SSE events
 playbooks/           one folder per use case: yaml config, prompts, fixed lines, tool schemas
 data/                demo scenarios, demo shops, medicine catalog, golden test cases
@@ -57,7 +57,7 @@ Python directly: `uv run --project apps/voice pytest`, `... ruff check .`, `... 
 
 These are product invariants. Code that can violate one needs a test proving it cannot.
 
-1. **INV-1 Dial guard.** No outbound call unless `APP_MODE=live` AND `LIVE_DIAL_ENABLED=true` AND the number is in the allowlist with recorded consent AND not marked do-not-call AND inside the call window AND under daily caps. All dialing goes through `app/core/dial_guard.py`. Never call Twilio `calls.create` anywhere else.
+1. **INV-1 Dial guard.** No outbound call unless `APP_MODE=live` AND `LIVE_DIAL_ENABLED=true` AND the number is in the allowlist with recorded consent AND not marked do-not-call AND inside the call window AND under daily caps. All dialing goes through `app/core/dial_guard.py`. The Vobiz Make Call request exists only in `app/telephony/vobiz_provider.py`.
 2. **INV-2 AI disclosure.** The agent's first sentence on every call says it is an AI assistant. It is a fixed line from `playbooks/*/lines.yaml`, not LLM output.
 3. **INV-3 Never green without proof.** A call is `confirmed` only if the shop affirmed a read-back AND deterministic checks pass AND the verifier agrees (rules in `ARCHITECTURE.md` section 8). Otherwise `needs_check`.
 4. **INV-4 Bounded.** At most `MAX_PARALLEL_CALLS` per hunt, `MAX_CONCURRENT_CALLS` globally, `CALL_MAX_DURATION_S` per call, `HUNT_MAX_DURATION_S` per hunt. A watchdog ends anything that overruns.

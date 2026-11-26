@@ -79,7 +79,7 @@ Each requirement lists its priority. Acceptance criteria in section 7 reference 
 
 - **FR-HU-1 (P0) Start.** Demo mode starts immediately. Live mode requires the live access code (once per session) and a 1.2 s hold-to-confirm.
 - **FR-HU-2 (P0) Shop selection.** Demo: the 8 shops of the chosen scenario. Live: allowlisted shops (closest first if coordinates exist), capped at `MAX_PARALLEL_CALLS`.
-- **FR-HU-3 (P0) Parallel dialing.** Dial at most one call per `DIAL_INTERVAL_MS` (Twilio default is 1 call per second), up to `MAX_PARALLEL_CALLS` concurrent.
+- **FR-HU-3 (P0) Parallel dialing.** Dial at most one call per `DIAL_INTERVAL_MS` (stay under the Vobiz calls-per-second limit shown in the console), up to `MAX_PARALLEL_CALLS` per hunt and `MAX_CONCURRENT_CALLS` live calls overall.
 - **FR-HU-4 (P0) Live tiles.** Per shop: name, area, language badge, status (icon + label + colour), elapsed time, last two captions, line-wait countdown when waiting.
 - **FR-HU-5 (P0) Early stop.** When held quantity >= requested quantity: active calls play the courtesy line and end; ringing and queued calls are cancelled within 5 s.
 - **FR-HU-6 (P0) Cancel.** User can cancel; all calls end within 5 s with the courtesy line.
@@ -201,8 +201,8 @@ Each requirement lists its priority. Acceptance criteria in section 7 reference 
 |---|---|---|
 | A1 | Team of two; Antigravity with a Gemini Flash model writes most code | Plan keeps tasks small either way |
 | A2 | Round 2 statement is unknown until 27 Nov | Engine is generic; see `IMPLEMENTATION_PLAN.md` section 4 |
-| A3 | Twilio account will be upgraded (trial allows only 5 verified numbers, 5 concurrent calls and plays a trial message) | Live demo limited to 5 phones and the trial notice |
-| A4 | Twilio places calls to India from an international number (Twilio's India guidelines require this) | Caller ID looks foreign; fine for consenting volunteers, wrong for real chemists at scale (ADR-003) |
+| A3 | Live calls go through Vobiz, an Indian provider, on its trial (outbound only, small concurrency, ₹25 credit). Twilio was dropped because its trial blocks the audio stream the agent needs (ADR-018) | Add funds if the trial limits bite, or fall back to in-browser calls |
+| A4 | Calls show the Vobiz +91 number as caller ID over domestic routes; Vobiz needs KYC (Aadhaar and PAN for an individual) | A KYC delay blocks live calls; demo mode still works |
 | A5 | Sarvam credits of about INR 1,000 cover development and demos | Reduce live tests; demo mode costs almost nothing |
 | A6 | No user accounts in v1; capability tokens per hunt | Add auth post-hackathon |
 | A7 | Shop directory = 8 fictional demo shops + allowlisted volunteer phones. No scraping | Real directory is a post-hackathon partnership |
@@ -216,7 +216,7 @@ Each requirement lists its priority. Acceptance criteria in section 7 reference 
 | # | Question | Owner | Needed by |
 |---|---|---|---|
 | Q1 | Round 2 statement and submission format | Team | 27 Nov |
-| Q2 | Twilio upgrade and India voice geo permission | Eka | 26 Nov |
+| Q2 | Vobiz KYC done and trial concurrency confirmed (console, Concurrency page) | Eka | 27 Nov |
 | Q3 | Who are the 3 to 8 consenting volunteer "shops" for live demos | Team | 28 Nov |
 | Q4 | Which Bulbul v4 voices sound best on a phone line for Hindi and Telugu | Voice lead | 27 Nov |
 | Q5 | Finale venue network; bring a hotspot | Team | 12 Dec |

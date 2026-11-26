@@ -112,7 +112,7 @@ Indic scripts get `line-height: 1.75` and `font-size: 1.06em` relative to their 
 
 ## 7. Iconography
 
-lucide-react, 20 px in tiles, 24 px in buttons, 1.75 stroke. Icons always paired with text except the mic (which has an `aria-label`). No brand logos (Sarvam, Twilio, Wispr Flow appear as text in "Built with").
+lucide-react, 20 px in tiles, 24 px in buttons, 1.75 stroke. Icons always paired with text except the mic (which has an `aria-label`). No brand logos (Sarvam, Vobiz, Wispr Flow appear as text in "Built with").
 
 ## 8. Signature visuals (chosen from the 20 animation styles)
 
@@ -243,7 +243,7 @@ Shared rules: all interactive targets >= 44 x 44 px (WCAG minimum is 24 px; we c
 3. **See it live:** a muted looping mini replay with bilingual captions.
 4. **Safety:** four cards: "Says it is an AI in the first sentence", "Only your first name is shared", "Never gives medical advice", "Never marked found without a read-back and a second check".
 5. **Why it matters:** 3 numbers with sources (37 lakh dog bites in 2024; 12.4 lakh chemists; families calling for days).
-6. **Built with:** text list (Sarvam, Pipecat, Twilio, Wispr Flow, Next.js).
+6. **Built with:** text list (Sarvam, Pipecat, Vobiz, Wispr Flow, Next.js).
 7. **FAQ:** Is this a real call? Which languages? What do chemists hear? What data is stored? What about TRAI rules?
 8. **Footer:** privacy, terms, contact, source code.
 
