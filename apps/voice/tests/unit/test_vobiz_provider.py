@@ -107,8 +107,65 @@ async def test_hangup_call_raises_on_500() -> None:
         )
         async with httpx.AsyncClient() as client:
             provider = VobizProvider(settings, http_client=client)
-            with pytest.raises(httpx.HTTPStatusError):
+            with pytest.raises(httpx.HTTPStatusError, match="status=500.*server error"):
                 await provider.cancel_call("vobiz-uuid-123")
+
+
+async def test_place_call_400_logs_and_surfaces_body_snippet_without_headers() -> None:
+    settings = _settings()
+    long_body = '{"error":"invalid from number","detail":"' + ("x" * 600) + '"}'
+    expected_snippet = long_body[:500]
+    captured: list[str] = []
+    sink_id = logger.add(lambda msg: captured.append(str(msg)), level="ERROR")
+    try:
+        with respx.mock(assert_all_called=True) as mock:
+            mock.post("https://api.vobiz.ai/api/v1/Account/MA_TEST_ID/Call/").mock(
+                return_value=httpx.Response(400, text=long_body)
+            )
+            async with httpx.AsyncClient() as client:
+                provider = VobizProvider(settings, http_client=client)
+                with pytest.raises(httpx.HTTPStatusError) as exc_info:
+                    await provider.place_call("01TEST400", "+919876543210")
+    finally:
+        logger.remove(sink_id)
+
+    err_msg = str(exc_info.value)
+    logged = "\n".join(captured)
+    assert "status=400" in err_msg
+    assert expected_snippet in err_msg
+    assert long_body not in err_msg
+    assert "status=400" in logged
+    assert expected_snippet in logged
+    assert "X-Auth-Token" not in logged
+    assert "super-secret-vobiz-token" not in logged
+    assert "super-secret-vobiz-token" not in err_msg
+
+
+async def test_hangup_call_400_logs_and_surfaces_body_snippet_without_headers() -> None:
+    settings = _settings()
+    body = '{"error":"bad call_uuid"}'
+    captured: list[str] = []
+    sink_id = logger.add(lambda msg: captured.append(str(msg)), level="ERROR")
+    try:
+        with respx.mock(assert_all_called=True) as mock:
+            mock.delete("https://api.vobiz.ai/api/v1/Account/MA_TEST_ID/Call/bad-uuid/").mock(
+                return_value=httpx.Response(400, text=body)
+            )
+            async with httpx.AsyncClient() as client:
+                provider = VobizProvider(settings, http_client=client)
+                with pytest.raises(httpx.HTTPStatusError) as exc_info:
+                    await provider.hangup_call("bad-uuid")
+    finally:
+        logger.remove(sink_id)
+
+    err_msg = str(exc_info.value)
+    logged = "\n".join(captured)
+    assert "status=400" in err_msg
+    assert body in err_msg
+    assert "status=400" in logged
+    assert body in logged
+    assert "X-Auth-Token" not in logged
+    assert "super-secret-vobiz-token" not in logged
 
 
 def test_build_answer_xml_uses_public_base_url_and_escapes_amp() -> None:

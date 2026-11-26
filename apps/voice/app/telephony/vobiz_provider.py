@@ -9,6 +9,7 @@ import base64
 import hashlib
 import hmac
 from collections.abc import Mapping
+from typing import NoReturn
 from urllib.parse import urlencode, urlparse
 from xml.sax.saxutils import escape
 
@@ -197,6 +198,12 @@ class VobizProvider:
         raw = self._settings.vobiz_from_number.strip()
         return raw.lstrip("+") if self._from_strip_plus else raw
 
+    def _raise_vobiz_error(self, operation: str, resp: httpx.Response) -> NoReturn:
+        body_snippet = resp.text[:500]
+        message = f"Vobiz {operation} failed (status={resp.status_code}): {body_snippet}"
+        logger.error("{}", message)
+        raise httpx.HTTPStatusError(message, request=resp.request, response=resp)
+
     async def place_call(self, call_id: str, to_e164: str) -> str:
         """Initiate an outbound Vobiz call and return the Vobiz request_uuid.
 
@@ -240,7 +247,8 @@ class VobizProvider:
                     url, headers=self._auth_headers(), json=payload, timeout=10.0
                 )
 
-        resp.raise_for_status()
+        if not resp.is_success:
+            self._raise_vobiz_error("Make Call", resp)
         body = resp.json()
         request_uuid = body.get("request_uuid")
         if not isinstance(request_uuid, str) or not request_uuid.strip():
@@ -263,7 +271,8 @@ class VobizProvider:
                 "Vobiz hangup complete (call_uuid={}, status={})", call_uuid, resp.status_code
             )
             return
-        resp.raise_for_status()
+        if not resp.is_success:
+            self._raise_vobiz_error("hangup", resp)
 
     async def cancel_call(self, sid: str) -> None:
         """Cancel a queued or ringing call."""
