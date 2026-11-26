@@ -1,0 +1,45 @@
+# Secrets and real people's data
+.env
+.env.*
+!.env.example
+data/allowlist.csv
+data/*.private.*
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.vercel/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+playwright-report/
+test-results/
+.lighthouseci/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+apps/voice/.cache/
+apps/voice/.reports/
+
+# Databases and local artifacts
+*.db
+*.db-journal
+*.sqlite3
+recordings/
+tmp/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

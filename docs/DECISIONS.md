@@ -1,0 +1,101 @@
+# DECISIONS.md: architecture decision records
+
+Short records of choices that are expensive to reverse. Format: context, decision, consequences. Add a new ADR instead of editing an accepted one; mark the old one "Superseded by ADR-0xx".
+
+---
+
+## ADR-001 Two services: Next.js web and a Python voice service
+
+- **Context:** Real-time telephony audio, Pipecat and Sarvam's maintained integrations are Python. The UI needs a modern React stack and SEO for the landing page.
+- **Decision:** `apps/web` (Next.js) and `apps/voice` (FastAPI + Pipecat). The web never talks to Twilio or Sarvam directly.
+- **Consequences:** Two deploys and a contract to keep in sync (`packages/contracts/events.schema.json`, contract tests on both sides). Each side can be built in parallel from fixtures.
+
+## ADR-002 Pipecat with Sarvam for STT, LLM and TTS
+
+- **Context:** Calls must handle Hindi, Telugu, English and code-mix on 8 kHz phone audio from noisy shops. Earlier drafts used ElevenLabs.
+- **Decision:** Pipecat >= 1.14 pipeline with `SarvamRealtimeSTTService` (`saaras:v4`), `SarvamLLMService` (`sarvam-105b`, reasoning off) and `SarvamTTSService` (`bulbul:v4-flash`, 8 kHz). Managed agent platforms (Sarvam Voice Agents, Vapi) were rejected for the hackathon because we need custom tools, parallel orchestration, early stop and our own event stream.
+- **Consequences:** One AI vendor for the voice loop, built for Indian languages and accents, and a published production guide we follow (`ARCHITECTURE.md` section 11.3). We own turn-taking tuning.
+
+## ADR-003 Twilio now, provider interface for an Indian-number provider later
+
+- **Context:** Twilio has the best docs and the Sarvam guide we follow. Twilio's India guidelines allow outbound calls to India only from international numbers, and warn that many short calls can trigger carrier blocks. TRAI's 2026 rules require software-dialled calls to be declared.
+- **Decision:** Use Twilio with an international number for the hackathon, calling only consenting volunteers. Hide it behind `TelephonyProvider` (`place_call`, `cancel_call`, `complete_call`, `validate_webhook`).
+- **Consequences:** Caller ID looks foreign, acceptable for volunteers. Moving to Exotel, Vobiz or Plivo (Pipecat has serializers; Sarvam has guides) touches only `app/telephony/` and the media endpoint.
+
+## ADR-004 The event log is the source of truth for the UI
+
+- **Context:** We need live calls, a demo that works with no phone lines, page refresh resilience and shareable replays.
+- **Decision:** Every change becomes an event with a per-hunt `seq`, persisted, then published. The UI is a pure reducer over events. Demo mode feeds scripted signals into the real orchestrator. Replays re-emit stored events.
+- **Consequences:** One UI code path for demo, live, hybrid and replay. Resume is trivial (`Last-Event-ID`). Demo mode doubles as an end-to-end test of the orchestrator.
+
+## ADR-005 SSE for the browser, WebSocket only for telephony media
+
+- **Context:** The browser only receives updates; Twilio media is bidirectional audio.
+- **Decision:** Server-Sent Events for `GET /api/hunts/{id}/events`; WebSocket for `/twilio/media`. Commands (create, cancel) are plain REST.
+- **Consequences:** Native browser reconnect and `Last-Event-ID`, works through most proxies, no socket library on the web. Token goes in the query string because EventSource cannot set headers.
+
+## ADR-006 Single-writer orchestrator per hunt, single service instance
+
+- **Context:** Two shops can confirm within the same second; early stop must not double-fire.
+- **Decision:** One `HuntOrchestrator` asyncio task per hunt is the only writer of that hunt's state. Workers send signals over a queue. DB writes use unique constraints as a backstop. Run exactly one voice-service instance.
+- **Consequences:** No locks, no races, simple reasoning. Horizontal scale later needs routing hunts to their owning instance.
+
+## ADR-007 Reflection before green
+
+- **Context:** A wrong "yes" sends a worried family to the wrong shop. LLM extraction from noisy speech can be wrong.
+- **Decision:** A call is `confirmed` only after an explicit shop "yes" to a read-back, deterministic checks and an independent verifier (`VERIFIER_PROVIDER` = `sarvam` or `gemini`). Anything uncertain becomes `needs_check`.
+- **Consequences:** Some true positives show amber; we accept that. Zero false greens is a release gate (AC-05).
+
+## ADR-008 Demo mode by default; live needs four keys
+
+- **Context:** The app must be safe to open on any laptop and must never surprise anyone with a call or a bill.
+- **Decision:** `APP_MODE=demo` by default. A live call needs `APP_MODE=live`, `LIVE_DIAL_ENABLED=true`, an allowlisted consented number, and in the UI the live access code plus a hold-to-confirm.
+- **Consequences:** A few extra steps before live demos; `docs/DEMO_SCRIPT.md` has the checklist.
+
+## ADR-009 SQLite locally, Postgres when deployed
+
+- **Decision:** SQLAlchemy 2.0 async with Alembic. `sqlite+aiosqlite` by default, Supabase Postgres (Mumbai) via `postgresql+asyncpg` for deployments.
+- **Consequences:** Zero-setup local dev. Avoid database-specific SQL; use conditional updates instead of `SELECT ... FOR UPDATE`.
+
+## ADR-010 No user accounts in v1
+
+- **Decision:** Each hunt has an unguessable `view_token` (stored hashed) and a separate `share_id` for redacted replays.
+- **Consequences:** Nothing to sign up for during a demo. Losing the token means losing access to that hunt; acceptable.
+
+## ADR-011 Motion is the only animation library in the app
+
+- **Context:** The resource list includes Motion, GSAP, Lenis, Barba.js, React Bits, Skiper UI and others.
+- **Decision:** `motion` (import from `motion/react`) for all app animation. Lenis only on the landing page, disabled for reduced motion. GSAP rejected (overlaps Motion, extra weight). Barba.js rejected (conflicts with Next.js routing). Copy-paste component sites are allowed only when the component needs no new runtime dependency besides `motion` and is restyled to our tokens.
+- **Consequences:** One mental model, smaller bundle, consistent easing.
+
+## ADR-012 Demo set in Hyderabad
+
+- **Context:** Round 1 text used "Gaya ke paas" as an example, but the pilot city is Hyderabad and a demo shop answers in Telugu.
+- **Decision:** Demo shops are in Ameerpet, Hyderabad.
+- **Consequences:** Story and data agree. Only `data/shops.demo.json` and scenario files carry the location.
+
+## ADR-013 Controlled medicines are out of scope
+
+- **Decision:** Refuse hunts for medicines flagged `restricted` (narcotic and psychotropic substances under NDPS; examples in `data/medicines.seed.json`, verify against current schedules).
+- **Consequences:** Protects against misuse and keeps SMS content within provider policy. Some legitimate needs (cancer pain) are not served in v1; documented as future work through hospital pharmacies.
+
+## ADR-014 No audio recording; short transcript retention
+
+- **Decision:** Twilio recording stays off. Text captions are stored as events for live view, verification and replay, then deleted after 7 days. Structured results stay.
+- **Consequences:** Less evidence for disputes; better privacy. Verification must happen at call end.
+
+## ADR-015 Playbooks make the engine reusable
+
+- **Context:** Round 2 gives everyone one problem statement on 27 Nov with two days to build.
+- **Decision:** Use-case specifics live in `playbooks/<id>/` (request fields, call goal, prompts, fixed lines, tools, success rule, UI labels). The engine reads them.
+- **Consequences:** A new phone-calling use case is mostly a new folder plus a demo scenario (`/adapt-playbook` skill).
+
+## ADR-016 Fixed lines for disclosure and closing
+
+- **Decision:** Disclosure greeting, early-stop courtesy line, robot answer and goodbye come from `lines.yaml`, spoken with `TTSSpeakFrame` (or pre-synthesized audio if latency demands).
+- **Consequences:** Guaranteed wording for safety-critical sentences, faster first audio, easier native-speaker review.
+
+## ADR-017 Browser plays the result in demo mode; phone callback only live
+
+- **Decision:** In demo mode the result is spoken in the browser via `/api/tts`. The phone callback (FR-RE-3) runs only in live mode to an allowlisted number.
+- **Consequences:** No accidental calls during demos; the stage demo still "speaks" the result.

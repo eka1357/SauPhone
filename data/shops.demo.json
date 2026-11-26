@@ -1,0 +1,172 @@
+{
+  "$comment": "Fictional demo shops in Ameerpet, Hyderabad (ADR-012). Names are generic and addresses invented; they are not real businesses. phone_e164 is always null for demo shops. landmark is server-only (used in spoken results); the public Shop view omits it.",
+  "version": 1,
+  "shops": [
+    {
+      "id": "demo-sai-medicals",
+      "name": "Sai Medicals",
+      "area": "Ameerpet",
+      "address": "Shop 4, near Ameerpet bus stop",
+      "landmark": {
+        "hi-Latn": "bus stop ke paas",
+        "hi-IN": "बस स्टॉप के पास",
+        "te-IN": "బస్ స్టాప్ దగ్గర",
+        "en-IN": "near the bus stop"
+      },
+      "lat": 17.4371,
+      "lng": 78.4479,
+      "languages": [
+        "hi-IN",
+        "te-IN"
+      ],
+      "is_demo": true,
+      "phone_e164": null,
+      "open_hours": "09:00-22:30"
+    },
+    {
+      "id": "demo-arogya-pharmacy",
+      "name": "Arogya Pharmacy",
+      "area": "Ameerpet",
+      "address": "Main road, opposite the metro station",
+      "landmark": {
+        "hi-Latn": "metro station ke saamne",
+        "hi-IN": "मेट्रो स्टेशन के सामने",
+        "te-IN": "మెట్రో స్టేషన్ ఎదురుగా",
+        "en-IN": "opposite the metro station"
+      },
+      "lat": 17.4383,
+      "lng": 78.4497,
+      "languages": [
+        "hi-IN",
+        "en-IN"
+      ],
+      "is_demo": true,
+      "phone_e164": null,
+      "open_hours": "09:00-22:30"
+    },
+    {
+      "id": "demo-sri-balaji",
+      "name": "Sri Balaji Medicals",
+      "area": "Ameerpet",
+      "address": "Lane 3, behind the vegetable market",
+      "landmark": {
+        "hi-Latn": "sabzi mandi ke peeche",
+        "hi-IN": "सब्ज़ी मंडी के पीछे",
+        "te-IN": "కూరగాయల మార్కెట్ వెనుక",
+        "en-IN": "behind the vegetable market"
+      },
+      "lat": 17.4362,
+      "lng": 78.4466,
+      "languages": [
+        "te-IN",
+        "hi-IN"
+      ],
+      "is_demo": true,
+      "phone_e164": null,
+      "open_hours": "09:00-22:30"
+    },
+    {
+      "id": "demo-shree-ram",
+      "name": "Shree Ram Pharma",
+      "area": "Ameerpet",
+      "address": "Near the hospital gate",
+      "landmark": {
+        "hi-Latn": "hospital gate ke paas",
+        "hi-IN": "अस्पताल गेट के पास",
+        "te-IN": "హాస్పిటల్ గేట్ దగ్గర",
+        "en-IN": "near the hospital gate"
+      },
+      "lat": 17.4392,
+      "lng": 78.4458,
+      "languages": [
+        "hi-IN"
+      ],
+      "is_demo": true,
+      "phone_e164": null,
+      "open_hours": "09:00-22:30"
+    },
+    {
+      "id": "demo-city-chemist",
+      "name": "City Chemist",
+      "area": "Ameerpet",
+      "address": "First floor, corner complex",
+      "landmark": {
+        "hi-Latn": "corner complex mein",
+        "hi-IN": "कॉर्नर कॉम्प्लेक्स में",
+        "te-IN": "కార్నర్ కాంప్లెక్స్‌లో",
+        "en-IN": "in the corner complex"
+      },
+      "lat": 17.4357,
+      "lng": 78.4502,
+      "languages": [
+        "hi-IN",
+        "en-IN"
+      ],
+      "is_demo": true,
+      "phone_e164": null,
+      "open_hours": "09:00-22:30"
+    },
+    {
+      "id": "demo-lakshmi-medical",
+      "name": "Lakshmi Medical",
+      "area": "Ameerpet",
+      "address": "Temple street",
+      "landmark": {
+        "hi-Latn": "mandir wali gali mein",
+        "hi-IN": "मंदिर वाली गली में",
+        "te-IN": "గుడి వీధిలో",
+        "en-IN": "on temple street"
+      },
+      "lat": 17.4401,
+      "lng": 78.4486,
+      "languages": [
+        "te-IN"
+      ],
+      "is_demo": true,
+      "phone_e164": null,
+      "open_hours": "09:00-22:30"
+    },
+    {
+      "id": "demo-gupta-medical",
+      "name": "Gupta Medical Store",
+      "area": "Ameerpet",
+      "address": "Next to the bank ATM",
+      "landmark": {
+        "hi-Latn": "ATM ke bagal mein",
+        "hi-IN": "ATM के बगल में",
+        "te-IN": "ATM పక్కన",
+        "en-IN": "next to the ATM"
+      },
+      "lat": 17.4366,
+      "lng": 78.4512,
+      "languages": [
+        "en-IN",
+        "hi-IN"
+      ],
+      "is_demo": true,
+      "phone_e164": null,
+      "open_hours": "09:00-22:30"
+    },
+    {
+      "id": "demo-noor-pharmacy",
+      "name": "Noor Pharmacy",
+      "area": "Ameerpet",
+      "address": "Mosque road",
+      "landmark": {
+        "hi-Latn": "masjid road par",
+        "hi-IN": "मस्जिद रोड पर",
+        "te-IN": "మసీదు రోడ్డులో",
+        "en-IN": "on mosque road"
+      },
+      "lat": 17.4348,
+      "lng": 78.4475,
+      "languages": [
+        "te-IN",
+        "hi-IN"
+      ],
+      "is_demo": true,
+      "phone_e164": null,
+      "open_hours": "09:00-22:30"
+    }
+  ]
+}

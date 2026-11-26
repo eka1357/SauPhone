@@ -1,0 +1,109 @@
+# Playbook: medicine_hunt
+# Everything use-case specific for "find a medicine nearby". The engine (apps/voice) reads this file;
+# Python code must not hardcode anything defined here. Env vars override the numeric limits.
+id: medicine_hunt
+version: 1
+title:
+  en-IN: "Find a medicine nearby"
+  hi-Latn: "Dawai dhoondho"
+  te-IN: "దగ్గరలో మందు వెతకండి"
+description: "Phones nearby chemists in parallel to find a medicine, its price per unit and a hold under the requester's first name."
+languages: [hi-IN, te-IN, en-IN]
+
+files:
+  intake_prompt: intake_prompt.md
+  call_prompt: call_prompt.md
+  verifier_prompt: verifier_prompt.md
+  lines: lines.yaml
+  tools: tools.json
+  catalog: ../../data/medicines.seed.json
+  shops_demo: ../../data/shops.demo.json
+  demo_scenarios:
+    found: ../../data/demo/medicine_hunt.found.json
+    not_found: ../../data/demo/medicine_hunt.not_found.json
+
+request:
+  fields:
+    - key: medicine
+      required: true
+    - key: strength
+      required_when: catalog_lists_several_strengths
+    - key: form
+      required: false
+    - key: quantity
+      required: false
+      default: 1
+    - key: unit
+      required: false
+      default_from: catalog.units[0]
+    - key: area
+      required: true
+    - key: needed_by
+      required: false
+      default_text: { hi-Latn: "aaj", hi-IN: "आज", te-IN: "ఈరోజు", en-IN: "today" }
+    - key: requester_first_name
+      required: true
+  clarify_order: [medicine, strength, area, requester_first_name]
+  # Deterministic needed-by normalization in app/core (IST). Words are matched case-insensitively.
+  needed_by_rules:
+    days:
+      aaj: 0
+      today: 0
+      "आज": 0
+      "ఈరోజు": 0
+      kal: 1
+      tomorrow: 1
+      "कल": 1
+      "రేపు": 1
+      parso: 2
+      "परसों": 2
+      "ఎల్లుండి": 2
+    times:
+      subah: "09:00"
+      morning: "09:00"
+      "सुबह": "09:00"
+      "ఉదయం": "09:00"
+      dopahar: "13:00"
+      afternoon: "13:00"
+      "दोपहर": "13:00"
+      "మధ్యాహ్నం": "13:00"
+      shaam: "18:00"
+      evening: "18:00"
+      "शाम": "18:00"
+      "సాయంత్రం": "18:00"
+      raat: "21:00"
+      night: "21:00"
+      "रात": "21:00"
+      "రాత్రి": "21:00"
+    explicit_hour_pattern: '(\d{1,2})\s*(baje|bje|बजे|గంటల|am|pm)'
+    default_time: "21:00"
+    # "kal" means tomorrow here: requests are always about the future.
+
+call:
+  goal: "Find stock now, quantity, price per unit, and a hold under the first name until needed-by."
+  ring_timeout_s: 20
+  max_duration_s: 90
+  wrap_up_at_s: 80
+  line_wait_max_s: 60
+  greeting_wait_ms: 1500
+  idle_reprompt_s: 8
+  max_readback_corrections: 2
+  llm_max_tokens: 150
+
+decision:
+  # Implemented in app/core/verify_rules.py (ARCHITECTURE.md section 8). Listed here for reviewers.
+  confirmed: [in_stock_yes, hold_agreed_yes, hold_quantity_at_least_1, readback_affirmed, numbers_match, verifier_agrees_or_unavailable_with_deterministic_pass]
+  available: [in_stock_yes, hold_agreed_no, verifier_agrees_on_stock]
+  no_stock: [in_stock_no, verifier_not_saying_yes]
+  otherwise: needs_check
+
+early_stop:
+  when: "held_quantity >= requested_quantity"
+
+summary:
+  order: [confirmed, available, referrals, needs_check]
+
+ui:
+  noun: { en-IN: "shop", hi-Latn: "dukaan", te-IN: "షాపు" }
+  result_title: { en-IN: "Found it", hi-Latn: "Mil gaya", te-IN: "దొరికింది" }
+  tile_facts: [quantity_available, price_inr, hold_until_text]

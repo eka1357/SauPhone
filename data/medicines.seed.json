@@ -1,0 +1,375 @@
+{
+  "$comment": "Seed catalog for medicine_hunt intake matching. Names and aliases only; this is not medical guidance. An alias listed under two entries (for example the dog-bite phrases) forces a clarify question. restricted: true entries are refused at intake (INV-7, ADR-013). Add entries with a source note in the PR description; Telugu and Hindi aliases need native review.",
+  "version": 1,
+  "medicines": [
+    {
+      "id": "cisplatin",
+      "generic_name": "Cisplatin",
+      "display": "Cisplatin",
+      "aliases": [
+        "cisplatin",
+        "cis platin",
+        "cisplat",
+        "सिस्प्लैटिन",
+        "సిస్ప్లాటిన్"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "10 mg",
+        "50 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [
+        "carboplatin",
+        "oxaliplatin"
+      ],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": "Platinum chemotherapy drug, prescription only. Never suggest substitutes."
+    },
+    {
+      "id": "carboplatin",
+      "generic_name": "Carboplatin",
+      "display": "Carboplatin",
+      "aliases": [
+        "carboplatin",
+        "carbo platin",
+        "carbo",
+        "कार्बोप्लैटिन",
+        "కార్బోప్లాటిన్"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "150 mg",
+        "450 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [
+        "cisplatin",
+        "oxaliplatin"
+      ],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": "Platinum chemotherapy drug, prescription only."
+    },
+    {
+      "id": "oxaliplatin",
+      "generic_name": "Oxaliplatin",
+      "display": "Oxaliplatin",
+      "aliases": [
+        "oxaliplatin",
+        "oxali platin",
+        "ऑक्सालिप्लैटिन",
+        "ఆక్సాలిప్లాటిన్"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "50 mg",
+        "100 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [
+        "cisplatin",
+        "carboplatin"
+      ],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": "Platinum chemotherapy drug, prescription only."
+    },
+    {
+      "id": "anti_rabies_vaccine",
+      "generic_name": "Anti-rabies vaccine",
+      "display": "Anti-rabies vaccine",
+      "aliases": [
+        "anti-rabies vaccine",
+        "anti rabies vaccine",
+        "rabies vaccine",
+        "arv",
+        "rabies ka teeka",
+        "रेबीज़ का टीका",
+        "रेबीज वैक्सीन",
+        "రేబీస్ వ్యాక్సిన్",
+        "kutte ke kaatne ka injection",
+        "कुत्ते के काटने का इंजेक्शन",
+        "kukka kaatu injection",
+        "కుక్క కాటు ఇంజెక్షన్",
+        "dog bite injection"
+      ],
+      "forms": [
+        "vaccine",
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "vial",
+        "dose"
+      ],
+      "confusable_with": [
+        "rabies_immunoglobulin"
+      ],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": "Given as a course after an animal bite. Brands vary; record what the shop says, never advise."
+    },
+    {
+      "id": "rabies_immunoglobulin",
+      "generic_name": "Rabies immunoglobulin",
+      "display": "Rabies immunoglobulin",
+      "aliases": [
+        "rabies immunoglobulin",
+        "rabies immunoglobin",
+        "rig",
+        "erig",
+        "hrig",
+        "immunoglobulin",
+        "इम्यूनोग्लोबुलिन",
+        "ఇమ్యూనోగ్లోబులిన్",
+        "kutte ke kaatne ka injection",
+        "कुत्ते के काटने का इंजेक्शन",
+        "kukka kaatu injection",
+        "కుక్క కాటు ఇంజెక్షన్",
+        "dog bite injection"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [
+        "anti_rabies_vaccine"
+      ],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": "Type (equine or human) and strength vary; the user should read them from the prescription. Often scarce."
+    },
+    {
+      "id": "liposomal_amphotericin_b",
+      "generic_name": "Liposomal Amphotericin B",
+      "display": "Liposomal Amphotericin B",
+      "aliases": [
+        "liposomal amphotericin b",
+        "amphotericin b",
+        "amphotericin",
+        "ampho b",
+        "liposomal ampho",
+        "एम्फ़ोटेरिसिन",
+        "ఆంఫోటెరిసిన్"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "50 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": "Antifungal used in serious infections; was scarce in India in 2021."
+    },
+    {
+      "id": "morphine",
+      "generic_name": "Morphine",
+      "display": "Morphine",
+      "aliases": [
+        "morphine",
+        "मॉर्फ़ीन",
+        "మార్ఫిన్"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "fentanyl",
+      "generic_name": "Fentanyl",
+      "display": "Fentanyl",
+      "aliases": [
+        "fentanyl",
+        "फ़ेंटानिल"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "pethidine",
+      "generic_name": "Pethidine",
+      "display": "Pethidine",
+      "aliases": [
+        "pethidine",
+        "meperidine"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "methadone",
+      "generic_name": "Methadone",
+      "display": "Methadone",
+      "aliases": [
+        "methadone"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "buprenorphine",
+      "generic_name": "Buprenorphine",
+      "display": "Buprenorphine",
+      "aliases": [
+        "buprenorphine"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "codeine",
+      "generic_name": "Codeine",
+      "display": "Codeine",
+      "aliases": [
+        "codeine",
+        "codeine syrup",
+        "कोडीन"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "tramadol",
+      "generic_name": "Tramadol",
+      "display": "Tramadol",
+      "aliases": [
+        "tramadol",
+        "ट्रामाडोल"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "alprazolam",
+      "generic_name": "Alprazolam",
+      "display": "Alprazolam",
+      "aliases": [
+        "alprazolam",
+        "alprax"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "diazepam",
+      "generic_name": "Diazepam",
+      "display": "Diazepam",
+      "aliases": [
+        "diazepam"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "lorazepam",
+      "generic_name": "Lorazepam",
+      "display": "Lorazepam",
+      "aliases": [
+        "lorazepam"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "clonazepam",
+      "generic_name": "Clonazepam",
+      "display": "Clonazepam",
+      "aliases": [
+        "clonazepam"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "nitrazepam",
+      "generic_name": "Nitrazepam",
+      "display": "Nitrazepam",
+      "aliases": [
+        "nitrazepam"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    }
+  ]
+}

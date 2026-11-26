@@ -1,0 +1,314 @@
+# API_CONTRACT.md
+
+The contract between `apps/web` and `apps/voice`. The machine-readable source of truth for events is `packages/contracts/events.schema.json`; this document explains it and covers REST. If they disagree, the schema wins and this file must be fixed in the same change.
+
+Base URL: `NEXT_PUBLIC_VOICE_API_URL` (local `http://localhost:8000`). All JSON is UTF-8. Times are RFC 3339 with offset (UTC from the server, `+05:30` for user-facing "held until").
+
+## 1. Conventions
+
+- **Errors** use `application/problem+json`:
+
+```json
+{
+  "type": "urn:sau-phone:problem:live_unavailable",
+  "code": "live_unavailable",
+  "title": "Live calling is unavailable",
+  "status": 503,
+  "detail": "The phone provider is not reachable. Try the demo instead."
+}
+```
+
+- **Error codes** (stable; the web maps them to copy in `content/*.ts`): `invalid_request` 400, `audio_invalid` 400, `audio_too_long` 413, `unauthorized` 401, `live_code_invalid` 403, `not_found` 404, `idempotency_conflict` 409, `restricted_medicine` 422, `outside_call_window` 423, `rate_limited` 429 (with `Retry-After`), `stt_unavailable` 503, `llm_unavailable` 503, `tts_unavailable` 503, `live_unavailable` 503, `internal` 500.
+- **Auth:** hunt endpoints take `token` (the `view_token`) as a query parameter because EventSource cannot send headers. Admin endpoints take `Authorization: Bearer <ADMIN_TOKEN>`. Live hunt creation takes `X-Live-Code: <LIVE_ACCESS_CODE>`.
+- **CORS:** only `WEB_ORIGIN`. Methods `GET, POST`. Headers `Content-Type, Idempotency-Key, X-Live-Code, Last-Event-ID`.
+- **Ids:** hunts and calls are ULIDs; `share_id` is 12 URL-safe characters; `view_token` is 43 URL-safe characters.
+- **Languages:** BCP-47 with region, `hi-IN`, `te-IN`, `en-IN` in v1.
+
+## 2. Shared objects
+
+### Request (playbook `medicine_hunt`)
+
+```json
+{
+  "medicine": {
+    "query": "cisplatin 50 mg injection",
+    "medicine_id": "cisplatin",
+    "display": "Cisplatin",
+    "strength": "50 mg",
+    "form": "injection"
+  },
+  "quantity": 2,
+  "unit": "vial",
+  "area": "Ameerpet, Hyderabad",
+  "needed_by": { "text": "kal subah 9 baje tak", "at": "2026-11-27T09:00:00+05:30" },
+  "requester_first_name": "Ravi",
+  "language": "hi-IN"
+}
+```
+
+`medicine_id`, `strength`, `form`, `needed_by.at` may be `null`. `quantity` >= 1 (default 1). `requester_first_name` is 1 to 30 letters, first name only.
+
+### CallResult
+
+See `ARCHITECTURE.md` section 6. Fields: `in_stock`, `quantity_available`, `unit`, `price_inr`, `price_basis` (`per_unit` or `total`), `mrp_inr`, `hold_agreed`, `hold_quantity`, `hold_until_text`, `hold_until`, `readback_confirmed`, `alternative_shop`, `substitute_offered`, `restock_eta_text`, `notes`, `language`.
+
+### Verification
+
+```json
+{
+  "decision": "confirmed",
+  "reasons": [],
+  "deterministic": { "readback_affirmed": true, "numbers_match": true, "evidence_found": true },
+  "verifier": { "provider": "sarvam", "agrees": true, "latency_ms": 1840 },
+  "evidence": [
+    { "field": "price_inr", "quote": "चार सौ बीस का एक।", "speaker": "shop" },
+    { "field": "hold_agreed", "quote": "हाँ, रख देंगे।", "speaker": "shop" }
+  ]
+}
+```
+
+`decision` is one of `confirmed`, `available`, `no_stock`, `needs_check`. `verifier.provider` is `sarvam`, `gemini` or `none`; `agrees` is `null` when unavailable.
+
+### Shop (public view; never includes a phone number)
+
+```json
+{ "id": "demo-sai-medicals", "name": "Sai Medicals", "area": "Ameerpet", "address": "Shop 4, near Ameerpet bus stop", "languages": ["hi-IN", "te-IN"], "is_demo": true, "lat": 17.4374, "lng": 78.4482 }
+```
+
+### Statuses
+
+- Hunt: `dialing`, `found`, `exhausted`, `cancelled`, `failed`.
+- Call: `queued`, `ringing`, `talking`, `confirmed`, `available`, `no_stock`, `no_answer`, `needs_check`, `stopped`, `failed`.
+- `end_reason`: `completed`, `no_answer`, `busy`, `rejected`, `voicemail`, `silent`, `early_stop`, `cancelled`, `timeout`, `hung_up`, `wrong_number`, `error`.
+
+## 3. REST endpoints
+
+### `GET /healthz`
+
+`200 {"status": "ok"}`. Process is up. No dependencies checked.
+
+### `GET /readyz`
+
+`200` when the DB answers and playbooks loaded; `503` otherwise.
+
+```json
+{ "status": "ready", "checks": { "db": "ok", "playbooks": "ok", "allowlist": "3 loaded", "sarvam_key": "present", "twilio_keys": "present" } }
+```
+
+### `GET /api/config`
+
+```json
+{
+  "mode": "demo",
+  "live_available": false,
+  "live_reasons": ["APP_MODE is demo"],
+  "limits": { "max_parallel_calls": 8, "call_max_duration_s": 90, "ring_timeout_s": 20, "line_wait_max_s": 60 },
+  "call_window": { "start": "09:00", "end": "21:30", "tz": "Asia/Kolkata", "open_now": true },
+  "languages": ["hi-IN", "te-IN", "en-IN"],
+  "playbooks": [{ "id": "medicine_hunt", "title": "Find a medicine nearby" }],
+  "demo_scenarios": [
+    { "id": "found", "playbook": "medicine_hunt", "title": "Cisplatin 50 mg, found at Sai Medicals" },
+    { "id": "not_found", "playbook": "medicine_hunt", "title": "Rabies immunoglobulin, not found" }
+  ]
+}
+```
+
+### `POST /api/intake/transcribe`
+
+`multipart/form-data`: `audio` (WAV, 16 kHz mono PCM, max 30 s, max 1 MB), optional `language_hint`.
+
+```json
+{ "text": "पापा के लिए Cisplatin 50 mg इंजेक्शन चाहिए, दो वायल, Ameerpet के पास, कल सुबह तक। नाम रवि।", "language": "hi-IN", "confidence": 0.91, "duration_s": 6.4 }
+```
+
+Empty speech returns `200` with `"text": ""` and `"confidence": 0`; the client shows the unclear-audio message (FR-IN-6). Rate limit: 60 per hour per IP.
+
+### `POST /api/intake/parse`
+
+```json
+{ "text": "Papa ke liye Cisplatin 50 mg injection chahiye, do vial, Ameerpet ke paas, kal subah tak. Naam Ravi.", "language": "hi-IN", "playbook": "medicine_hunt", "previous": null }
+```
+
+`previous` carries the current request when the user edits by voice ("nahi, 25 mg"); only changed fields are replaced.
+
+Response:
+
+```json
+{
+  "request": { "...": "Request object" },
+  "confidence": { "medicine": 0.95, "strength": 0.97, "quantity": 0.99, "area": 0.9, "requester_first_name": 0.98 },
+  "missing": [],
+  "clarify": null,
+  "readback": {
+    "text": "Cisplatin 50 mg इंजेक्शन, दो वायल, Ameerpet के पास, कल सुबह 9 बजे तक, Ravi के नाम पे। सही है?",
+    "language": "hi-IN",
+    "display": "Cisplatin 50 mg injection, do vial, Ameerpet ke paas, kal subah 9 baje tak, Ravi ke naam pe. Sahi hai?"
+  }
+}
+```
+
+Spoken text objects (`readback`, `clarify.question`, `summary.spoken`, `notify.updated.message`) all have the same shape: `text` is what TTS speaks (Devanagari for Hindi, Telugu script for Telugu), `display` is what the English UI shows (Hinglish in Latin script for Hindi) or `null` to show `text`. The web sends `text` (never `display`) to `/api/tts`.
+
+With a clarify question:
+
+```json
+{
+  "clarify": {
+    "field": "medicine",
+    "question": { "text": "Cisplatin या Carboplatin?", "language": "hi-IN", "display": "Cisplatin ya Carboplatin?" },
+    "options": [ { "label": "Cisplatin", "value": "cisplatin" }, { "label": "Carboplatin", "value": "carboplatin" } ]
+  }
+}
+```
+
+Restricted medicine: `422 restricted_medicine`.
+
+### `POST /api/tts`
+
+```json
+{ "text": "Mil gaya. Sai Medicals, bus stop ke paas...", "language": "hi-IN", "purpose": "result" }
+```
+
+Returns `audio/wav` (24 kHz for the browser). Max 500 characters. Header `X-Cache: hit` or `miss`.
+
+### `POST /api/hunts`
+
+Headers: `Idempotency-Key` (recommended, any 8 to 64 chars), `X-Live-Code` (live only).
+
+```json
+{
+  "playbook": "medicine_hunt",
+  "mode": "demo",
+  "scenario": "found",
+  "request": { "...": "Request object" },
+  "include_simulated": false,
+  "callback_phone": null
+}
+```
+
+- `scenario` is required for `demo`, ignored for `live`.
+- `include_simulated` (P1) makes a hybrid live hunt.
+- `callback_phone` (P1, live only) must be allowlisted.
+
+`201`:
+
+```json
+{ "hunt_id": "01JDR8Y6Q4T9V2M7K3N5P8W1ZC", "view_token": "x6L...43chars", "share_id": "Qm3vT8pX2aLs", "status": "dialing", "stream_url": "/api/hunts/01JDR8Y6Q4T9V2M7K3N5P8W1ZC/events?token=x6L..." }
+```
+
+Errors: `400`, `403 live_code_invalid`, `409 idempotency_conflict` (same key, different body), `422 restricted_medicine`, `423 outside_call_window`, `429`, `503 live_unavailable`. Repeating the same key with the same body returns the original `201` body.
+
+### `GET /api/hunts/{hunt_id}?token=...`
+
+Returns the snapshot (also the `data` of `hunt.snapshot`):
+
+```json
+{
+  "hunt": {
+    "id": "01JDR8...", "playbook": "medicine_hunt", "mode": "demo", "scenario": "found",
+    "status": "dialing", "request": { "...": "Request" },
+    "requested_quantity": 2, "held_quantity": 0, "winner_call_id": null,
+    "created_at": "2026-11-26T09:00:00Z", "started_at": "2026-11-26T09:00:00Z", "ended_at": null,
+    "summary": null
+  },
+  "calls": [
+    {
+      "id": "01JDR8...", "seq": 1, "worker": "demo",
+      "shop": { "...": "Shop" },
+      "status": "ringing", "end_reason": null, "language": "hi-IN", "line_wait": false,
+      "dialed_at": "2026-11-26T09:00:00Z", "answered_at": null, "ended_at": null,
+      "captions": [], "result": null, "verification": null
+    }
+  ],
+  "last_seq": 9
+}
+```
+
+`captions` holds the last 20 captions per call. `summary` (terminal hunts):
+
+```json
+{
+  "best_call_id": "01JDR8...",
+  "holds": ["01JDR8..."],
+  "available": [],
+  "referrals": [ { "name": "Gandhi Medical Hall", "from_call_id": "01JDR8..." } ],
+  "needs_check": [],
+  "spoken": {
+    "text": "मिल गया। Sai Medicals, बस स्टॉप के पास, दो वायल, 420 रुपये एक, कल सुबह 9 बजे तक आपके नाम पे।",
+    "language": "hi-IN",
+    "display": "Mil gaya. Sai Medicals, bus stop ke paas, do vial, 420 rupaye ek, kal subah 9 baje tak aapke naam pe."
+  }
+}
+```
+
+After an early stop, `hunt.updated` is sent at once with the terminal status and `summary: null`, then sent again with the same status and the filled `summary` when every call is terminal.
+
+### `GET /api/hunts/{hunt_id}/events?token=...`
+
+Server-Sent Events, see section 4. Optional `after=<seq>` when `Last-Event-ID` is not available.
+
+### `POST /api/hunts/{hunt_id}/cancel?token=...`
+
+`202 {"status": "cancelling"}`. All calls reach a terminal status within 5 s.
+
+### `GET /api/share/{share_id}`
+
+```json
+{ "snapshot": { "...": "redacted HuntSnapshot at start" }, "events": [ { "...": "redacted envelopes in order" } ], "recorded_at": "2026-11-26T09:00:00Z" }
+```
+
+Redaction: `requester_first_name` becomes its initial ("R."), `callback_phone` removed, `needed_by.text` kept, no tokens. `404` if unknown.
+
+### `GET /api/shops?scenario=found`
+
+Demo shop list for the scenario (public view, no phones).
+
+### Admin (Bearer `ADMIN_TOKEN`)
+
+- `POST /api/admin/kill` returns `{"cancelled_hunts": 1, "ended_calls": 4, "live_dial_enabled": false}`.
+- `GET /api/admin/metrics` returns per-hunt and per-call metrics (`ARCHITECTURE.md` section 13).
+- `POST /api/admin/allowlist/reload` returns `{"loaded": 3, "rejected": [{"row": 4, "reason": "consent_at missing"}]}`.
+
+### Twilio (called by Twilio only)
+
+- `POST /twilio/status?call_id=...` form-encoded Twilio status callback, `X-Twilio-Signature` required, returns `204`. Unknown or invalid: `403`.
+- `WS /twilio/media` Twilio Media Stream. The `start` message must carry custom parameters `call_id` and `sig` (HMAC-SHA256 of `call_id` with `APP_SECRET`); otherwise the socket is closed with code 1008.
+
+## 4. Server-Sent Events
+
+Framing:
+
+```
+id: 17
+event: call.updated
+data: {"v":1,"seq":17,"type":"call.updated","hunt_id":"01JDR8...","at":"2026-11-26T09:00:04.000Z","data":{"call_id":"01JDR8...","status":"talking","line_wait":false,"answered_at":"2026-11-26T09:00:04.000Z"}}
+
+: ping
+```
+
+Rules:
+
+1. On connect without `Last-Event-ID`, the first event is `hunt.snapshot` whose `seq` equals the current last seq.
+2. With `Last-Event-ID: N`, the server replays every event with `seq > N`, then streams live.
+3. `seq` strictly increases per hunt. Clients ignore any event with `seq` <= the last applied.
+4. A ping comment every 15 s. Clients treat 45 s of silence as a dropped connection.
+5. When the hunt is terminal and all calls are terminal, the server sends the last events and closes the stream; the client does not reconnect after it has seen a terminal `hunt.updated` and every call terminal.
+
+### Event types and `data`
+
+| `type` | `data` |
+|---|---|
+| `hunt.snapshot` | HuntSnapshot (section 3) |
+| `hunt.updated` | `{ "status", "held_quantity", "winner_call_id", "summary" }` (`summary` only when terminal) |
+| `call.updated` | `{ "call_id", "status", "end_reason"?, "line_wait", "language"?, "dialed_at"?, "answered_at"?, "ended_at"? }` |
+| `call.caption` | `{ "call_id", "caption_id", "speaker": "agent" or "shop", "text", "text_en"?, "language", "at" }` |
+| `call.result` | `{ "call_id", "status", "result": CallResult, "verification": Verification }` |
+| `notify.updated` | `{ "channel": "browser", "voice" or "sms", "status": "pending", "sent", "failed" or "skipped", "message"?: SpokenText }` |
+
+`text_en` is filled when `ENABLE_CAPTION_TRANSLATION=true` (live) or provided by the demo scenario; otherwise `null`.
+
+## 5. Contract tests
+
+- `packages/contracts/fixtures/events.examples.json` holds one example envelope per type and status; `hunt.found.events.json` holds the full event log of the found demo scenario (seq 0 is the first-connect snapshot), for reducer tests and UI work without the voice service. Both apps validate them: Python with `jsonschema` against `events.schema.json` and against the pydantic models; TypeScript with the zod schemas. Both files were generated from the demo scenarios and validated against the schema on 26 Nov 2026; regenerate them when the schema or scenarios change.
+- The voice service validates every emitted event against the schema in tests (`tests/contract/test_emitted_events.py` runs both demo scenarios end to end).
+- Renaming a field or status means: schema, this doc, pydantic models, zod schemas, fixtures, UI copy, all in one change.

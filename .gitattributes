@@ -1,0 +1,7 @@
+# Keep LF line endings in the repo (team works on Windows and macOS).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.wav binary
+*.mp3 binary
+*.ico binary

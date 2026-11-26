@@ -1,0 +1,669 @@
+{
+  "$comment": "Example envelopes generated from data/demo/medicine_hunt.found.json and .not_found.json (one per type and status). Both apps validate these in contract tests. Regenerate when the schema or scenarios change.",
+  "events": [
+    {
+      "v": 1,
+      "seq": 0,
+      "type": "hunt.snapshot",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:00Z",
+      "data": {
+        "hunt": {
+          "id": "01M8BHAHM00000000000000001",
+          "playbook": "medicine_hunt",
+          "mode": "demo",
+          "scenario": "found",
+          "status": "dialing",
+          "request": {
+            "medicine": {
+              "query": "cisplatin 50 mg injection",
+              "medicine_id": "cisplatin",
+              "display": "Cisplatin",
+              "strength": "50 mg",
+              "form": "injection"
+            },
+            "quantity": 2,
+            "unit": "vial",
+            "area": "Ameerpet, Hyderabad",
+            "needed_by": {
+              "text": "kal subah 9 baje tak",
+              "at": null
+            },
+            "requester_first_name": "Ravi",
+            "language": "hi-IN"
+          },
+          "requested_quantity": 2,
+          "held_quantity": 0,
+          "winner_call_id": null,
+          "created_at": "2026-11-26T09:00:00Z",
+          "started_at": "2026-11-26T09:00:00Z",
+          "ended_at": null,
+          "summary": null
+        },
+        "calls": [
+          {
+            "id": "01M8BHAHM00000000000000034",
+            "seq": 1,
+            "worker": "demo",
+            "shop": {
+              "id": "demo-sai-medicals",
+              "name": "Sai Medicals",
+              "area": "Ameerpet",
+              "address": "Shop 4, near Ameerpet bus stop",
+              "languages": [
+                "hi-IN",
+                "te-IN"
+              ],
+              "is_demo": true,
+              "lat": 17.4371,
+              "lng": 78.4479
+            },
+            "status": "queued",
+            "end_reason": null,
+            "language": "hi-IN",
+            "line_wait": false,
+            "dialed_at": null,
+            "answered_at": null,
+            "ended_at": null,
+            "captions": [],
+            "result": null,
+            "verification": null
+          },
+          {
+            "id": "01M8BHAHM00000000000000035",
+            "seq": 2,
+            "worker": "demo",
+            "shop": {
+              "id": "demo-arogya-pharmacy",
+              "name": "Arogya Pharmacy",
+              "area": "Ameerpet",
+              "address": "Main road, opposite the metro station",
+              "languages": [
+                "hi-IN",
+                "en-IN"
+              ],
+              "is_demo": true,
+              "lat": 17.4383,
+              "lng": 78.4497
+            },
+            "status": "queued",
+            "end_reason": null,
+            "language": "hi-IN",
+            "line_wait": false,
+            "dialed_at": null,
+            "answered_at": null,
+            "ended_at": null,
+            "captions": [],
+            "result": null,
+            "verification": null
+          },
+          {
+            "id": "01M8BHAHM00000000000000036",
+            "seq": 3,
+            "worker": "demo",
+            "shop": {
+              "id": "demo-sri-balaji",
+              "name": "Sri Balaji Medicals",
+              "area": "Ameerpet",
+              "address": "Lane 3, behind the vegetable market",
+              "languages": [
+                "te-IN",
+                "hi-IN"
+              ],
+              "is_demo": true,
+              "lat": 17.4362,
+              "lng": 78.4466
+            },
+            "status": "queued",
+            "end_reason": null,
+            "language": "te-IN",
+            "line_wait": false,
+            "dialed_at": null,
+            "answered_at": null,
+            "ended_at": null,
+            "captions": [],
+            "result": null,
+            "verification": null
+          },
+          {
+            "id": "01M8BHAHM00000000000000037",
+            "seq": 4,
+            "worker": "demo",
+            "shop": {
+              "id": "demo-shree-ram",
+              "name": "Shree Ram Pharma",
+              "area": "Ameerpet",
+              "address": "Near the hospital gate",
+              "languages": [
+                "hi-IN"
+              ],
+              "is_demo": true,
+              "lat": 17.4392,
+              "lng": 78.4458
+            },
+            "status": "queued",
+            "end_reason": null,
+            "language": "hi-IN",
+            "line_wait": false,
+            "dialed_at": null,
+            "answered_at": null,
+            "ended_at": null,
+            "captions": [],
+            "result": null,
+            "verification": null
+          },
+          {
+            "id": "01M8BHAHM00000000000000038",
+            "seq": 5,
+            "worker": "demo",
+            "shop": {
+              "id": "demo-city-chemist",
+              "name": "City Chemist",
+              "area": "Ameerpet",
+              "address": "First floor, corner complex",
+              "languages": [
+                "hi-IN",
+                "en-IN"
+              ],
+              "is_demo": true,
+              "lat": 17.4357,
+              "lng": 78.4502
+            },
+            "status": "queued",
+            "end_reason": null,
+            "language": "hi-IN",
+            "line_wait": false,
+            "dialed_at": null,
+            "answered_at": null,
+            "ended_at": null,
+            "captions": [],
+            "result": null,
+            "verification": null
+          },
+          {
+            "id": "01M8BHAHM00000000000000039",
+            "seq": 6,
+            "worker": "demo",
+            "shop": {
+              "id": "demo-lakshmi-medical",
+              "name": "Lakshmi Medical",
+              "area": "Ameerpet",
+              "address": "Temple street",
+              "languages": [
+                "te-IN"
+              ],
+              "is_demo": true,
+              "lat": 17.4401,
+              "lng": 78.4486
+            },
+            "status": "queued",
+            "end_reason": null,
+            "language": "te-IN",
+            "line_wait": false,
+            "dialed_at": null,
+            "answered_at": null,
+            "ended_at": null,
+            "captions": [],
+            "result": null,
+            "verification": null
+          },
+          {
+            "id": "01M8BHAHM0000000000000003A",
+            "seq": 7,
+            "worker": "demo",
+            "shop": {
+              "id": "demo-gupta-medical",
+              "name": "Gupta Medical Store",
+              "area": "Ameerpet",
+              "address": "Next to the bank ATM",
+              "languages": [
+                "en-IN",
+                "hi-IN"
+              ],
+              "is_demo": true,
+              "lat": 17.4366,
+              "lng": 78.4512
+            },
+            "status": "queued",
+            "end_reason": null,
+            "language": "en-IN",
+            "line_wait": false,
+            "dialed_at": null,
+            "answered_at": null,
+            "ended_at": null,
+            "captions": [],
+            "result": null,
+            "verification": null
+          },
+          {
+            "id": "01M8BHAHM0000000000000003B",
+            "seq": 8,
+            "worker": "demo",
+            "shop": {
+              "id": "demo-noor-pharmacy",
+              "name": "Noor Pharmacy",
+              "area": "Ameerpet",
+              "address": "Mosque road",
+              "languages": [
+                "te-IN",
+                "hi-IN"
+              ],
+              "is_demo": true,
+              "lat": 17.4348,
+              "lng": 78.4475
+            },
+            "status": "queued",
+            "end_reason": null,
+            "language": "te-IN",
+            "line_wait": false,
+            "dialed_at": null,
+            "answered_at": null,
+            "ended_at": null,
+            "captions": [],
+            "result": null,
+            "verification": null
+          }
+        ],
+        "last_seq": 0
+      }
+    },
+    {
+      "v": 1,
+      "seq": 1,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:00Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "status": "ringing",
+        "end_reason": null,
+        "line_wait": false,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:00Z",
+        "answered_at": null,
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 4,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:03Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "status": "talking",
+        "end_reason": null,
+        "line_wait": false,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:00Z",
+        "answered_at": "2026-11-26T09:00:03Z",
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 6,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:03.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "caption_id": "cap-001",
+        "speaker": "shop",
+        "text": "हेलो, साई मेडिकल्स।",
+        "text_en": "Hello, Sai Medicals.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:03.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 17,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:06.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000039",
+        "status": "no_answer",
+        "end_reason": "busy",
+        "line_wait": false,
+        "language": "te-IN",
+        "dialed_at": "2026-11-26T09:00:05Z",
+        "answered_at": null,
+        "ended_at": "2026-11-26T09:00:06.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 44,
+      "type": "call.result",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:15.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000035",
+        "status": "no_stock",
+        "result": {
+          "in_stock": false,
+          "quantity_available": null,
+          "unit": null,
+          "price_inr": null,
+          "price_basis": null,
+          "mrp_inr": null,
+          "hold_agreed": null,
+          "hold_quantity": null,
+          "hold_until_text": null,
+          "hold_until": null,
+          "readback_confirmed": false,
+          "alternative_shop": "Gandhi Medical Hall",
+          "substitute_offered": null,
+          "restock_eta_text": null,
+          "notes": null,
+          "language": "hi-IN"
+        },
+        "verification": {
+          "decision": "no_stock",
+          "reasons": [],
+          "deterministic": {
+            "readback_affirmed": false,
+            "numbers_match": false,
+            "evidence_found": true
+          },
+          "verifier": {
+            "provider": "sarvam",
+            "agrees": true,
+            "latency_ms": 0
+          },
+          "evidence": [
+            {
+              "field": "in_stock",
+              "quote": "नहीं जी, Cisplatin अभी नहीं है।",
+              "speaker": "shop"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 45,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:15.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000035",
+        "status": "no_stock",
+        "end_reason": "completed",
+        "line_wait": false,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:01Z",
+        "answered_at": "2026-11-26T09:00:04.500000Z",
+        "ended_at": "2026-11-26T09:00:15.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 78,
+      "type": "call.result",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:25Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "status": "confirmed",
+        "result": {
+          "in_stock": true,
+          "quantity_available": 2,
+          "unit": "vial",
+          "price_inr": 420,
+          "price_basis": "per_unit",
+          "mrp_inr": null,
+          "hold_agreed": true,
+          "hold_quantity": 2,
+          "hold_until_text": "कल सुबह 9 बजे तक",
+          "hold_until": "2026-11-27T09:00:00+05:30",
+          "readback_confirmed": true,
+          "alternative_shop": null,
+          "substitute_offered": null,
+          "restock_eta_text": null,
+          "notes": null,
+          "language": "hi-IN"
+        },
+        "verification": {
+          "decision": "confirmed",
+          "reasons": [],
+          "deterministic": {
+            "readback_affirmed": true,
+            "numbers_match": true,
+            "evidence_found": true
+          },
+          "verifier": {
+            "provider": "sarvam",
+            "agrees": true,
+            "latency_ms": 0
+          },
+          "evidence": [
+            {
+              "field": "in_stock",
+              "quote": "हाँ जी, दो वायल हैं।",
+              "speaker": "shop"
+            },
+            {
+              "field": "price_inr",
+              "quote": "चार सौ बीस का एक।",
+              "speaker": "shop"
+            },
+            {
+              "field": "hold_agreed",
+              "quote": "हाँ, रख देंगे।",
+              "speaker": "shop"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 79,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:25Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "status": "confirmed",
+        "end_reason": "completed",
+        "line_wait": false,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:00Z",
+        "answered_at": "2026-11-26T09:00:03Z",
+        "ended_at": "2026-11-26T09:00:25Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 80,
+      "type": "hunt.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:25Z",
+      "data": {
+        "status": "found",
+        "held_quantity": 2,
+        "winner_call_id": "01M8BHAHM00000000000000034",
+        "summary": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 82,
+      "type": "call.result",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:26.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003A",
+        "status": "stopped",
+        "result": {
+          "in_stock": true,
+          "quantity_available": 1,
+          "unit": "vial",
+          "price_inr": 430,
+          "price_basis": "per_unit",
+          "mrp_inr": null,
+          "hold_agreed": null,
+          "hold_quantity": null,
+          "hold_until_text": null,
+          "hold_until": null,
+          "readback_confirmed": false,
+          "alternative_shop": null,
+          "substitute_offered": null,
+          "restock_eta_text": null,
+          "notes": null,
+          "language": "en-IN"
+        },
+        "verification": {
+          "decision": "needs_check",
+          "reasons": [
+            "stopped_early"
+          ],
+          "deterministic": {
+            "readback_affirmed": false,
+            "numbers_match": false,
+            "evidence_found": true
+          },
+          "verifier": {
+            "provider": "none",
+            "agrees": null,
+            "latency_ms": null
+          },
+          "evidence": [
+            {
+              "field": "in_stock",
+              "quote": "We have it, but only one vial right now.",
+              "speaker": "shop"
+            },
+            {
+              "field": "price_inr",
+              "quote": "Four thirty.",
+              "speaker": "shop"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 83,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:26.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003A",
+        "status": "stopped",
+        "end_reason": "early_stop",
+        "line_wait": false,
+        "language": "en-IN",
+        "dialed_at": "2026-11-26T09:00:06Z",
+        "answered_at": "2026-11-26T09:00:10Z",
+        "ended_at": "2026-11-26T09:00:26.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 85,
+      "type": "notify.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:26.700000Z",
+      "data": {
+        "channel": "browser",
+        "status": "sent",
+        "message": {
+          "text": "मिल गया। Sai Medicals, बस स्टॉप के पास, दो वायल, 420 रुपये एक, कल सुबह 9 बजे तक आपके नाम पे।",
+          "language": "hi-IN",
+          "display": "Mil gaya. Sai Medicals, bus stop ke paas, do vial, 420 rupaye ek, kal subah 9 baje tak aapke naam pe."
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 48,
+      "type": "call.result",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:16.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000038",
+        "status": "needs_check",
+        "result": {
+          "in_stock": true,
+          "quantity_available": null,
+          "unit": null,
+          "price_inr": null,
+          "price_basis": null,
+          "mrp_inr": null,
+          "hold_agreed": null,
+          "hold_quantity": null,
+          "hold_until_text": null,
+          "hold_until": null,
+          "readback_confirmed": false,
+          "alternative_shop": null,
+          "substitute_offered": null,
+          "restock_eta_text": null,
+          "notes": "Line dropped before quantity and read-back.",
+          "language": "hi-IN"
+        },
+        "verification": {
+          "decision": "needs_check",
+          "reasons": [
+            "readback not affirmed",
+            "verifier disagrees"
+          ],
+          "deterministic": {
+            "readback_affirmed": false,
+            "numbers_match": false,
+            "evidence_found": true
+          },
+          "verifier": {
+            "provider": "sarvam",
+            "agrees": false,
+            "latency_ms": 0
+          },
+          "evidence": [
+            {
+              "field": "in_stock",
+              "quote": "हाँ है शायद... कितने...",
+              "speaker": "shop"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 61,
+      "type": "hunt.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:22Z",
+      "data": {
+        "status": "exhausted",
+        "held_quantity": 0,
+        "winner_call_id": null,
+        "summary": {
+          "best_call_id": null,
+          "holds": [],
+          "available": [],
+          "referrals": [
+            {
+              "name": "Gandhi Medical Hall",
+              "from_call_id": "01M8BHAHM00000000000000035"
+            }
+          ],
+          "needs_check": [
+            "01M8BHAHM00000000000000038"
+          ],
+          "spoken": {
+            "text": "8 दुकानों में नहीं मिला। एक दुकान ने Gandhi Medical Hall बताया। अगली 8 दुकानों को कॉल करूँ?",
+            "language": "hi-IN",
+            "display": "8 dukaanon mein nahi mila. Ek dukaan ne Gandhi Medical Hall bataya. Agli 8 dukaanon ko call karoon?"
+          }
+        }
+      }
+    }
+  ]
+}

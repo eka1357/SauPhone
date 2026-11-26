@@ -1,0 +1,4 @@
+shop_id,name,area,address,lat,lng,languages,phone_e164,consent_by,consent_at,consent_note
+vol-01,Volunteer Shop One,Ameerpet,Team table A,17.4371,78.4479,hi-IN|te-IN,+910000000001,Owner of the phone (name),2026-11-26T10:00:00+05:30,Agreed in person to receive AI test calls until 13 Dec 2026
+vol-02,Volunteer Shop Two,Ameerpet,Team table B,17.4383,78.4497,en-IN|hi-IN,+910000000002,Owner of the phone (name),2026-11-26T10:05:00+05:30,Agreed in person to receive AI test calls until 13 Dec 2026
+vol-03,Volunteer Shop Three,Ameerpet,Team table C,17.4362,78.4466,te-IN,+910000000003,Owner of the phone (name),2026-11-26T10:10:00+05:30,Agreed in person to receive AI test calls until 13 Dec 2026

@@ -1,0 +1,388 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sau-phone:contracts:events:v1",
+  "title": "Sau Phone hunt events (v1)",
+  "description": "Single source of truth for Server-Sent Events from the voice service to the web app. See docs/API_CONTRACT.md. Changing anything here requires updating the pydantic models (apps/voice/app/events/models.py), the zod schemas (apps/web/src/lib/contracts.ts), the fixtures and the docs in the same change. Request is playbook-specific: add a new $def and turn HuntView.request into oneOf when a second playbook ships.",
+  "$ref": "#/$defs/Envelope",
+  "$defs": {
+    "Language": { "type": "string", "pattern": "^[a-z]{2}-IN$", "examples": ["hi-IN", "te-IN", "en-IN"] },
+    "Timestamp": { "type": "string", "format": "date-time" },
+    "Ulid": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+    "NullableTimestamp": { "anyOf": [{ "$ref": "#/$defs/Timestamp" }, { "type": "null" }] },
+    "NullableUlid": { "anyOf": [{ "$ref": "#/$defs/Ulid" }, { "type": "null" }] },
+    "NullableString": { "type": ["string", "null"] },
+    "NullableInt": { "type": ["integer", "null"], "minimum": 0 },
+    "NullableBool": { "type": ["boolean", "null"] },
+
+    "HuntStatus": { "enum": ["dialing", "found", "exhausted", "cancelled", "failed"] },
+    "CallStatus": {
+      "enum": ["queued", "ringing", "talking", "confirmed", "available", "no_stock", "no_answer", "needs_check", "stopped", "failed"]
+    },
+    "Decision": { "enum": ["confirmed", "available", "no_stock", "needs_check"] },
+    "EndReason": {
+      "enum": ["completed", "no_answer", "busy", "rejected", "voicemail", "silent", "early_stop", "cancelled", "timeout", "hung_up", "wrong_number", "error"]
+    },
+    "Speaker": { "enum": ["agent", "shop"] },
+    "Mode": { "enum": ["demo", "live"] },
+    "Worker": { "enum": ["demo", "live"] },
+
+    "SpokenText": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "text is what TTS speaks (Devanagari for Hindi, Telugu script for Telugu). display is what the English UI shows (Hinglish in Latin script for Hindi); null means show text.",
+      "required": ["text", "language"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "language": { "$ref": "#/$defs/Language" },
+        "display": { "$ref": "#/$defs/NullableString" }
+      }
+    },
+
+    "MedicineHuntRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["medicine", "quantity", "unit", "area", "needed_by", "requester_first_name", "language"],
+      "properties": {
+        "medicine": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["query", "medicine_id", "display", "strength", "form"],
+          "properties": {
+            "query": { "type": "string", "minLength": 1, "maxLength": 120 },
+            "medicine_id": { "$ref": "#/$defs/NullableString" },
+            "display": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "strength": { "$ref": "#/$defs/NullableString" },
+            "form": { "$ref": "#/$defs/NullableString" }
+          }
+        },
+        "quantity": { "type": "integer", "minimum": 1, "maximum": 50 },
+        "unit": { "$ref": "#/$defs/NullableString" },
+        "area": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "needed_by": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["text", "at"],
+              "properties": {
+                "text": { "$ref": "#/$defs/NullableString" },
+                "at": { "$ref": "#/$defs/NullableTimestamp" }
+              }
+            }
+          ]
+        },
+        "requester_first_name": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "language": { "$ref": "#/$defs/Language" }
+      }
+    },
+
+    "Shop": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Public view of a shop. Never contains a phone number.",
+      "required": ["id", "name", "area", "address", "languages", "is_demo", "lat", "lng"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "area": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "address": { "$ref": "#/$defs/NullableString" },
+        "languages": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Language" } },
+        "is_demo": { "type": "boolean" },
+        "lat": { "type": ["number", "null"] },
+        "lng": { "type": ["number", "null"] }
+      }
+    },
+
+    "Caption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caption_id", "speaker", "text", "text_en", "language", "at"],
+      "properties": {
+        "caption_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "speaker": { "$ref": "#/$defs/Speaker" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "text_en": { "$ref": "#/$defs/NullableString" },
+        "language": { "$ref": "#/$defs/Language" },
+        "at": { "$ref": "#/$defs/Timestamp" }
+      }
+    },
+
+    "CallResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "in_stock", "quantity_available", "unit", "price_inr", "price_basis", "mrp_inr",
+        "hold_agreed", "hold_quantity", "hold_until_text", "hold_until", "readback_confirmed",
+        "alternative_shop", "substitute_offered", "restock_eta_text", "notes", "language"
+      ],
+      "properties": {
+        "in_stock": { "$ref": "#/$defs/NullableBool" },
+        "quantity_available": { "$ref": "#/$defs/NullableInt" },
+        "unit": { "$ref": "#/$defs/NullableString" },
+        "price_inr": { "$ref": "#/$defs/NullableInt" },
+        "price_basis": { "enum": ["per_unit", "total", null] },
+        "mrp_inr": { "$ref": "#/$defs/NullableInt" },
+        "hold_agreed": { "$ref": "#/$defs/NullableBool" },
+        "hold_quantity": { "$ref": "#/$defs/NullableInt" },
+        "hold_until_text": { "$ref": "#/$defs/NullableString" },
+        "hold_until": { "$ref": "#/$defs/NullableTimestamp" },
+        "readback_confirmed": { "type": "boolean" },
+        "alternative_shop": { "$ref": "#/$defs/NullableString" },
+        "substitute_offered": { "$ref": "#/$defs/NullableString" },
+        "restock_eta_text": { "$ref": "#/$defs/NullableString" },
+        "notes": { "$ref": "#/$defs/NullableString" },
+        "language": { "$ref": "#/$defs/Language" }
+      }
+    },
+
+    "Verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "reasons", "deterministic", "verifier", "evidence"],
+      "properties": {
+        "decision": { "$ref": "#/$defs/Decision" },
+        "reasons": { "type": "array", "items": { "type": "string", "maxLength": 200 } },
+        "deterministic": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["readback_affirmed", "numbers_match", "evidence_found"],
+          "properties": {
+            "readback_affirmed": { "type": "boolean" },
+            "numbers_match": { "type": "boolean" },
+            "evidence_found": { "type": "boolean" }
+          }
+        },
+        "verifier": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["provider", "agrees", "latency_ms"],
+          "properties": {
+            "provider": { "enum": ["sarvam", "gemini", "none"] },
+            "agrees": { "$ref": "#/$defs/NullableBool" },
+            "latency_ms": { "$ref": "#/$defs/NullableInt" }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["field", "quote", "speaker"],
+            "properties": {
+              "field": { "type": "string", "minLength": 1, "maxLength": 40 },
+              "quote": { "type": "string", "minLength": 1, "maxLength": 300 },
+              "speaker": { "$ref": "#/$defs/Speaker" }
+            }
+          }
+        }
+      }
+    },
+
+    "Summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["best_call_id", "holds", "available", "referrals", "needs_check", "spoken"],
+      "properties": {
+        "best_call_id": { "$ref": "#/$defs/NullableUlid" },
+        "holds": { "type": "array", "items": { "$ref": "#/$defs/Ulid" } },
+        "available": { "type": "array", "items": { "$ref": "#/$defs/Ulid" } },
+        "referrals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "from_call_id"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "from_call_id": { "$ref": "#/$defs/Ulid" }
+            }
+          }
+        },
+        "needs_check": { "type": "array", "items": { "$ref": "#/$defs/Ulid" } },
+        "spoken": { "anyOf": [{ "$ref": "#/$defs/SpokenText" }, { "type": "null" }] }
+      }
+    },
+
+    "HuntView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "playbook", "mode", "scenario", "status", "request", "requested_quantity",
+        "held_quantity", "winner_call_id", "created_at", "started_at", "ended_at", "summary"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/Ulid" },
+        "playbook": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,40}$" },
+        "mode": { "$ref": "#/$defs/Mode" },
+        "scenario": { "$ref": "#/$defs/NullableString" },
+        "status": { "$ref": "#/$defs/HuntStatus" },
+        "request": { "$ref": "#/$defs/MedicineHuntRequest" },
+        "requested_quantity": { "type": "integer", "minimum": 1 },
+        "held_quantity": { "type": "integer", "minimum": 0 },
+        "winner_call_id": { "$ref": "#/$defs/NullableUlid" },
+        "created_at": { "$ref": "#/$defs/Timestamp" },
+        "started_at": { "$ref": "#/$defs/NullableTimestamp" },
+        "ended_at": { "$ref": "#/$defs/NullableTimestamp" },
+        "summary": { "anyOf": [{ "$ref": "#/$defs/Summary" }, { "type": "null" }] }
+      }
+    },
+
+    "CallView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "seq", "worker", "shop", "status", "end_reason", "language", "line_wait",
+        "dialed_at", "answered_at", "ended_at", "captions", "result", "verification"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/Ulid" },
+        "seq": { "type": "integer", "minimum": 1 },
+        "worker": { "$ref": "#/$defs/Worker" },
+        "shop": { "$ref": "#/$defs/Shop" },
+        "status": { "$ref": "#/$defs/CallStatus" },
+        "end_reason": { "anyOf": [{ "$ref": "#/$defs/EndReason" }, { "type": "null" }] },
+        "language": { "$ref": "#/$defs/Language" },
+        "line_wait": { "type": "boolean" },
+        "dialed_at": { "$ref": "#/$defs/NullableTimestamp" },
+        "answered_at": { "$ref": "#/$defs/NullableTimestamp" },
+        "ended_at": { "$ref": "#/$defs/NullableTimestamp" },
+        "captions": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/Caption" } },
+        "result": { "anyOf": [{ "$ref": "#/$defs/CallResult" }, { "type": "null" }] },
+        "verification": { "anyOf": [{ "$ref": "#/$defs/Verification" }, { "type": "null" }] }
+      }
+    },
+
+    "HuntSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hunt", "calls", "last_seq"],
+      "properties": {
+        "hunt": { "$ref": "#/$defs/HuntView" },
+        "calls": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/CallView" } },
+        "last_seq": { "type": "integer", "minimum": 0 }
+      }
+    },
+
+    "HuntUpdatedData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "held_quantity", "winner_call_id", "summary"],
+      "properties": {
+        "status": { "$ref": "#/$defs/HuntStatus" },
+        "held_quantity": { "type": "integer", "minimum": 0 },
+        "winner_call_id": { "$ref": "#/$defs/NullableUlid" },
+        "summary": { "anyOf": [{ "$ref": "#/$defs/Summary" }, { "type": "null" }] }
+      }
+    },
+
+    "CallUpdatedData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["call_id", "status", "line_wait"],
+      "properties": {
+        "call_id": { "$ref": "#/$defs/Ulid" },
+        "status": { "$ref": "#/$defs/CallStatus" },
+        "end_reason": { "anyOf": [{ "$ref": "#/$defs/EndReason" }, { "type": "null" }] },
+        "line_wait": { "type": "boolean" },
+        "language": { "$ref": "#/$defs/Language" },
+        "dialed_at": { "$ref": "#/$defs/NullableTimestamp" },
+        "answered_at": { "$ref": "#/$defs/NullableTimestamp" },
+        "ended_at": { "$ref": "#/$defs/NullableTimestamp" }
+      }
+    },
+
+    "CallCaptionData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["call_id", "caption_id", "speaker", "text", "text_en", "language", "at"],
+      "properties": {
+        "call_id": { "$ref": "#/$defs/Ulid" },
+        "caption_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "speaker": { "$ref": "#/$defs/Speaker" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "text_en": { "$ref": "#/$defs/NullableString" },
+        "language": { "$ref": "#/$defs/Language" },
+        "at": { "$ref": "#/$defs/Timestamp" }
+      }
+    },
+
+    "CallResultData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["call_id", "status", "result", "verification"],
+      "properties": {
+        "call_id": { "$ref": "#/$defs/Ulid" },
+        "status": { "$ref": "#/$defs/CallStatus" },
+        "result": { "$ref": "#/$defs/CallResult" },
+        "verification": { "$ref": "#/$defs/Verification" }
+      }
+    },
+
+    "NotifyUpdatedData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["channel", "status"],
+      "properties": {
+        "channel": { "enum": ["browser", "voice", "sms"] },
+        "status": { "enum": ["pending", "sent", "failed", "skipped"] },
+        "message": { "anyOf": [{ "$ref": "#/$defs/SpokenText" }, { "type": "null" }] }
+      }
+    },
+
+    "EnvelopeBase": {
+      "type": "object",
+      "required": ["v", "seq", "type", "hunt_id", "at", "data"],
+      "properties": {
+        "v": { "const": 1 },
+        "seq": { "type": "integer", "minimum": 0 },
+        "type": { "type": "string" },
+        "hunt_id": { "$ref": "#/$defs/Ulid" },
+        "at": { "$ref": "#/$defs/Timestamp" },
+        "data": { "type": "object" }
+      }
+    },
+
+    "Envelope": {
+      "oneOf": [
+        { "$ref": "#/$defs/HuntSnapshotEvent" },
+        { "$ref": "#/$defs/HuntUpdatedEvent" },
+        { "$ref": "#/$defs/CallUpdatedEvent" },
+        { "$ref": "#/$defs/CallCaptionEvent" },
+        { "$ref": "#/$defs/CallResultEvent" },
+        { "$ref": "#/$defs/NotifyUpdatedEvent" }
+      ]
+    },
+
+    "HuntSnapshotEvent": {
+      "allOf": [{ "$ref": "#/$defs/EnvelopeBase" }],
+      "properties": { "type": { "const": "hunt.snapshot" }, "data": { "$ref": "#/$defs/HuntSnapshot" } },
+      "unevaluatedProperties": false
+    },
+    "HuntUpdatedEvent": {
+      "allOf": [{ "$ref": "#/$defs/EnvelopeBase" }],
+      "properties": { "type": { "const": "hunt.updated" }, "data": { "$ref": "#/$defs/HuntUpdatedData" } },
+      "unevaluatedProperties": false
+    },
+    "CallUpdatedEvent": {
+      "allOf": [{ "$ref": "#/$defs/EnvelopeBase" }],
+      "properties": { "type": { "const": "call.updated" }, "data": { "$ref": "#/$defs/CallUpdatedData" } },
+      "unevaluatedProperties": false
+    },
+    "CallCaptionEvent": {
+      "allOf": [{ "$ref": "#/$defs/EnvelopeBase" }],
+      "properties": { "type": { "const": "call.caption" }, "data": { "$ref": "#/$defs/CallCaptionData" } },
+      "unevaluatedProperties": false
+    },
+    "CallResultEvent": {
+      "allOf": [{ "$ref": "#/$defs/EnvelopeBase" }],
+      "properties": { "type": { "const": "call.result" }, "data": { "$ref": "#/$defs/CallResultData" } },
+      "unevaluatedProperties": false
+    },
+    "NotifyUpdatedEvent": {
+      "allOf": [{ "$ref": "#/$defs/EnvelopeBase" }],
+      "properties": { "type": { "const": "notify.updated" }, "data": { "$ref": "#/$defs/NotifyUpdatedData" } },
+      "unevaluatedProperties": false
+    }
+  }
+}

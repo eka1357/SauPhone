@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "notes": "OpenAI-style function schemas. Load into Pipecat FunctionSchema/ToolsSchema for calls and into the chat request for intake. Enums use strings (yes/no/unknown) instead of nullable booleans because tool-calling models handle them more reliably; app/voice/tools.py maps them to CallResult (null = unknown). Omit optional fields that the shop did not say.",
+  "call_tools": [
+    {
+      "name": "record_answer",
+      "description": "Save what the shop said. Call exactly once, after the read-back (or when the shop says it does not have the medicine), and before end_call. Only include facts the shop actually said.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "in_stock": { "type": "string", "enum": ["yes", "no", "unknown"], "description": "Does the shop have the medicine right now?" },
+          "quantity_available": { "type": "integer", "minimum": 0, "description": "How many units the shop has, if said." },
+          "unit": { "type": "string", "description": "Unit the shop used, for example vial, strip, bottle, dose." },
+          "price_inr": { "type": "integer", "minimum": 0, "description": "Price in rupees as a whole number." },
+          "price_basis": { "type": "string", "enum": ["per_unit", "total"], "description": "Whether price_inr is for one unit or the total." },
+          "mrp_inr": { "type": "integer", "minimum": 0, "description": "MRP if the shop mentioned it separately." },
+          "hold_agreed": { "type": "string", "enum": ["yes", "no", "unknown"], "description": "Did the shop agree to keep it aside under the first name?" },
+          "hold_quantity": { "type": "integer", "minimum": 0, "description": "How many units the shop agreed to keep aside." },
+          "hold_until_text": { "type": "string", "description": "Until when they will keep it, in the shop's words." },
+          "readback_text": { "type": "string", "description": "The exact read-back sentence you spoke, copied word for word." },
+          "readback_confirmed": { "type": "boolean", "description": "True only if the shop clearly said yes to your read-back." },
+          "alternative_shop": { "type": "string", "description": "Another shop the chemist suggested, if any." },
+          "substitute_offered": { "type": "string", "description": "A different medicine the shop offered instead, if any. Never accept it." },
+          "restock_eta_text": { "type": "string", "description": "When the shop expects stock, in their words, for example kal aayega." },
+          "notes": { "type": "string", "maxLength": 200, "description": "Anything else important, in English, one short sentence." }
+        },
+        "required": ["in_stock", "hold_agreed", "readback_confirmed"]
+      }
+    },
+    {
+      "name": "wait_on_line",
+      "description": "Call when the shop asks you to wait on the line while they check (ruko, hold karo, one minute, oka nimisham). After calling it, say the line-wait acknowledgement once and then stay silent until the shop speaks.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "reason": { "type": "string", "description": "Why, in a few words, for example checking stock." }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "switch_language",
+      "description": "Call when the shop speaks a different supported language or asks you to speak it. Continue in the new language right after.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "language": { "type": "string", "enum": ["hi-IN", "te-IN", "en-IN"] }
+        },
+        "required": ["language"]
+      }
+    },
+    {
+      "name": "end_call",
+      "description": "End the call politely. Call after record_answer, or immediately for a wrong number or a refusal. The system speaks the goodbye line for you; do not say goodbye yourself after calling this.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "reason": { "type": "string", "enum": ["done", "no_stock", "refused", "wrong_number", "unclear", "timeout"] }
+        },
+        "required": ["reason"]
+      }
+    }
+  ],
+  "intake_tools": [
+    {
+      "name": "set_request",
+      "description": "Return the structured medicine request extracted from the user's words. Do not invent values; leave a field out if the user did not say it.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "medicine_query": { "type": "string", "description": "The medicine as the user said it, without translating the name." },
+          "medicine_id": { "type": "string", "description": "Catalog id if the medicine clearly matches one catalog entry." },
+          "strength": { "type": "string", "description": "Strength with unit, normalized, for example 50 mg, 300 IU." },
+          "form": { "type": "string", "enum": ["injection", "tablet", "capsule", "syrup", "vaccine", "other"] },
+          "quantity": { "type": "integer", "minimum": 1, "maximum": 50, "description": "How many units. Convert number words to digits." },
+          "unit": { "type": "string", "enum": ["vial", "strip", "tablet", "bottle", "dose", "box", "other"] },
+          "area": { "type": "string", "description": "Area or landmark the user wants it near, as said." },
+          "needed_by_text": { "type": "string", "description": "When they need it, in the user's words, for example kal subah tak." },
+          "requester_first_name": { "type": "string", "description": "First name only for the hold. Drop surnames." },
+          "language": { "type": "string", "enum": ["hi-IN", "te-IN", "en-IN"], "description": "The language the user mostly spoke." },
+          "uncertain_fields": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["medicine", "strength", "form", "quantity", "unit", "area", "needed_by", "requester_first_name"] },
+            "description": "Fields you are not sure about."
+          },
+          "clarify_field": { "type": "string", "enum": ["medicine", "strength", "area", "requester_first_name"], "description": "The single most important thing to ask, if anything is missing or ambiguous." },
+          "clarify_options": { "type": "array", "items": { "type": "string" }, "maxItems": 4, "description": "Options to offer for clarify_field, for example two medicine names." }
+        },
+        "required": ["medicine_query", "language"]
+      }
+    }
+  ]
+}

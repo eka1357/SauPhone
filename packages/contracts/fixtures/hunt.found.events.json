@@ -1,0 +1,1891 @@
+{
+  "$comment": "Full event log of the found demo scenario (seq 0 is the initial snapshot a client receives on first connect). Useful for web reducer tests and UI development without the voice service.",
+  "events": [
+    {
+      "v": 1,
+      "seq": 0,
+      "type": "hunt.snapshot",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:00Z",
+      "data": {
+        "hunt": {
+          "id": "01M8BHAHM00000000000000001",
+          "playbook": "medicine_hunt",
+          "mode": "demo",
+          "scenario": "found",
+          "status": "dialing",
+          "request": {
+            "medicine": {
+              "query": "cisplatin 50 mg injection",
+              "medicine_id": "cisplatin",
+              "display": "Cisplatin",
+              "strength": "50 mg",
+              "form": "injection"
+            },
+            "quantity": 2,
+            "unit": "vial",
+            "area": "Ameerpet, Hyderabad",
+            "needed_by": {
+              "text": "kal subah 9 baje tak",
+              "at": null
+            },
+            "requester_first_name": "Ravi",
+            "language": "hi-IN"
+          },
+          "requested_quantity": 2,
+          "held_quantity": 0,
+          "winner_call_id": null,
+          "created_at": "2026-11-26T09:00:00Z",
+          "started_at": "2026-11-26T09:00:00Z",
+          "ended_at": null,
+          "summary": null
+        },
+        "calls": [
+          {
+            "id": "01M8BHAHM00000000000000034",
+            "seq": 1,
+            "worker": "demo",
+            "shop": {
+              "id": "demo-sai-medicals",
+              "name": "Sai Medicals",
+              "area": "Ameerpet",
+              "address": "Shop 4, near Ameerpet bus stop",
+              "languages": [
+                "hi-IN",
+                "te-IN"
+              ],
+              "is_demo": true,
+              "lat": 17.4371,
+              "lng": 78.4479
+            },
+            "status": "queued",
+            "end_reason": null,
+            "language": "hi-IN",
+            "line_wait": false,
+            "dialed_at": null,
+            "answered_at": null,
+            "ended_at": null,
+            "captions": [],
+            "result": null,
+            "verification": null
+          },
+          {
+            "id": "01M8BHAHM00000000000000035",
+            "seq": 2,
+            "worker": "demo",
+            "shop": {
+              "id": "demo-arogya-pharmacy",
+              "name": "Arogya Pharmacy",
+              "area": "Ameerpet",
+              "address": "Main road, opposite the metro station",
+              "languages": [
+                "hi-IN",
+                "en-IN"
+              ],
+              "is_demo": true,
+              "lat": 17.4383,
+              "lng": 78.4497
+            },
+            "status": "queued",
+            "end_reason": null,
+            "language": "hi-IN",
+            "line_wait": false,
+            "dialed_at": null,
+            "answered_at": null,
+            "ended_at": null,
+            "captions": [],
+            "result": null,
+            "verification": null
+          },
+          {
+            "id": "01M8BHAHM00000000000000036",
+            "seq": 3,
+            "worker": "demo",
+            "shop": {
+              "id": "demo-sri-balaji",
+              "name": "Sri Balaji Medicals",
+              "area": "Ameerpet",
+              "address": "Lane 3, behind the vegetable market",
+              "languages": [
+                "te-IN",
+                "hi-IN"
+              ],
+              "is_demo": true,
+              "lat": 17.4362,
+              "lng": 78.4466
+            },
+            "status": "queued",
+            "end_reason": null,
+            "language": "te-IN",
+            "line_wait": false,
+            "dialed_at": null,
+            "answered_at": null,
+            "ended_at": null,
+            "captions": [],
+            "result": null,
+            "verification": null
+          },
+          {
+            "id": "01M8BHAHM00000000000000037",
+            "seq": 4,
+            "worker": "demo",
+            "shop": {
+              "id": "demo-shree-ram",
+              "name": "Shree Ram Pharma",
+              "area": "Ameerpet",
+              "address": "Near the hospital gate",
+              "languages": [
+                "hi-IN"
+              ],
+              "is_demo": true,
+              "lat": 17.4392,
+              "lng": 78.4458
+            },
+            "status": "queued",
+            "end_reason": null,
+            "language": "hi-IN",
+            "line_wait": false,
+            "dialed_at": null,
+            "answered_at": null,
+            "ended_at": null,
+            "captions": [],
+            "result": null,
+            "verification": null
+          },
+          {
+            "id": "01M8BHAHM00000000000000038",
+            "seq": 5,
+            "worker": "demo",
+            "shop": {
+              "id": "demo-city-chemist",
+              "name": "City Chemist",
+              "area": "Ameerpet",
+              "address": "First floor, corner complex",
+              "languages": [
+                "hi-IN",
+                "en-IN"
+              ],
+              "is_demo": true,
+              "lat": 17.4357,
+              "lng": 78.4502
+            },
+            "status": "queued",
+            "end_reason": null,
+            "language": "hi-IN",
+            "line_wait": false,
+            "dialed_at": null,
+            "answered_at": null,
+            "ended_at": null,
+            "captions": [],
+            "result": null,
+            "verification": null
+          },
+          {
+            "id": "01M8BHAHM00000000000000039",
+            "seq": 6,
+            "worker": "demo",
+            "shop": {
+              "id": "demo-lakshmi-medical",
+              "name": "Lakshmi Medical",
+              "area": "Ameerpet",
+              "address": "Temple street",
+              "languages": [
+                "te-IN"
+              ],
+              "is_demo": true,
+              "lat": 17.4401,
+              "lng": 78.4486
+            },
+            "status": "queued",
+            "end_reason": null,
+            "language": "te-IN",
+            "line_wait": false,
+            "dialed_at": null,
+            "answered_at": null,
+            "ended_at": null,
+            "captions": [],
+            "result": null,
+            "verification": null
+          },
+          {
+            "id": "01M8BHAHM0000000000000003A",
+            "seq": 7,
+            "worker": "demo",
+            "shop": {
+              "id": "demo-gupta-medical",
+              "name": "Gupta Medical Store",
+              "area": "Ameerpet",
+              "address": "Next to the bank ATM",
+              "languages": [
+                "en-IN",
+                "hi-IN"
+              ],
+              "is_demo": true,
+              "lat": 17.4366,
+              "lng": 78.4512
+            },
+            "status": "queued",
+            "end_reason": null,
+            "language": "en-IN",
+            "line_wait": false,
+            "dialed_at": null,
+            "answered_at": null,
+            "ended_at": null,
+            "captions": [],
+            "result": null,
+            "verification": null
+          },
+          {
+            "id": "01M8BHAHM0000000000000003B",
+            "seq": 8,
+            "worker": "demo",
+            "shop": {
+              "id": "demo-noor-pharmacy",
+              "name": "Noor Pharmacy",
+              "area": "Ameerpet",
+              "address": "Mosque road",
+              "languages": [
+                "te-IN",
+                "hi-IN"
+              ],
+              "is_demo": true,
+              "lat": 17.4348,
+              "lng": 78.4475
+            },
+            "status": "queued",
+            "end_reason": null,
+            "language": "te-IN",
+            "line_wait": false,
+            "dialed_at": null,
+            "answered_at": null,
+            "ended_at": null,
+            "captions": [],
+            "result": null,
+            "verification": null
+          }
+        ],
+        "last_seq": 0
+      }
+    },
+    {
+      "v": 1,
+      "seq": 1,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:00Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "status": "ringing",
+        "end_reason": null,
+        "line_wait": false,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:00Z",
+        "answered_at": null,
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 2,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:01Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000035",
+        "status": "ringing",
+        "end_reason": null,
+        "line_wait": false,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:01Z",
+        "answered_at": null,
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 3,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:02Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000036",
+        "status": "ringing",
+        "end_reason": null,
+        "line_wait": false,
+        "language": "te-IN",
+        "dialed_at": "2026-11-26T09:00:02Z",
+        "answered_at": null,
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 4,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:03Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "status": "talking",
+        "end_reason": null,
+        "line_wait": false,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:00Z",
+        "answered_at": "2026-11-26T09:00:03Z",
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 5,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:03Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000037",
+        "status": "ringing",
+        "end_reason": null,
+        "line_wait": false,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:03Z",
+        "answered_at": null,
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 6,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:03.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "caption_id": "cap-001",
+        "speaker": "shop",
+        "text": "हेलो, साई मेडिकल्स।",
+        "text_en": "Hello, Sai Medicals.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:03.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 7,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:04Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000038",
+        "status": "ringing",
+        "end_reason": null,
+        "line_wait": false,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:04Z",
+        "answered_at": null,
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 8,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:04.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000035",
+        "status": "talking",
+        "end_reason": null,
+        "line_wait": false,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:01Z",
+        "answered_at": "2026-11-26T09:00:04.500000Z",
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 9,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:05Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "caption_id": "cap-002",
+        "speaker": "agent",
+        "text": "नमस्ते जी। मैं Sau Phone का AI असिस्टेंट हूँ, एक पेशेंट की फ़ैमिली की तरफ़ से फ़ोन किया है। क्या आपके पास Cisplatin 50 mg इंजेक्शन है? दो वायल चाहिए।",
+        "text_en": "Hello. I'm Sau Phone's AI assistant, calling on behalf of a patient's family. Do you have Cisplatin 50 mg injection? We need two vials.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:05Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 10,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:05Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000035",
+        "caption_id": "cap-003",
+        "speaker": "shop",
+        "text": "हाँ, बोलिए।",
+        "text_en": "Yes, go ahead.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:05Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 11,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:05Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000039",
+        "status": "ringing",
+        "end_reason": null,
+        "line_wait": false,
+        "language": "te-IN",
+        "dialed_at": "2026-11-26T09:00:05Z",
+        "answered_at": null,
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 12,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:06Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000037",
+        "status": "talking",
+        "end_reason": null,
+        "line_wait": false,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:03Z",
+        "answered_at": "2026-11-26T09:00:06Z",
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 13,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:06Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003A",
+        "status": "ringing",
+        "end_reason": null,
+        "line_wait": false,
+        "language": "en-IN",
+        "dialed_at": "2026-11-26T09:00:06Z",
+        "answered_at": null,
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 14,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:06.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000035",
+        "caption_id": "cap-004",
+        "speaker": "agent",
+        "text": "नमस्ते जी। मैं Sau Phone का AI असिस्टेंट हूँ, एक पेशेंट की फ़ैमिली की तरफ़ से फ़ोन किया है। क्या आपके पास Cisplatin 50 mg इंजेक्शन है? दो वायल चाहिए।",
+        "text_en": "Hello. I'm Sau Phone's AI assistant, calling on behalf of a patient's family. Do you have Cisplatin 50 mg injection? We need two vials.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:06.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 15,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:06.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000037",
+        "caption_id": "cap-005",
+        "speaker": "shop",
+        "text": "श्री राम फ़ार्मा।",
+        "text_en": "Shree Ram Pharma.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:06.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 16,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:06.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000038",
+        "status": "talking",
+        "end_reason": null,
+        "line_wait": false,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:04Z",
+        "answered_at": "2026-11-26T09:00:06.500000Z",
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 17,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:06.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000039",
+        "status": "no_answer",
+        "end_reason": "busy",
+        "line_wait": false,
+        "language": "te-IN",
+        "dialed_at": "2026-11-26T09:00:05Z",
+        "answered_at": null,
+        "ended_at": "2026-11-26T09:00:06.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 18,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:07Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000038",
+        "caption_id": "cap-006",
+        "speaker": "shop",
+        "text": "हेलो?",
+        "text_en": "Hello?",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:07Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 19,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:07Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003B",
+        "status": "ringing",
+        "end_reason": null,
+        "line_wait": false,
+        "language": "te-IN",
+        "dialed_at": "2026-11-26T09:00:07Z",
+        "answered_at": null,
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 20,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:08Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000037",
+        "caption_id": "cap-007",
+        "speaker": "agent",
+        "text": "नमस्ते जी। मैं Sau Phone का AI असिस्टेंट हूँ, एक पेशेंट की फ़ैमिली की तरफ़ से फ़ोन किया है। क्या आपके पास Cisplatin 50 mg इंजेक्शन है? दो वायल चाहिए।",
+        "text_en": "Hello. I'm Sau Phone's AI assistant, calling on behalf of a patient's family. Do you have Cisplatin 50 mg injection? We need two vials.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:08Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 21,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:08.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "caption_id": "cap-008",
+        "speaker": "shop",
+        "text": "एक मिनट, देखता हूँ।",
+        "text_en": "One minute, let me check.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:08.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 22,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:08.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000038",
+        "caption_id": "cap-009",
+        "speaker": "agent",
+        "text": "नमस्ते जी। मैं Sau Phone का AI असिस्टेंट हूँ, एक पेशेंट की फ़ैमिली की तरफ़ से फ़ोन किया है। क्या आपके पास Cisplatin 50 mg इंजेक्शन है? दो वायल चाहिए।",
+        "text_en": "Hello. I'm Sau Phone's AI assistant, calling on behalf of a patient's family. Do you have Cisplatin 50 mg injection? We need two vials.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:08.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 23,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:09Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "caption_id": "cap-010",
+        "speaker": "agent",
+        "text": "जी ज़रूर, मैं लाइन पर हूँ।",
+        "text_en": "Sure, I'm on the line.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:09Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 24,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:09.100000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "status": "talking",
+        "end_reason": null,
+        "line_wait": true,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:00Z",
+        "answered_at": "2026-11-26T09:00:03Z",
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 25,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:10Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000035",
+        "caption_id": "cap-011",
+        "speaker": "shop",
+        "text": "नहीं जी, Cisplatin अभी नहीं है।",
+        "text_en": "No, we don't have Cisplatin right now.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:10Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 26,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:10Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003A",
+        "status": "talking",
+        "end_reason": null,
+        "line_wait": false,
+        "language": "en-IN",
+        "dialed_at": "2026-11-26T09:00:06Z",
+        "answered_at": "2026-11-26T09:00:10Z",
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 27,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:10.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003A",
+        "caption_id": "cap-012",
+        "speaker": "shop",
+        "text": "Gupta Medical Store, hello.",
+        "text_en": "Gupta Medical Store, hello.",
+        "language": "en-IN",
+        "at": "2026-11-26T09:00:10.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 28,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:10.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003B",
+        "status": "talking",
+        "end_reason": null,
+        "line_wait": false,
+        "language": "te-IN",
+        "dialed_at": "2026-11-26T09:00:07Z",
+        "answered_at": "2026-11-26T09:00:10.500000Z",
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 29,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:11Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003B",
+        "caption_id": "cap-013",
+        "speaker": "shop",
+        "text": "హలో, నూర్ ఫార్మసీ.",
+        "text_en": "Hello, Noor Pharmacy.",
+        "language": "te-IN",
+        "at": "2026-11-26T09:00:11Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 30,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:11.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000035",
+        "caption_id": "cap-014",
+        "speaker": "agent",
+        "text": "कोई और दुकान बता सकते हैं जहाँ मिल सकती है?",
+        "text_en": "Could you suggest another shop that might have it?",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:11.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 31,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:11.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000037",
+        "caption_id": "cap-015",
+        "speaker": "shop",
+        "text": "होल्ड करो, चेक करता हूँ।",
+        "text_en": "Hold on, let me check.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:11.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 32,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:12Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000037",
+        "caption_id": "cap-016",
+        "speaker": "agent",
+        "text": "जी ज़रूर, मैं लाइन पर हूँ।",
+        "text_en": "Sure, I'm on the line.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:12Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 33,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:12Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000038",
+        "caption_id": "cap-017",
+        "speaker": "shop",
+        "text": "आप रोबोट हो क्या?",
+        "text_en": "Are you a robot?",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:12Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 34,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:12Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003A",
+        "caption_id": "cap-018",
+        "speaker": "agent",
+        "text": "Hello! I'm an AI assistant from Sau Phone, calling on behalf of a patient's family. Do you have Cisplatin 50 mg injection? We need two vials.",
+        "text_en": "Hello! I'm an AI assistant from Sau Phone, calling on behalf of a patient's family. Do you have Cisplatin 50 mg injection? We need two vials.",
+        "language": "en-IN",
+        "at": "2026-11-26T09:00:12Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 35,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:12.100000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000037",
+        "status": "talking",
+        "end_reason": null,
+        "line_wait": true,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:03Z",
+        "answered_at": "2026-11-26T09:00:06Z",
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 36,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:12.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "status": "talking",
+        "end_reason": null,
+        "line_wait": false,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:00Z",
+        "answered_at": "2026-11-26T09:00:03Z",
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 37,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:12.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "caption_id": "cap-019",
+        "speaker": "shop",
+        "text": "हाँ जी, दो वायल हैं।",
+        "text_en": "Yes, we have two vials.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:12.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 38,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:12.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003B",
+        "caption_id": "cap-020",
+        "speaker": "agent",
+        "text": "నమస్కారం అండి. నేను Sau Phone నుండి AI అసిస్టెంట్‌ని, ఒక పేషెంట్ కుటుంబం తరఫున ఫోన్ చేస్తున్నాను. మీ దగ్గర Cisplatin 50 mg ఇంజెక్షన్ ఉందా? రెండు వయల్స్ కావాలి.",
+        "text_en": "Hello. I'm Sau Phone's AI assistant, calling on behalf of a patient's family. Do you have Cisplatin 50 mg injection? We need two vials.",
+        "language": "te-IN",
+        "at": "2026-11-26T09:00:12.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 39,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:13Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000035",
+        "caption_id": "cap-021",
+        "speaker": "shop",
+        "text": "गांधी मेडिकल हॉल में पूछ लीजिए, वहाँ ऐसी दवाइयाँ रहती हैं।",
+        "text_en": "Try Gandhi Medical Hall, they keep medicines like this.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:13Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 40,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:13.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000038",
+        "caption_id": "cap-022",
+        "speaker": "agent",
+        "text": "हाँ जी, मैं AI असिस्टेंट हूँ। पेशेंट की फ़ैमिली ने स्टॉक पूछने के लिए कहा है। क्या Cisplatin 50 mg इंजेक्शन है?",
+        "text_en": "Yes, I'm an AI assistant. The patient's family asked me to check the stock. Do you have Cisplatin 50 mg injection?",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:13.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 41,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:14Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "caption_id": "cap-023",
+        "speaker": "agent",
+        "text": "बढ़िया। एक वायल कितने का है?",
+        "text_en": "Great. How much is one vial?",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:14Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 42,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:14.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000035",
+        "caption_id": "cap-024",
+        "speaker": "agent",
+        "text": "बहुत धन्यवाद जी। नमस्ते।",
+        "text_en": "Thank you very much. Goodbye.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:14.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 43,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:15.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "caption_id": "cap-025",
+        "speaker": "shop",
+        "text": "चार सौ बीस का एक।",
+        "text_en": "Four hundred and twenty each.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:15.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 44,
+      "type": "call.result",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:15.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000035",
+        "status": "no_stock",
+        "result": {
+          "in_stock": false,
+          "quantity_available": null,
+          "unit": null,
+          "price_inr": null,
+          "price_basis": null,
+          "mrp_inr": null,
+          "hold_agreed": null,
+          "hold_quantity": null,
+          "hold_until_text": null,
+          "hold_until": null,
+          "readback_confirmed": false,
+          "alternative_shop": "Gandhi Medical Hall",
+          "substitute_offered": null,
+          "restock_eta_text": null,
+          "notes": null,
+          "language": "hi-IN"
+        },
+        "verification": {
+          "decision": "no_stock",
+          "reasons": [],
+          "deterministic": {
+            "readback_affirmed": false,
+            "numbers_match": false,
+            "evidence_found": true
+          },
+          "verifier": {
+            "provider": "sarvam",
+            "agrees": true,
+            "latency_ms": 0
+          },
+          "evidence": [
+            {
+              "field": "in_stock",
+              "quote": "नहीं जी, Cisplatin अभी नहीं है।",
+              "speaker": "shop"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 45,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:15.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000035",
+        "status": "no_stock",
+        "end_reason": "completed",
+        "line_wait": false,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:01Z",
+        "answered_at": "2026-11-26T09:00:04.500000Z",
+        "ended_at": "2026-11-26T09:00:15.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 46,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:16Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003A",
+        "caption_id": "cap-026",
+        "speaker": "shop",
+        "text": "We have it, but only one vial right now.",
+        "text_en": "We have it, but only one vial right now.",
+        "language": "en-IN",
+        "at": "2026-11-26T09:00:16Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 47,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:16.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000038",
+        "caption_id": "cap-027",
+        "speaker": "shop",
+        "text": "अच्छा। नहीं, हमारे पास नहीं है।",
+        "text_en": "I see. No, we don't have it.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:16.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 48,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:16.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003B",
+        "caption_id": "cap-028",
+        "speaker": "shop",
+        "text": "లేదండి, ఈ మందు మా దగ్గర లేదు.",
+        "text_en": "No, we don't have this medicine.",
+        "language": "te-IN",
+        "at": "2026-11-26T09:00:16.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 49,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:17Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "caption_id": "cap-029",
+        "speaker": "agent",
+        "text": "क्या आप रवि जी के नाम पर कल सुबह 9 बजे तक दोनों वायल रख सकते हैं?",
+        "text_en": "Could you keep both vials under the name Ravi until 9 tomorrow morning?",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:17Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 50,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:17.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003A",
+        "caption_id": "cap-030",
+        "speaker": "agent",
+        "text": "Thanks. What is the price for one vial?",
+        "text_en": "Thanks. What is the price for one vial?",
+        "language": "en-IN",
+        "at": "2026-11-26T09:00:17.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 51,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:18Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000038",
+        "caption_id": "cap-031",
+        "speaker": "agent",
+        "text": "कोई और दुकान बता सकते हैं जहाँ मिल सकती है?",
+        "text_en": "Could you suggest another shop that might have it?",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:18Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 52,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:18Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003B",
+        "caption_id": "cap-032",
+        "speaker": "agent",
+        "text": "ఇంకెక్కడ దొరకవచ్చో చెప్పగలరా?",
+        "text_en": "Could you tell me where else it might be available?",
+        "language": "te-IN",
+        "at": "2026-11-26T09:00:18Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 53,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:18.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "caption_id": "cap-033",
+        "speaker": "shop",
+        "text": "हाँ, रख देंगे।",
+        "text_en": "Yes, we'll keep them.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:18.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 54,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:19Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003A",
+        "caption_id": "cap-034",
+        "speaker": "shop",
+        "text": "Four thirty.",
+        "text_en": "Four thirty.",
+        "language": "en-IN",
+        "at": "2026-11-26T09:00:19Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 55,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:19.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000038",
+        "caption_id": "cap-035",
+        "speaker": "shop",
+        "text": "नहीं पता।",
+        "text_en": "Don't know.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:19.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 56,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:19.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003B",
+        "caption_id": "cap-036",
+        "speaker": "shop",
+        "text": "తెలియదండి.",
+        "text_en": "I don't know.",
+        "language": "te-IN",
+        "at": "2026-11-26T09:00:19.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 57,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:20Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "caption_id": "cap-037",
+        "speaker": "agent",
+        "text": "तो एक बार कन्फ़र्म कर लूँ: Cisplatin 50 mg, दो वायल, 420 रुपये एक, रवि जी के नाम पर, कल सुबह 9 बजे तक। सही है?",
+        "text_en": "Let me confirm once: Cisplatin 50 mg, two vials, 420 rupees each, under the name Ravi, until 9 tomorrow morning. Is that right?",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:20Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 58,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:20Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000037",
+        "status": "talking",
+        "end_reason": null,
+        "line_wait": false,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:03Z",
+        "answered_at": "2026-11-26T09:00:06Z",
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 59,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:20Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000037",
+        "caption_id": "cap-038",
+        "speaker": "shop",
+        "text": "नहीं है, ख़त्म हो गया।",
+        "text_en": "We don't have it, it's finished.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:20Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 60,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:20Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000038",
+        "caption_id": "cap-039",
+        "speaker": "agent",
+        "text": "बहुत धन्यवाद जी। नमस्ते।",
+        "text_en": "Thank you very much. Goodbye.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:20Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 61,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:20Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003B",
+        "caption_id": "cap-040",
+        "speaker": "agent",
+        "text": "చాలా ధన్యవాదాలు అండి.",
+        "text_en": "Thank you very much. Goodbye.",
+        "language": "te-IN",
+        "at": "2026-11-26T09:00:20Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 62,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:20.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003A",
+        "caption_id": "cap-041",
+        "speaker": "agent",
+        "text": "Could you keep that one vial under the name Ravi until 9 tomorrow morning?",
+        "text_en": "Could you keep that one vial under the name Ravi until 9 tomorrow morning?",
+        "language": "en-IN",
+        "at": "2026-11-26T09:00:20.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 63,
+      "type": "call.result",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:21Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000038",
+        "status": "no_stock",
+        "result": {
+          "in_stock": false,
+          "quantity_available": null,
+          "unit": null,
+          "price_inr": null,
+          "price_basis": null,
+          "mrp_inr": null,
+          "hold_agreed": null,
+          "hold_quantity": null,
+          "hold_until_text": null,
+          "hold_until": null,
+          "readback_confirmed": false,
+          "alternative_shop": null,
+          "substitute_offered": null,
+          "restock_eta_text": null,
+          "notes": null,
+          "language": "hi-IN"
+        },
+        "verification": {
+          "decision": "no_stock",
+          "reasons": [],
+          "deterministic": {
+            "readback_affirmed": false,
+            "numbers_match": false,
+            "evidence_found": true
+          },
+          "verifier": {
+            "provider": "sarvam",
+            "agrees": true,
+            "latency_ms": 0
+          },
+          "evidence": [
+            {
+              "field": "in_stock",
+              "quote": "अच्छा। नहीं, हमारे पास नहीं है।",
+              "speaker": "shop"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 64,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:21Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000038",
+        "status": "no_stock",
+        "end_reason": "completed",
+        "line_wait": false,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:04Z",
+        "answered_at": "2026-11-26T09:00:06.500000Z",
+        "ended_at": "2026-11-26T09:00:21Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 65,
+      "type": "call.result",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:21Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003B",
+        "status": "no_stock",
+        "result": {
+          "in_stock": false,
+          "quantity_available": null,
+          "unit": null,
+          "price_inr": null,
+          "price_basis": null,
+          "mrp_inr": null,
+          "hold_agreed": null,
+          "hold_quantity": null,
+          "hold_until_text": null,
+          "hold_until": null,
+          "readback_confirmed": false,
+          "alternative_shop": null,
+          "substitute_offered": null,
+          "restock_eta_text": null,
+          "notes": null,
+          "language": "te-IN"
+        },
+        "verification": {
+          "decision": "no_stock",
+          "reasons": [],
+          "deterministic": {
+            "readback_affirmed": false,
+            "numbers_match": false,
+            "evidence_found": true
+          },
+          "verifier": {
+            "provider": "sarvam",
+            "agrees": true,
+            "latency_ms": 0
+          },
+          "evidence": [
+            {
+              "field": "in_stock",
+              "quote": "లేదండి, ఈ మందు మా దగ్గర లేదు.",
+              "speaker": "shop"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 66,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:21Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003B",
+        "status": "no_stock",
+        "end_reason": "completed",
+        "line_wait": false,
+        "language": "te-IN",
+        "dialed_at": "2026-11-26T09:00:07Z",
+        "answered_at": "2026-11-26T09:00:10.500000Z",
+        "ended_at": "2026-11-26T09:00:21Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 67,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:21.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000037",
+        "caption_id": "cap-042",
+        "speaker": "agent",
+        "text": "कोई और दुकान बता सकते हैं जहाँ मिल सकती है?",
+        "text_en": "Could you suggest another shop that might have it?",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:21.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 68,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:22Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000036",
+        "status": "no_answer",
+        "end_reason": "no_answer",
+        "line_wait": false,
+        "language": "te-IN",
+        "dialed_at": "2026-11-26T09:00:02Z",
+        "answered_at": null,
+        "ended_at": "2026-11-26T09:00:22Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 69,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:22.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003A",
+        "caption_id": "cap-043",
+        "speaker": "shop",
+        "text": "Let me ask my brother, one second.",
+        "text_en": "Let me ask my brother, one second.",
+        "language": "en-IN",
+        "at": "2026-11-26T09:00:22.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 70,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:23Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "caption_id": "cap-044",
+        "speaker": "shop",
+        "text": "हाँ जी, बिल्कुल सही।",
+        "text_en": "Yes, exactly right.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:23Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 71,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:23Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000037",
+        "caption_id": "cap-045",
+        "speaker": "shop",
+        "text": "पता नहीं जी।",
+        "text_en": "No idea.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:23Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 72,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:23Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003A",
+        "caption_id": "cap-046",
+        "speaker": "agent",
+        "text": "Sure, I'm on the line.",
+        "text_en": "Sure, I'm on the line.",
+        "language": "en-IN",
+        "at": "2026-11-26T09:00:23Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 73,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:23.100000Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003A",
+        "status": "talking",
+        "end_reason": null,
+        "line_wait": true,
+        "language": "en-IN",
+        "dialed_at": "2026-11-26T09:00:06Z",
+        "answered_at": "2026-11-26T09:00:10Z",
+        "ended_at": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 74,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:23.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000037",
+        "caption_id": "cap-047",
+        "speaker": "agent",
+        "text": "बहुत धन्यवाद जी। नमस्ते।",
+        "text_en": "Thank you very much. Goodbye.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:23.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 75,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:24Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "caption_id": "cap-048",
+        "speaker": "agent",
+        "text": "बहुत धन्यवाद जी। नमस्ते।",
+        "text_en": "Thank you very much. Goodbye.",
+        "language": "hi-IN",
+        "at": "2026-11-26T09:00:24Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 76,
+      "type": "call.result",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:24.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000037",
+        "status": "no_stock",
+        "result": {
+          "in_stock": false,
+          "quantity_available": null,
+          "unit": null,
+          "price_inr": null,
+          "price_basis": null,
+          "mrp_inr": null,
+          "hold_agreed": null,
+          "hold_quantity": null,
+          "hold_until_text": null,
+          "hold_until": null,
+          "readback_confirmed": false,
+          "alternative_shop": null,
+          "substitute_offered": null,
+          "restock_eta_text": null,
+          "notes": null,
+          "language": "hi-IN"
+        },
+        "verification": {
+          "decision": "no_stock",
+          "reasons": [],
+          "deterministic": {
+            "readback_affirmed": false,
+            "numbers_match": false,
+            "evidence_found": true
+          },
+          "verifier": {
+            "provider": "sarvam",
+            "agrees": true,
+            "latency_ms": 0
+          },
+          "evidence": [
+            {
+              "field": "in_stock",
+              "quote": "नहीं है, ख़त्म हो गया।",
+              "speaker": "shop"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 77,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:24.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000037",
+        "status": "no_stock",
+        "end_reason": "completed",
+        "line_wait": false,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:03Z",
+        "answered_at": "2026-11-26T09:00:06Z",
+        "ended_at": "2026-11-26T09:00:24.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 78,
+      "type": "call.result",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:25Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "status": "confirmed",
+        "result": {
+          "in_stock": true,
+          "quantity_available": 2,
+          "unit": "vial",
+          "price_inr": 420,
+          "price_basis": "per_unit",
+          "mrp_inr": null,
+          "hold_agreed": true,
+          "hold_quantity": 2,
+          "hold_until_text": "कल सुबह 9 बजे तक",
+          "hold_until": "2026-11-27T09:00:00+05:30",
+          "readback_confirmed": true,
+          "alternative_shop": null,
+          "substitute_offered": null,
+          "restock_eta_text": null,
+          "notes": null,
+          "language": "hi-IN"
+        },
+        "verification": {
+          "decision": "confirmed",
+          "reasons": [],
+          "deterministic": {
+            "readback_affirmed": true,
+            "numbers_match": true,
+            "evidence_found": true
+          },
+          "verifier": {
+            "provider": "sarvam",
+            "agrees": true,
+            "latency_ms": 0
+          },
+          "evidence": [
+            {
+              "field": "in_stock",
+              "quote": "हाँ जी, दो वायल हैं।",
+              "speaker": "shop"
+            },
+            {
+              "field": "price_inr",
+              "quote": "चार सौ बीस का एक।",
+              "speaker": "shop"
+            },
+            {
+              "field": "hold_agreed",
+              "quote": "हाँ, रख देंगे।",
+              "speaker": "shop"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 79,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:25Z",
+      "data": {
+        "call_id": "01M8BHAHM00000000000000034",
+        "status": "confirmed",
+        "end_reason": "completed",
+        "line_wait": false,
+        "language": "hi-IN",
+        "dialed_at": "2026-11-26T09:00:00Z",
+        "answered_at": "2026-11-26T09:00:03Z",
+        "ended_at": "2026-11-26T09:00:25Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 80,
+      "type": "hunt.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:25Z",
+      "data": {
+        "status": "found",
+        "held_quantity": 2,
+        "winner_call_id": "01M8BHAHM00000000000000034",
+        "summary": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 81,
+      "type": "call.caption",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:25Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003A",
+        "caption_id": "cap-049",
+        "speaker": "agent",
+        "text": "Thank you so much, we've found it elsewhere. Sorry for taking your time.",
+        "text_en": "Thank you so much, we've found it elsewhere. Sorry for taking your time.",
+        "language": "en-IN",
+        "at": "2026-11-26T09:00:25Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 82,
+      "type": "call.result",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:26.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003A",
+        "status": "stopped",
+        "result": {
+          "in_stock": true,
+          "quantity_available": 1,
+          "unit": "vial",
+          "price_inr": 430,
+          "price_basis": "per_unit",
+          "mrp_inr": null,
+          "hold_agreed": null,
+          "hold_quantity": null,
+          "hold_until_text": null,
+          "hold_until": null,
+          "readback_confirmed": false,
+          "alternative_shop": null,
+          "substitute_offered": null,
+          "restock_eta_text": null,
+          "notes": null,
+          "language": "en-IN"
+        },
+        "verification": {
+          "decision": "needs_check",
+          "reasons": [
+            "stopped_early"
+          ],
+          "deterministic": {
+            "readback_affirmed": false,
+            "numbers_match": false,
+            "evidence_found": true
+          },
+          "verifier": {
+            "provider": "none",
+            "agrees": null,
+            "latency_ms": null
+          },
+          "evidence": [
+            {
+              "field": "in_stock",
+              "quote": "We have it, but only one vial right now.",
+              "speaker": "shop"
+            },
+            {
+              "field": "price_inr",
+              "quote": "Four thirty.",
+              "speaker": "shop"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 83,
+      "type": "call.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:26.500000Z",
+      "data": {
+        "call_id": "01M8BHAHM0000000000000003A",
+        "status": "stopped",
+        "end_reason": "early_stop",
+        "line_wait": false,
+        "language": "en-IN",
+        "dialed_at": "2026-11-26T09:00:06Z",
+        "answered_at": "2026-11-26T09:00:10Z",
+        "ended_at": "2026-11-26T09:00:26.500000Z"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 84,
+      "type": "hunt.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:26.500000Z",
+      "data": {
+        "status": "found",
+        "held_quantity": 2,
+        "winner_call_id": "01M8BHAHM00000000000000034",
+        "summary": {
+          "best_call_id": "01M8BHAHM00000000000000034",
+          "holds": [
+            "01M8BHAHM00000000000000034"
+          ],
+          "available": [],
+          "referrals": [
+            {
+              "name": "Gandhi Medical Hall",
+              "from_call_id": "01M8BHAHM00000000000000035"
+            }
+          ],
+          "needs_check": [],
+          "spoken": {
+            "text": "मिल गया। Sai Medicals, बस स्टॉप के पास, दो वायल, 420 रुपये एक, कल सुबह 9 बजे तक आपके नाम पे।",
+            "language": "hi-IN",
+            "display": "Mil gaya. Sai Medicals, bus stop ke paas, do vial, 420 rupaye ek, kal subah 9 baje tak aapke naam pe."
+          }
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 85,
+      "type": "notify.updated",
+      "hunt_id": "01M8BHAHM00000000000000001",
+      "at": "2026-11-26T09:00:26.700000Z",
+      "data": {
+        "channel": "browser",
+        "status": "sent",
+        "message": {
+          "text": "मिल गया। Sai Medicals, बस स्टॉप के पास, दो वायल, 420 रुपये एक, कल सुबह 9 बजे तक आपके नाम पे।",
+          "language": "hi-IN",
+          "display": "Mil gaya. Sai Medicals, bus stop ke paas, do vial, 420 rupaye ek, kal subah 9 baje tak aapke naam pe."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,788 @@
+{
+  "$comment": "Demo scenario. at_ms is milliseconds from hunt start, divided by DEMO_SPEED at playback. The DemoCallWorker emits these as CallSignals; the real orchestrator applies verify rules (record + transcript + this canned verifier output) and early stop. on_stop runs instead of the remaining steps when the orchestrator stops the call while talking; a ringing call that is stopped is cancelled with end_reason early_stop. Captions must match playbooks/medicine_hunt/lines.yaml for fixed lines. Evidence quotes must be exact substrings of shop captions.",
+  "id": "found",
+  "playbook": "medicine_hunt",
+  "title": "Cisplatin 50 mg, found at Sai Medicals",
+  "sample_utterance": "Papa ke liye Cisplatin 50 mg injection chahiye, do vial, Ameerpet ke paas, kal subah tak. Naam Ravi.",
+  "request": {
+    "medicine": {
+      "query": "cisplatin 50 mg injection",
+      "medicine_id": "cisplatin",
+      "display": "Cisplatin",
+      "strength": "50 mg",
+      "form": "injection"
+    },
+    "quantity": 2,
+    "unit": "vial",
+    "area": "Ameerpet, Hyderabad",
+    "needed_by": {
+      "text": "kal subah 9 baje tak",
+      "at": null
+    },
+    "requester_first_name": "Ravi",
+    "language": "hi-IN"
+  },
+  "expected": {
+    "hunt_status": "found",
+    "winner_shop_id": "demo-sai-medicals",
+    "found_at_ms": 25000,
+    "held_quantity": 2,
+    "stopped_shop_ids": [
+      "demo-gupta-medical"
+    ],
+    "referrals": [
+      "Gandhi Medical Hall"
+    ],
+    "spoken_result_hi_latn": "Mil gaya. Sai Medicals, bus stop ke paas, do vial, 420 rupaye ek, kal subah 9 baje tak aapke naam pe."
+  },
+  "calls": [
+    {
+      "shop_id": "demo-sai-medicals",
+      "language": "hi-IN",
+      "dial_at_ms": 0,
+      "expected_status": "confirmed",
+      "steps": [
+        {
+          "at_ms": 0,
+          "type": "status",
+          "status": "ringing"
+        },
+        {
+          "at_ms": 3000,
+          "type": "status",
+          "status": "talking"
+        },
+        {
+          "at_ms": 3500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "हेलो, साई मेडिकल्स।",
+          "text_en": "Hello, Sai Medicals."
+        },
+        {
+          "at_ms": 5000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "नमस्ते जी। मैं Sau Phone का AI असिस्टेंट हूँ, एक पेशेंट की फ़ैमिली की तरफ़ से फ़ोन किया है। क्या आपके पास Cisplatin 50 mg इंजेक्शन है? दो वायल चाहिए।",
+          "text_en": "Hello. I'm Sau Phone's AI assistant, calling on behalf of a patient's family. Do you have Cisplatin 50 mg injection? We need two vials."
+        },
+        {
+          "at_ms": 8500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "एक मिनट, देखता हूँ।",
+          "text_en": "One minute, let me check."
+        },
+        {
+          "at_ms": 9000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "जी ज़रूर, मैं लाइन पर हूँ।",
+          "text_en": "Sure, I'm on the line."
+        },
+        {
+          "at_ms": 9100,
+          "type": "line_wait",
+          "value": true
+        },
+        {
+          "at_ms": 12500,
+          "type": "line_wait",
+          "value": false
+        },
+        {
+          "at_ms": 12500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "हाँ जी, दो वायल हैं।",
+          "text_en": "Yes, we have two vials."
+        },
+        {
+          "at_ms": 14000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "बढ़िया। एक वायल कितने का है?",
+          "text_en": "Great. How much is one vial?"
+        },
+        {
+          "at_ms": 15500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "चार सौ बीस का एक।",
+          "text_en": "Four hundred and twenty each."
+        },
+        {
+          "at_ms": 17000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "क्या आप रवि जी के नाम पर कल सुबह 9 बजे तक दोनों वायल रख सकते हैं?",
+          "text_en": "Could you keep both vials under the name Ravi until 9 tomorrow morning?"
+        },
+        {
+          "at_ms": 18500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "हाँ, रख देंगे।",
+          "text_en": "Yes, we'll keep them."
+        },
+        {
+          "at_ms": 20000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "तो एक बार कन्फ़र्म कर लूँ: Cisplatin 50 mg, दो वायल, 420 रुपये एक, रवि जी के नाम पर, कल सुबह 9 बजे तक। सही है?",
+          "text_en": "Let me confirm once: Cisplatin 50 mg, two vials, 420 rupees each, under the name Ravi, until 9 tomorrow morning. Is that right?"
+        },
+        {
+          "at_ms": 23000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "हाँ जी, बिल्कुल सही।",
+          "text_en": "Yes, exactly right."
+        },
+        {
+          "at_ms": 23500,
+          "type": "record",
+          "record": {
+            "in_stock": "yes",
+            "hold_agreed": "yes",
+            "readback_confirmed": true,
+            "quantity_available": 2,
+            "unit": "vial",
+            "price_inr": 420,
+            "price_basis": "per_unit",
+            "hold_quantity": 2,
+            "hold_until_text": "कल सुबह 9 बजे तक",
+            "readback_text": "तो एक बार कन्फ़र्म कर लूँ: Cisplatin 50 mg, दो वायल, 420 रुपये एक, रवि जी के नाम पर, कल सुबह 9 बजे तक। सही है?"
+          }
+        },
+        {
+          "at_ms": 24000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "बहुत धन्यवाद जी। नमस्ते।",
+          "text_en": "Thank you very much. Goodbye."
+        },
+        {
+          "at_ms": 25000,
+          "type": "end",
+          "end_reason": "completed"
+        }
+      ],
+      "verifier": {
+        "agrees": true,
+        "evidence": [
+          {
+            "field": "in_stock",
+            "quote": "हाँ जी, दो वायल हैं।",
+            "speaker": "shop"
+          },
+          {
+            "field": "price_inr",
+            "quote": "चार सौ बीस का एक।",
+            "speaker": "shop"
+          },
+          {
+            "field": "hold_agreed",
+            "quote": "हाँ, रख देंगे।",
+            "speaker": "shop"
+          }
+        ],
+        "issues": []
+      }
+    },
+    {
+      "shop_id": "demo-arogya-pharmacy",
+      "language": "hi-IN",
+      "dial_at_ms": 1000,
+      "expected_status": "no_stock",
+      "steps": [
+        {
+          "at_ms": 1000,
+          "type": "status",
+          "status": "ringing"
+        },
+        {
+          "at_ms": 4500,
+          "type": "status",
+          "status": "talking"
+        },
+        {
+          "at_ms": 5000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "हाँ, बोलिए।",
+          "text_en": "Yes, go ahead."
+        },
+        {
+          "at_ms": 6500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "नमस्ते जी। मैं Sau Phone का AI असिस्टेंट हूँ, एक पेशेंट की फ़ैमिली की तरफ़ से फ़ोन किया है। क्या आपके पास Cisplatin 50 mg इंजेक्शन है? दो वायल चाहिए।",
+          "text_en": "Hello. I'm Sau Phone's AI assistant, calling on behalf of a patient's family. Do you have Cisplatin 50 mg injection? We need two vials."
+        },
+        {
+          "at_ms": 10000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "नहीं जी, Cisplatin अभी नहीं है।",
+          "text_en": "No, we don't have Cisplatin right now."
+        },
+        {
+          "at_ms": 11500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "कोई और दुकान बता सकते हैं जहाँ मिल सकती है?",
+          "text_en": "Could you suggest another shop that might have it?"
+        },
+        {
+          "at_ms": 13000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "गांधी मेडिकल हॉल में पूछ लीजिए, वहाँ ऐसी दवाइयाँ रहती हैं।",
+          "text_en": "Try Gandhi Medical Hall, they keep medicines like this."
+        },
+        {
+          "at_ms": 14000,
+          "type": "record",
+          "record": {
+            "in_stock": "no",
+            "hold_agreed": "unknown",
+            "readback_confirmed": false,
+            "alternative_shop": "Gandhi Medical Hall"
+          }
+        },
+        {
+          "at_ms": 14500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "बहुत धन्यवाद जी। नमस्ते।",
+          "text_en": "Thank you very much. Goodbye."
+        },
+        {
+          "at_ms": 15500,
+          "type": "end",
+          "end_reason": "completed"
+        }
+      ],
+      "verifier": {
+        "agrees": true,
+        "evidence": [
+          {
+            "field": "in_stock",
+            "quote": "नहीं जी, Cisplatin अभी नहीं है।",
+            "speaker": "shop"
+          }
+        ],
+        "issues": []
+      }
+    },
+    {
+      "shop_id": "demo-sri-balaji",
+      "language": "te-IN",
+      "dial_at_ms": 2000,
+      "expected_status": "no_answer",
+      "steps": [
+        {
+          "at_ms": 2000,
+          "type": "status",
+          "status": "ringing"
+        },
+        {
+          "at_ms": 22000,
+          "type": "end",
+          "end_reason": "no_answer",
+          "status": "no_answer"
+        }
+      ]
+    },
+    {
+      "shop_id": "demo-shree-ram",
+      "language": "hi-IN",
+      "dial_at_ms": 3000,
+      "expected_status": "no_stock",
+      "steps": [
+        {
+          "at_ms": 3000,
+          "type": "status",
+          "status": "ringing"
+        },
+        {
+          "at_ms": 6000,
+          "type": "status",
+          "status": "talking"
+        },
+        {
+          "at_ms": 6500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "श्री राम फ़ार्मा।",
+          "text_en": "Shree Ram Pharma."
+        },
+        {
+          "at_ms": 8000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "नमस्ते जी। मैं Sau Phone का AI असिस्टेंट हूँ, एक पेशेंट की फ़ैमिली की तरफ़ से फ़ोन किया है। क्या आपके पास Cisplatin 50 mg इंजेक्शन है? दो वायल चाहिए।",
+          "text_en": "Hello. I'm Sau Phone's AI assistant, calling on behalf of a patient's family. Do you have Cisplatin 50 mg injection? We need two vials."
+        },
+        {
+          "at_ms": 11500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "होल्ड करो, चेक करता हूँ।",
+          "text_en": "Hold on, let me check."
+        },
+        {
+          "at_ms": 12000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "जी ज़रूर, मैं लाइन पर हूँ।",
+          "text_en": "Sure, I'm on the line."
+        },
+        {
+          "at_ms": 12100,
+          "type": "line_wait",
+          "value": true
+        },
+        {
+          "at_ms": 20000,
+          "type": "line_wait",
+          "value": false
+        },
+        {
+          "at_ms": 20000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "नहीं है, ख़त्म हो गया।",
+          "text_en": "We don't have it, it's finished."
+        },
+        {
+          "at_ms": 21500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "कोई और दुकान बता सकते हैं जहाँ मिल सकती है?",
+          "text_en": "Could you suggest another shop that might have it?"
+        },
+        {
+          "at_ms": 23000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "पता नहीं जी।",
+          "text_en": "No idea."
+        },
+        {
+          "at_ms": 23300,
+          "type": "record",
+          "record": {
+            "in_stock": "no",
+            "hold_agreed": "unknown",
+            "readback_confirmed": false
+          }
+        },
+        {
+          "at_ms": 23500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "बहुत धन्यवाद जी। नमस्ते।",
+          "text_en": "Thank you very much. Goodbye."
+        },
+        {
+          "at_ms": 24500,
+          "type": "end",
+          "end_reason": "completed"
+        }
+      ],
+      "verifier": {
+        "agrees": true,
+        "evidence": [
+          {
+            "field": "in_stock",
+            "quote": "नहीं है, ख़त्म हो गया।",
+            "speaker": "shop"
+          }
+        ],
+        "issues": []
+      }
+    },
+    {
+      "shop_id": "demo-city-chemist",
+      "language": "hi-IN",
+      "dial_at_ms": 4000,
+      "expected_status": "no_stock",
+      "steps": [
+        {
+          "at_ms": 4000,
+          "type": "status",
+          "status": "ringing"
+        },
+        {
+          "at_ms": 6500,
+          "type": "status",
+          "status": "talking"
+        },
+        {
+          "at_ms": 7000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "हेलो?",
+          "text_en": "Hello?"
+        },
+        {
+          "at_ms": 8500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "नमस्ते जी। मैं Sau Phone का AI असिस्टेंट हूँ, एक पेशेंट की फ़ैमिली की तरफ़ से फ़ोन किया है। क्या आपके पास Cisplatin 50 mg इंजेक्शन है? दो वायल चाहिए।",
+          "text_en": "Hello. I'm Sau Phone's AI assistant, calling on behalf of a patient's family. Do you have Cisplatin 50 mg injection? We need two vials."
+        },
+        {
+          "at_ms": 12000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "आप रोबोट हो क्या?",
+          "text_en": "Are you a robot?"
+        },
+        {
+          "at_ms": 13500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "हाँ जी, मैं AI असिस्टेंट हूँ। पेशेंट की फ़ैमिली ने स्टॉक पूछने के लिए कहा है। क्या Cisplatin 50 mg इंजेक्शन है?",
+          "text_en": "Yes, I'm an AI assistant. The patient's family asked me to check the stock. Do you have Cisplatin 50 mg injection?"
+        },
+        {
+          "at_ms": 16500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "अच्छा। नहीं, हमारे पास नहीं है।",
+          "text_en": "I see. No, we don't have it."
+        },
+        {
+          "at_ms": 18000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "कोई और दुकान बता सकते हैं जहाँ मिल सकती है?",
+          "text_en": "Could you suggest another shop that might have it?"
+        },
+        {
+          "at_ms": 19500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "नहीं पता।",
+          "text_en": "Don't know."
+        },
+        {
+          "at_ms": 19800,
+          "type": "record",
+          "record": {
+            "in_stock": "no",
+            "hold_agreed": "unknown",
+            "readback_confirmed": false
+          }
+        },
+        {
+          "at_ms": 20000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "बहुत धन्यवाद जी। नमस्ते।",
+          "text_en": "Thank you very much. Goodbye."
+        },
+        {
+          "at_ms": 21000,
+          "type": "end",
+          "end_reason": "completed"
+        }
+      ],
+      "verifier": {
+        "agrees": true,
+        "evidence": [
+          {
+            "field": "in_stock",
+            "quote": "अच्छा। नहीं, हमारे पास नहीं है।",
+            "speaker": "shop"
+          }
+        ],
+        "issues": []
+      }
+    },
+    {
+      "shop_id": "demo-lakshmi-medical",
+      "language": "te-IN",
+      "dial_at_ms": 5000,
+      "expected_status": "no_answer",
+      "steps": [
+        {
+          "at_ms": 5000,
+          "type": "status",
+          "status": "ringing"
+        },
+        {
+          "at_ms": 6500,
+          "type": "end",
+          "end_reason": "busy",
+          "status": "no_answer"
+        }
+      ]
+    },
+    {
+      "shop_id": "demo-gupta-medical",
+      "language": "en-IN",
+      "dial_at_ms": 6000,
+      "expected_status": "stopped",
+      "steps": [
+        {
+          "at_ms": 6000,
+          "type": "status",
+          "status": "ringing"
+        },
+        {
+          "at_ms": 10000,
+          "type": "status",
+          "status": "talking"
+        },
+        {
+          "at_ms": 10500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "Gupta Medical Store, hello.",
+          "text_en": "Gupta Medical Store, hello."
+        },
+        {
+          "at_ms": 12000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "Hello! I'm an AI assistant from Sau Phone, calling on behalf of a patient's family. Do you have Cisplatin 50 mg injection? We need two vials.",
+          "text_en": "Hello! I'm an AI assistant from Sau Phone, calling on behalf of a patient's family. Do you have Cisplatin 50 mg injection? We need two vials."
+        },
+        {
+          "at_ms": 16000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "We have it, but only one vial right now.",
+          "text_en": "We have it, but only one vial right now."
+        },
+        {
+          "at_ms": 17500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "Thanks. What is the price for one vial?",
+          "text_en": "Thanks. What is the price for one vial?"
+        },
+        {
+          "at_ms": 19000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "Four thirty.",
+          "text_en": "Four thirty."
+        },
+        {
+          "at_ms": 20500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "Could you keep that one vial under the name Ravi until 9 tomorrow morning?",
+          "text_en": "Could you keep that one vial under the name Ravi until 9 tomorrow morning?"
+        },
+        {
+          "at_ms": 22500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "Let me ask my brother, one second.",
+          "text_en": "Let me ask my brother, one second."
+        },
+        {
+          "at_ms": 23000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "Sure, I'm on the line.",
+          "text_en": "Sure, I'm on the line."
+        },
+        {
+          "at_ms": 23100,
+          "type": "line_wait",
+          "value": true
+        },
+        {
+          "at_ms": 28000,
+          "type": "line_wait",
+          "value": false
+        },
+        {
+          "at_ms": 28000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "Okay, we'll keep one for Ravi.",
+          "text_en": "Okay, we'll keep one for Ravi."
+        },
+        {
+          "at_ms": 29500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "So that's Cisplatin 50 mg, one vial, 430 rupees, kept under the name Ravi until 9 tomorrow morning. Is that right?",
+          "text_en": "So that's Cisplatin 50 mg, one vial, 430 rupees, kept under the name Ravi until 9 tomorrow morning. Is that right?"
+        },
+        {
+          "at_ms": 32000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "Yes, correct.",
+          "text_en": "Yes, correct."
+        },
+        {
+          "at_ms": 32300,
+          "type": "record",
+          "record": {
+            "in_stock": "yes",
+            "hold_agreed": "yes",
+            "readback_confirmed": true,
+            "quantity_available": 1,
+            "unit": "vial",
+            "price_inr": 430,
+            "price_basis": "per_unit",
+            "hold_quantity": 1,
+            "hold_until_text": "until 9 tomorrow morning",
+            "readback_text": "So that's Cisplatin 50 mg, one vial, 430 rupees, kept under the name Ravi until 9 tomorrow morning. Is that right?"
+          }
+        },
+        {
+          "at_ms": 32500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "Thank you very much. Goodbye.",
+          "text_en": "Thank you very much. Goodbye."
+        },
+        {
+          "at_ms": 33500,
+          "type": "end",
+          "end_reason": "completed"
+        }
+      ],
+      "on_stop": [
+        {
+          "after_ms": 0,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "Thank you so much, we've found it elsewhere. Sorry for taking your time.",
+          "text_en": "Thank you so much, we've found it elsewhere. Sorry for taking your time."
+        },
+        {
+          "after_ms": 300,
+          "type": "record",
+          "record": {
+            "in_stock": "yes",
+            "quantity_available": 1,
+            "unit": "vial",
+            "price_inr": 430,
+            "price_basis": "per_unit",
+            "hold_agreed": "unknown",
+            "readback_confirmed": false
+          }
+        },
+        {
+          "after_ms": 1500,
+          "type": "end",
+          "end_reason": "early_stop",
+          "status": "stopped"
+        }
+      ],
+      "verifier": {
+        "agrees": true,
+        "evidence": [
+          {
+            "field": "in_stock",
+            "quote": "We have it, but only one vial right now.",
+            "speaker": "shop"
+          },
+          {
+            "field": "price_inr",
+            "quote": "Four thirty.",
+            "speaker": "shop"
+          }
+        ],
+        "issues": []
+      }
+    },
+    {
+      "shop_id": "demo-noor-pharmacy",
+      "language": "te-IN",
+      "dial_at_ms": 7000,
+      "expected_status": "no_stock",
+      "steps": [
+        {
+          "at_ms": 7000,
+          "type": "status",
+          "status": "ringing"
+        },
+        {
+          "at_ms": 10500,
+          "type": "status",
+          "status": "talking"
+        },
+        {
+          "at_ms": 11000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "హలో, నూర్ ఫార్మసీ.",
+          "text_en": "Hello, Noor Pharmacy."
+        },
+        {
+          "at_ms": 12500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "నమస్కారం అండి. నేను Sau Phone నుండి AI అసిస్టెంట్‌ని, ఒక పేషెంట్ కుటుంబం తరఫున ఫోన్ చేస్తున్నాను. మీ దగ్గర Cisplatin 50 mg ఇంజెక్షన్ ఉందా? రెండు వయల్స్ కావాలి.",
+          "text_en": "Hello. I'm Sau Phone's AI assistant, calling on behalf of a patient's family. Do you have Cisplatin 50 mg injection? We need two vials."
+        },
+        {
+          "at_ms": 16500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "లేదండి, ఈ మందు మా దగ్గర లేదు.",
+          "text_en": "No, we don't have this medicine."
+        },
+        {
+          "at_ms": 18000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "ఇంకెక్కడ దొరకవచ్చో చెప్పగలరా?",
+          "text_en": "Could you tell me where else it might be available?"
+        },
+        {
+          "at_ms": 19500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "తెలియదండి.",
+          "text_en": "I don't know."
+        },
+        {
+          "at_ms": 19800,
+          "type": "record",
+          "record": {
+            "in_stock": "no",
+            "hold_agreed": "unknown",
+            "readback_confirmed": false
+          }
+        },
+        {
+          "at_ms": 20000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "చాలా ధన్యవాదాలు అండి.",
+          "text_en": "Thank you very much. Goodbye."
+        },
+        {
+          "at_ms": 21000,
+          "type": "end",
+          "end_reason": "completed"
+        }
+      ],
+      "verifier": {
+        "agrees": true,
+        "evidence": [
+          {
+            "field": "in_stock",
+            "quote": "లేదండి, ఈ మందు మా దగ్గర లేదు.",
+            "speaker": "shop"
+          }
+        ],
+        "issues": []
+      }
+    }
+  ]
+}

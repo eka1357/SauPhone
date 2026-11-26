@@ -1,0 +1,566 @@
+{
+  "$comment": "Demo scenario. at_ms is milliseconds from hunt start, divided by DEMO_SPEED at playback. The DemoCallWorker emits these as CallSignals; the real orchestrator applies verify rules (record + transcript + this canned verifier output) and early stop. on_stop runs instead of the remaining steps when the orchestrator stops the call while talking; a ringing call that is stopped is cancelled with end_reason early_stop. Captions must match playbooks/medicine_hunt/lines.yaml for fixed lines. Evidence quotes must be exact substrings of shop captions.",
+  "id": "not_found",
+  "playbook": "medicine_hunt",
+  "title": "Rabies immunoglobulin, not found",
+  "sample_utterance": "Rabies immunoglobulin chahiye, do vial, Ameerpet ke paas, aaj raat tak. Naam Anjali.",
+  "request": {
+    "medicine": {
+      "query": "rabies immunoglobulin",
+      "medicine_id": "rabies_immunoglobulin",
+      "display": "Rabies immunoglobulin",
+      "strength": null,
+      "form": "injection"
+    },
+    "quantity": 2,
+    "unit": "vial",
+    "area": "Ameerpet, Hyderabad",
+    "needed_by": {
+      "text": "aaj raat tak",
+      "at": null
+    },
+    "requester_first_name": "Anjali",
+    "language": "hi-IN"
+  },
+  "expected": {
+    "hunt_status": "exhausted",
+    "winner_shop_id": null,
+    "ended_at_ms": 22000,
+    "held_quantity": 0,
+    "needs_check_shop_ids": [
+      "demo-city-chemist"
+    ],
+    "referrals": [
+      "Gandhi Medical Hall"
+    ],
+    "spoken_result_hi_latn": "8 dukaanon mein nahi mila. Ek dukaan ne Gandhi Medical Hall bataya. Agli 8 dukaanon ko call karoon?"
+  },
+  "calls": [
+    {
+      "shop_id": "demo-sai-medicals",
+      "language": "hi-IN",
+      "dial_at_ms": 0,
+      "expected_status": "no_stock",
+      "steps": [
+        {
+          "at_ms": 0,
+          "type": "status",
+          "status": "ringing"
+        },
+        {
+          "at_ms": 3000,
+          "type": "status",
+          "status": "talking"
+        },
+        {
+          "at_ms": 3500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "हेलो, साई मेडिकल्स।",
+          "text_en": "Hello, Sai Medicals."
+        },
+        {
+          "at_ms": 5000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "नमस्ते जी। मैं Sau Phone का AI असिस्टेंट हूँ, एक पेशेंट की फ़ैमिली की तरफ़ से फ़ोन किया है। क्या आपके पास Rabies immunoglobulin इंजेक्शन है? दो वायल चाहिए।",
+          "text_en": "Hello. I'm Sau Phone's AI assistant, calling on behalf of a patient's family. Do you have Rabies immunoglobulin injection? We need two vials."
+        },
+        {
+          "at_ms": 8500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "Immunoglobulin नहीं है जी, सिर्फ़ रेबीज़ वैक्सीन है।",
+          "text_en": "We don't have immunoglobulin, only the rabies vaccine."
+        },
+        {
+          "at_ms": 10000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "कोई और दुकान बता सकते हैं जहाँ मिल सकती है?",
+          "text_en": "Could you suggest another shop that might have it?"
+        },
+        {
+          "at_ms": 11500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "नहीं पता जी।",
+          "text_en": "I don't know."
+        },
+        {
+          "at_ms": 11800,
+          "type": "record",
+          "record": {
+            "in_stock": "no",
+            "hold_agreed": "unknown",
+            "readback_confirmed": false,
+            "notes": "Shop has rabies vaccine, not immunoglobulin."
+          }
+        },
+        {
+          "at_ms": 12000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "बहुत धन्यवाद जी। नमस्ते।",
+          "text_en": "Thank you very much. Goodbye."
+        },
+        {
+          "at_ms": 13000,
+          "type": "end",
+          "end_reason": "completed"
+        }
+      ],
+      "verifier": {
+        "agrees": true,
+        "evidence": [
+          {
+            "field": "in_stock",
+            "quote": "Immunoglobulin नहीं है जी, सिर्फ़ रेबीज़ वैक्सीन है।",
+            "speaker": "shop"
+          }
+        ],
+        "issues": []
+      }
+    },
+    {
+      "shop_id": "demo-arogya-pharmacy",
+      "language": "hi-IN",
+      "dial_at_ms": 1000,
+      "expected_status": "no_stock",
+      "steps": [
+        {
+          "at_ms": 1000,
+          "type": "status",
+          "status": "ringing"
+        },
+        {
+          "at_ms": 4000,
+          "type": "status",
+          "status": "talking"
+        },
+        {
+          "at_ms": 4500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "हाँ, बोलिए।",
+          "text_en": "Yes, go ahead."
+        },
+        {
+          "at_ms": 6000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "नमस्ते जी। मैं Sau Phone का AI असिस्टेंट हूँ, एक पेशेंट की फ़ैमिली की तरफ़ से फ़ोन किया है। क्या आपके पास Rabies immunoglobulin इंजेक्शन है? दो वायल चाहिए।",
+          "text_en": "Hello. I'm Sau Phone's AI assistant, calling on behalf of a patient's family. Do you have Rabies immunoglobulin injection? We need two vials."
+        },
+        {
+          "at_ms": 9500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "नहीं है। गांधी मेडिकल हॉल में मिल सकता है।",
+          "text_en": "We don't have it. You might find it at Gandhi Medical Hall."
+        },
+        {
+          "at_ms": 10500,
+          "type": "record",
+          "record": {
+            "in_stock": "no",
+            "hold_agreed": "unknown",
+            "readback_confirmed": false,
+            "alternative_shop": "Gandhi Medical Hall"
+          }
+        },
+        {
+          "at_ms": 11000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "बहुत धन्यवाद जी। नमस्ते।",
+          "text_en": "Thank you very much. Goodbye."
+        },
+        {
+          "at_ms": 12000,
+          "type": "end",
+          "end_reason": "completed"
+        }
+      ],
+      "verifier": {
+        "agrees": true,
+        "evidence": [
+          {
+            "field": "in_stock",
+            "quote": "नहीं है। गांधी मेडिकल हॉल में मिल सकता है।",
+            "speaker": "shop"
+          }
+        ],
+        "issues": []
+      }
+    },
+    {
+      "shop_id": "demo-sri-balaji",
+      "language": "te-IN",
+      "dial_at_ms": 2000,
+      "expected_status": "no_answer",
+      "steps": [
+        {
+          "at_ms": 2000,
+          "type": "status",
+          "status": "ringing"
+        },
+        {
+          "at_ms": 22000,
+          "type": "end",
+          "end_reason": "no_answer",
+          "status": "no_answer"
+        }
+      ]
+    },
+    {
+      "shop_id": "demo-shree-ram",
+      "language": "hi-IN",
+      "dial_at_ms": 3000,
+      "expected_status": "no_stock",
+      "steps": [
+        {
+          "at_ms": 3000,
+          "type": "status",
+          "status": "ringing"
+        },
+        {
+          "at_ms": 5500,
+          "type": "status",
+          "status": "talking"
+        },
+        {
+          "at_ms": 6000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "श्री राम फ़ार्मा।",
+          "text_en": "Shree Ram Pharma."
+        },
+        {
+          "at_ms": 7500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "नमस्ते जी। मैं Sau Phone का AI असिस्टेंट हूँ, एक पेशेंट की फ़ैमिली की तरफ़ से फ़ोन किया है। क्या आपके पास Rabies immunoglobulin इंजेक्शन है? दो वायल चाहिए।",
+          "text_en": "Hello. I'm Sau Phone's AI assistant, calling on behalf of a patient's family. Do you have Rabies immunoglobulin injection? We need two vials."
+        },
+        {
+          "at_ms": 11000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "अभी नहीं है, कल आएगा।",
+          "text_en": "Not right now, it will come tomorrow."
+        },
+        {
+          "at_ms": 12500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "कोई और दुकान बता सकते हैं जहाँ मिल सकती है?",
+          "text_en": "Could you suggest another shop that might have it?"
+        },
+        {
+          "at_ms": 14000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "नहीं जी।",
+          "text_en": "No."
+        },
+        {
+          "at_ms": 14300,
+          "type": "record",
+          "record": {
+            "in_stock": "no",
+            "hold_agreed": "unknown",
+            "readback_confirmed": false,
+            "restock_eta_text": "कल"
+          }
+        },
+        {
+          "at_ms": 14500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "बहुत धन्यवाद जी। नमस्ते।",
+          "text_en": "Thank you very much. Goodbye."
+        },
+        {
+          "at_ms": 15500,
+          "type": "end",
+          "end_reason": "completed"
+        }
+      ],
+      "verifier": {
+        "agrees": true,
+        "evidence": [
+          {
+            "field": "in_stock",
+            "quote": "अभी नहीं है, कल आएगा।",
+            "speaker": "shop"
+          }
+        ],
+        "issues": []
+      }
+    },
+    {
+      "shop_id": "demo-city-chemist",
+      "language": "hi-IN",
+      "dial_at_ms": 4000,
+      "expected_status": "needs_check",
+      "steps": [
+        {
+          "at_ms": 4000,
+          "type": "status",
+          "status": "ringing"
+        },
+        {
+          "at_ms": 7000,
+          "type": "status",
+          "status": "talking"
+        },
+        {
+          "at_ms": 7500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "हेलो?",
+          "text_en": "Hello?"
+        },
+        {
+          "at_ms": 9000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "नमस्ते जी। मैं Sau Phone का AI असिस्टेंट हूँ, एक पेशेंट की फ़ैमिली की तरफ़ से फ़ोन किया है। क्या आपके पास Rabies immunoglobulin इंजेक्शन है? दो वायल चाहिए।",
+          "text_en": "Hello. I'm Sau Phone's AI assistant, calling on behalf of a patient's family. Do you have Rabies immunoglobulin injection? We need two vials."
+        },
+        {
+          "at_ms": 12500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "हाँ है शायद... कितने...",
+          "text_en": "Yes, maybe we have it... how many..."
+        },
+        {
+          "at_ms": 14000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "दो वायल चाहिए। क्या दो हैं?",
+          "text_en": "We need two vials. Do you have two?"
+        },
+        {
+          "at_ms": 16500,
+          "type": "record",
+          "record": {
+            "in_stock": "yes",
+            "hold_agreed": "unknown",
+            "readback_confirmed": false,
+            "notes": "Line dropped before quantity and read-back."
+          }
+        },
+        {
+          "at_ms": 16500,
+          "type": "end",
+          "end_reason": "hung_up"
+        }
+      ],
+      "verifier": {
+        "agrees": false,
+        "evidence": [
+          {
+            "field": "in_stock",
+            "quote": "हाँ है शायद... कितने...",
+            "speaker": "shop"
+          }
+        ],
+        "issues": [
+          "Shop was unsure and the call dropped before a read-back."
+        ]
+      }
+    },
+    {
+      "shop_id": "demo-lakshmi-medical",
+      "language": "te-IN",
+      "dial_at_ms": 5000,
+      "expected_status": "no_answer",
+      "steps": [
+        {
+          "at_ms": 5000,
+          "type": "status",
+          "status": "ringing"
+        },
+        {
+          "at_ms": 6500,
+          "type": "end",
+          "end_reason": "busy",
+          "status": "no_answer"
+        }
+      ]
+    },
+    {
+      "shop_id": "demo-gupta-medical",
+      "language": "en-IN",
+      "dial_at_ms": 6000,
+      "expected_status": "no_stock",
+      "steps": [
+        {
+          "at_ms": 6000,
+          "type": "status",
+          "status": "ringing"
+        },
+        {
+          "at_ms": 9000,
+          "type": "status",
+          "status": "talking"
+        },
+        {
+          "at_ms": 9500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "Gupta Medical Store.",
+          "text_en": "Gupta Medical Store."
+        },
+        {
+          "at_ms": 11000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "Hello! I'm an AI assistant from Sau Phone, calling on behalf of a patient's family. Do you have Rabies immunoglobulin injection? We need two vials.",
+          "text_en": "Hello! I'm an AI assistant from Sau Phone, calling on behalf of a patient's family. Do you have Rabies immunoglobulin injection? We need two vials."
+        },
+        {
+          "at_ms": 15000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "Sorry, we don't keep immunoglobulin.",
+          "text_en": "Sorry, we don't keep immunoglobulin."
+        },
+        {
+          "at_ms": 16500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "Could you suggest another shop that might have it?",
+          "text_en": "Could you suggest another shop that might have it?"
+        },
+        {
+          "at_ms": 18000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "Try a hospital pharmacy.",
+          "text_en": "Try a hospital pharmacy."
+        },
+        {
+          "at_ms": 18300,
+          "type": "record",
+          "record": {
+            "in_stock": "no",
+            "hold_agreed": "unknown",
+            "readback_confirmed": false
+          }
+        },
+        {
+          "at_ms": 18500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "Thank you very much. Goodbye.",
+          "text_en": "Thank you very much. Goodbye."
+        },
+        {
+          "at_ms": 19500,
+          "type": "end",
+          "end_reason": "completed"
+        }
+      ],
+      "verifier": {
+        "agrees": true,
+        "evidence": [
+          {
+            "field": "in_stock",
+            "quote": "Sorry, we don't keep immunoglobulin.",
+            "speaker": "shop"
+          }
+        ],
+        "issues": []
+      }
+    },
+    {
+      "shop_id": "demo-noor-pharmacy",
+      "language": "te-IN",
+      "dial_at_ms": 7000,
+      "expected_status": "no_stock",
+      "steps": [
+        {
+          "at_ms": 7000,
+          "type": "status",
+          "status": "ringing"
+        },
+        {
+          "at_ms": 10000,
+          "type": "status",
+          "status": "talking"
+        },
+        {
+          "at_ms": 10500,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "హలో, నూర్ ఫార్మసీ.",
+          "text_en": "Hello, Noor Pharmacy."
+        },
+        {
+          "at_ms": 12000,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "నమస్కారం అండి. నేను Sau Phone నుండి AI అసిస్టెంట్‌ని, ఒక పేషెంట్ కుటుంబం తరఫున ఫోన్ చేస్తున్నాను. మీ దగ్గర Rabies immunoglobulin ఇంజెక్షన్ ఉందా? రెండు వయల్స్ కావాలి.",
+          "text_en": "Hello. I'm Sau Phone's AI assistant, calling on behalf of a patient's family. Do you have Rabies immunoglobulin injection? We need two vials."
+        },
+        {
+          "at_ms": 16000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "లేదండి.",
+          "text_en": "No."
+        },
+        {
+          "at_ms": 17500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "ఇంకెక్కడ దొరకవచ్చో చెప్పగలరా?",
+          "text_en": "Could you tell me where else it might be available?"
+        },
+        {
+          "at_ms": 19000,
+          "type": "caption",
+          "speaker": "shop",
+          "text": "తెలియదండి.",
+          "text_en": "I don't know."
+        },
+        {
+          "at_ms": 19300,
+          "type": "record",
+          "record": {
+            "in_stock": "no",
+            "hold_agreed": "unknown",
+            "readback_confirmed": false
+          }
+        },
+        {
+          "at_ms": 19500,
+          "type": "caption",
+          "speaker": "agent",
+          "text": "చాలా ధన్యవాదాలు అండి.",
+          "text_en": "Thank you very much. Goodbye."
+        },
+        {
+          "at_ms": 20500,
+          "type": "end",
+          "end_reason": "completed"
+        }
+      ],
+      "verifier": {
+        "agrees": true,
+        "evidence": [
+          {
+            "field": "in_stock",
+            "quote": "లేదండి.",
+            "speaker": "shop"
+          }
+        ],
+        "issues": []
+      }
+    }
+  ]
+}
