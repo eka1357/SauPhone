@@ -73,9 +73,12 @@ class AccessLogRedactor(logging.Filter):
 
 
 def _redact_uvicorn_access_log() -> None:
-    access = logging.getLogger("uvicorn.access")
-    if not any(isinstance(item, AccessLogRedactor) for item in access.filters):
-        access.addFilter(AccessLogRedactor())
+    # uvicorn.access prints every request path. uvicorn.error prints the path of each accepted
+    # WebSocket, and the Vobiz media stream carries its signature there (&sig=).
+    for name in ("uvicorn.access", "uvicorn.error"):
+        log = logging.getLogger(name)
+        if not any(isinstance(item, AccessLogRedactor) for item in log.filters):
+            log.addFilter(AccessLogRedactor())
 
 
 def configure_logging(level: str = "INFO", log_format: str = "pretty") -> None:
