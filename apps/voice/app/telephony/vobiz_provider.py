@@ -70,13 +70,17 @@ def build_wss_media_url(public_base_url: str, call_id: str, sig: str) -> str:
 
 
 def build_answer_xml(public_base_url: str, call_id: str, sig: str) -> str:
-    """Build Vobiz bidirectional Stream XML (8 kHz mu-law, inbound, no Record)."""
+    """Build Vobiz bidirectional Stream XML (8 kHz mu-law, inbound, no Record).
+
+    keepCallAlive holds the call open while the stream runs. Without it Vobiz starts the stream,
+    reaches the end of the XML and hangs up about a second after the shop answers.
+    """
     wss_url = build_wss_media_url(public_base_url, call_id, sig)
     escaped_url = escape(wss_url)
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         "<Response>\n"
-        '  <Stream bidirectional="true" audioTrack="inbound" '
+        '  <Stream bidirectional="true" keepCallAlive="true" audioTrack="inbound" '
         f'contentType="audio/x-mulaw;rate=8000">{escaped_url}</Stream>\n'
         "</Response>\n"
     )

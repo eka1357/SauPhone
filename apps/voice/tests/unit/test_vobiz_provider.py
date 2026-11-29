@@ -172,6 +172,7 @@ def test_build_answer_xml_uses_public_base_url_and_escapes_amp() -> None:
     xml = build_answer_xml("https://demo-tunnel.trycloudflare.com/", "call-1", "deadbeef")
     assert 'bidirectional="true"' in xml
     assert 'audioTrack="inbound"' in xml
+    assert 'keepCallAlive="true"' in xml
     assert 'contentType="audio/x-mulaw;rate=8000"' in xml
     assert "wss://demo-tunnel.trycloudflare.com/vobiz/media?call_id=call-1&amp;sig=deadbeef" in xml
     assert "<Record" not in xml
