@@ -129,7 +129,7 @@ border-right:3px solid var(--accent);transform:translateY(-50%) rotate(45deg)}
     <p class="lede">Say once which medicine you need and where. An AI agent phones up to eight chemists near you at the same
     time, in Hindi, Telugu or English, and tells you who has it, at what price, and who will hold it for you.</p>
     <div><span class="pill">One command, no keys: <span class="cmd">docker compose up</span></span><span class="pill">Every simulated call is labelled</span>
-    <span class="pill">Real phone line built, supervised first</span></div>
+    <span class="pill">Real call tested on our own phone</span></div>
   </div>
   <div class="tiles" aria-hidden="true">
     <div class="tile b"><i></i><b style="width:80%"></b><b style="width:55%"></b></div>
@@ -287,7 +287,7 @@ redaction, restricted-medicine refusal, demo labels). The worst failure for this
 <div class="bar" style="margin-top:18px">Why Sarvam: models built for Indian languages, priced in rupees, with a streaming API that fits
 a phone call. Providers are swappable: Pipecat has a service for each speech provider, and the phone line sits behind a provider interface.</div>
 </div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>8 / 18</span></div></section>
-<section class="slide "><div class="eyebrow">Status</div><h1 class="title">Where we are on 29 November 2026: what works, what is next</h1><div class="body" style="zoom:1.12">
+<section class="slide "><div class="eyebrow">Status</div><h1 class="title">Where we are on 29 November 2026: what works, what is next</h1><div class="body" style="zoom:1.04">
 <div class="grid" style="grid-template-columns:1.45fr 1fr .9fr;gap:18px">
   <div class="card"><span class="tag green">BUILT AND VERIFIED</span>
     <ul class="l green tight" style="margin-top:12px">
@@ -296,13 +296,13 @@ a phone call. Providers are swappable: Pipecat has a service for each speech pro
       <li>Hunt engine: up to 8 parallel calls, per-call states, early stop, time limits, cancel, replay and share links.</li>
       <li>Verifier: confirmed only after a read-back yes and rule checks.</li>
       <li>Real-call safety layer: consent allowlist, call window, caps, signed callbacks, masked logs.</li>
+      <li>First real call (29 Nov, our own phone): a full Hindi conversation, AI disclosure first, answers saved as data, clean hang-up.</li>
       <li>150+ automated tests. CI workflows for lint, types, tests and a fresh-clone Docker smoke test.</li>
     </ul></div>
   <div class="card"><span class="tag amber">IN PROGRESS</span>
     <ul class="l amber tight" style="margin-top:12px">
-      <li>Live shop conversation (Sarvam speech-to-text, LLM and text-to-speech through Pipecat): built and passing offline tests, not yet proven on a real call.</li>
-      <li>First supervised real call from our Vobiz line to our own phone.</li>
-      <li>Wiring one live shop into the parallel hunt.</li>
+      <li>Wiring one live shop into the parallel hunt, next to the simulated ones.</li>
+      <li>Making the read-back confirmation reliable on real calls.</li>
     </ul></div>
   <div class="card"><span class="tag slate">NOT YET</span>
     <ul class="l slate tight" style="margin-top:12px">
@@ -489,7 +489,7 @@ We are not lawyers and will take legal advice before a public launch.</span></di
     <ul class="l tight"><li>Public repo that starts with one command and no keys</li><li>Demo video and this deck</li>
     <li>Real-call safety layer built and tested</li></ul></div>
   <div class="m"><div class="when">1 to 13 Dec 2026</div><h3 style="margin:0 0 6px;font-size:17px">Go live, supervised</h3>
-    <ul class="l tight"><li>Sarvam conversation on a call to our own phone</li><li>One consenting shop</li>
+    <ul class="l tight"><li>Sarvam conversation on a call to our own phone (done 29 Nov)</li><li>One consenting shop</li>
     <li>A hybrid hunt: live shop plus simulated shops, clearly labelled</li><li>Finale demo (13 Dec)</li></ul></div>
   <div class="m"><div class="when">Jan to Mar 2027</div><h3 style="margin:0 0 6px;font-size:17px">Hyderabad pilot</h3>
     <ul class="l tight"><li>20 to 50 consenting chemists</li><li>2 to 3 partner desks</li><li>Legal review of TRAI and DPDP duties</li>

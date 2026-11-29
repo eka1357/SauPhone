@@ -53,7 +53,7 @@ Demo mode is labelled on every screen. The shops, their voices and their stock a
 | Shop calls in the demo | Simulated. Two recorded searches (Cisplatin found, rabies immunoglobulin not found) are replayed through the engine. Other medicines parse correctly but cannot start a demo hunt, and the page says so. |
 | Voice in and out in the browser | Browser speech (Chrome or Edge work best). Typing and Wispr Flow always work. |
 | Real phone calls (Vobiz) | Provider, dial guard, signed callbacks and a supervised dial test are built and tested. Switched off in the image. |
-| Speech pipeline for a live shop conversation (Sarvam speech-to-text, LLM, text-to-speech over Pipecat) | Built (M1.2) and covered by offline tests, not yet proven on a real call. Switched off in the image and not yet wired into the parallel hunt. |
+| Speech pipeline for a live shop conversation (Sarvam speech-to-text, LLM, text-to-speech over Pipecat) | Built (M1.2). First real call on 29 Nov 2026, to our own phone: a full Hindi conversation with the AI disclosure first, the language model's first token in 0.24 to 0.59 s per turn, the answers saved as data, and a clean hang-up. Switched off in the image and not yet wired into the parallel hunt. |
 
 ## How it works
 
@@ -117,7 +117,7 @@ GitHub Actions runs the same checks on every push (`.github/workflows/ci.yml`), 
 
 ## Live mode (real phone calls)
 
-Off in the Docker image on purpose. The pieces that exist: the Vobiz provider (`app/telephony/vobiz_provider.py`), the dial guard, signed webhook callbacks (`app/api/vobiz_webhooks.py`), the live Pipecat and Sarvam conversation pipeline (`app/voice/pipeline.py`, wired to `WS /vobiz/media`), and `app/tools/dial_test.py` for one supervised test call to your own allowlisted number. Real calls need `APP_MODE=live`, `LIVE_DIAL_ENABLED=true`, Vobiz credentials, `SARVAM_API_KEY`, a Bulbul v4-flash voice for the call language (`SARVAM_TTS_VOICE_HI`, `SARVAM_TTS_VOICE_TE`, or `SARVAM_TTS_VOICE`), a public `PUBLIC_BASE_URL` and consenting numbers in `data/allowlist.csv` (gitignored; format in `data/allowlist.example.csv`). Read [SECURITY.md](SECURITY.md) and [docs/SETUP_ACCOUNTS.md](docs/SETUP_ACCOUNTS.md) first. The conversation pipeline is covered by offline tests only and has not yet been proven on a real call. Wiring live calls into the parallel hunt orchestrator is the next milestone.
+Off in the Docker image on purpose. The pieces that exist: the Vobiz provider (`app/telephony/vobiz_provider.py`), the dial guard, signed webhook callbacks (`app/api/vobiz_webhooks.py`), the live Pipecat and Sarvam conversation pipeline (`app/voice/pipeline.py`, wired to `WS /vobiz/media`), and `app/tools/dial_test.py` for one supervised test call to your own allowlisted number. Real calls need `APP_MODE=live`, `LIVE_DIAL_ENABLED=true`, Vobiz credentials, `SARVAM_API_KEY`, a Bulbul v4-flash voice for the call language (`SARVAM_TTS_VOICE_HI`, `SARVAM_TTS_VOICE_TE`, or `SARVAM_TTS_VOICE`), a public `PUBLIC_BASE_URL` and consenting numbers in `data/allowlist.csv` (gitignored; format in `data/allowlist.example.csv`). Read [SECURITY.md](SECURITY.md) and [docs/SETUP_ACCOUNTS.md](docs/SETUP_ACCOUNTS.md) first. The first real test call (29 Nov 2026, to our own phone) ran the whole conversation end to end. Wiring live calls into the parallel hunt orchestrator is the next milestone.
 
 ## Third-party dependencies
 
