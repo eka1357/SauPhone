@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import re
 import sys
 from typing import Any
@@ -40,16 +41,57 @@ def _patch_record(record: Any) -> None:
     record["message"] = redact_text(str(record["message"]))
 
 
+def _privacy_log_filter(record: Any) -> bool:
+    """Suppress Pipecat DEBUG/TRACE logs that can include transcripts or frame text (INV-5).
+
+    MetricsLogObserver logs only numeric metrics and stays permitted.
+    """
+    name = str(record.get("name") or "")
+    if name.startswith("pipecat."):
+        if name == "pipecat.observers.loggers.metrics_log_observer":
+            return True
+        if record["level"].no < 20:  # below INFO
+            return False
+    return True
+
+
+class AccessLogRedactor(logging.Filter):
+    """uvicorn's access log prints the full request path, and with it the `?token=` of the event
+    stream. Redact secret values in every string argument before the line is formatted (INV-5)."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple):
+            record.args = tuple(
+                redact_text(arg) if isinstance(arg, str) else arg for arg in record.args
+            )
+        return True
+
+
+def _redact_uvicorn_access_log() -> None:
+    access = logging.getLogger("uvicorn.access")
+    if not any(isinstance(item, AccessLogRedactor) for item in access.filters):
+        access.addFilter(AccessLogRedactor())
+
+
 def configure_logging(level: str = "INFO", log_format: str = "pretty") -> None:
     """Configure loguru with redaction."""
     logger.remove()
     logger.configure(patcher=_patch_record)
+    _redact_uvicorn_access_log()
     if log_format == "json":
-        logger.add(sys.stdout, level=level.upper(), serialize=True, backtrace=False, diagnose=False)
+        logger.add(
+            sys.stdout,
+            level=level.upper(),
+            filter=_privacy_log_filter,
+            serialize=True,
+            backtrace=False,
+            diagnose=False,
+        )
     else:
         logger.add(
             sys.stdout,
             level=level.upper(),
+            filter=_privacy_log_filter,
             format=(
                 "<green>{time:YYYY-MM-DD HH:mm:ss.SSS}</green> | "
                 "<level>{level: <8}</level> | "

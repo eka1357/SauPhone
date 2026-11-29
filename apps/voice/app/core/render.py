@@ -1,0 +1,284 @@
+"""Render user-facing spoken lines from `lines.yaml` (read-backs, results, clarify questions).
+
+Every spoken object has the same shape (API_CONTRACT.md section 3): `text` is what TTS speaks
+(Devanagari for Hindi, Telugu script for Telugu), `display` is what the English UI shows (Hinglish
+in Latin script for Hindi) or None to show `text`.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from typing import Any, Final
+
+from app.core.numbers import number_words, words
+
+# Hindi speech gets a Hinglish display line; Telugu and English display their own text.
+_DISPLAY_VARIANT: Final[dict[str, str]] = {"hi-IN": "hi-Latn"}
+
+_TRAILING_UNTIL: Final = {"तक", "tak", "వరకు", "లోపు", "till"}
+_LEADING_UNTIL: Final = {"until", "by", "till"}
+
+# word -> concept
+_CONCEPTS: Final[dict[str, str]] = {
+    "kal": "tomorrow",
+    "tomorrow": "tomorrow",
+    "कल": "tomorrow",
+    "రేపు": "tomorrow",
+    "aaj": "today",
+    "today": "today",
+    "आज": "today",
+    "ఈరోజు": "today",
+    "parso": "dayafter",
+    "परसों": "dayafter",
+    "ఎల్లుండి": "dayafter",
+    "subah": "morning",
+    "morning": "morning",
+    "सुबह": "morning",
+    "ఉదయం": "morning",
+    "dopahar": "afternoon",
+    "afternoon": "afternoon",
+    "दोपहर": "afternoon",
+    "మధ్యాహ్నం": "afternoon",
+    "shaam": "evening",
+    "evening": "evening",
+    "शाम": "evening",
+    "సాయంత్రం": "evening",
+    "raat": "night",
+    "night": "night",
+    "रात": "night",
+    "రాత్రి": "night",
+    "tonight": "tonight",
+    "baje": "baje",
+    "bje": "baje",
+    "बजे": "baje",
+    "గంటల": "baje",
+    "tak": "drop",
+    "by": "drop",
+    "until": "drop",
+    "లోపు": "drop",
+    "వరకు": "drop",
+    "का": "drop",
+}
+
+_CONCEPT_WORDS: Final[dict[str, dict[str, str]]] = {
+    "hi-IN": {
+        "tomorrow": "कल",
+        "today": "आज",
+        "dayafter": "परसों",
+        "morning": "सुबह",
+        "afternoon": "दोपहर",
+        "evening": "शाम",
+        "night": "रात",
+        "tonight": "आज रात",
+        "baje": "बजे",
+        "tak": "तक",
+    },
+    "hi-Latn": {
+        "tomorrow": "kal",
+        "today": "aaj",
+        "dayafter": "parso",
+        "morning": "subah",
+        "afternoon": "dopahar",
+        "evening": "shaam",
+        "night": "raat",
+        "tonight": "aaj raat",
+        "baje": "baje",
+        "tak": "tak",
+    },
+    "te-IN": {
+        "tomorrow": "రేపు",
+        "today": "ఈరోజు",
+        "dayafter": "ఎల్లుండి",
+        "morning": "ఉదయం",
+        "afternoon": "మధ్యాహ్నం",
+        "evening": "సాయంత్రం",
+        "night": "రాత్రి",
+        "tonight": "ఈ రాత్రి",
+        "baje": "గంటల",
+        "tak": "",
+    },
+    "en-IN": {
+        "tomorrow": "tomorrow",
+        "today": "today",
+        "dayafter": "day after tomorrow",
+        "morning": "morning",
+        "afternoon": "afternoon",
+        "evening": "evening",
+        "night": "night",
+        "tonight": "tonight",
+        "baje": "",
+        "tak": "",
+    },
+}
+
+
+def localize_needed_by(text: str | None, variant: str, *, keep_tak: bool = False) -> str:
+    """Re-express "kal subah 9 baje tak" in another language variant, word by word."""
+    if not text:
+        return ""
+    table = _CONCEPT_WORDS.get(variant, _CONCEPT_WORDS["en-IN"])
+    out: list[str] = []
+    for token in words_and_digits(text):
+        concept = _CONCEPTS.get(token)
+        if concept is None:
+            out.append(token)
+        elif concept == "drop":
+            if keep_tak and table.get("tak"):
+                out.append(table["tak"])
+        else:
+            word = table.get(concept, token)
+            if word:
+                out.append(word)
+    return " ".join(out)
+
+
+def words_and_digits(text: str) -> list[str]:
+    """Tokens (digits included) in order, for needed-by localisation."""
+    from app.core.numbers import tokenize
+
+    return tokenize(text)
+
+
+def strip_until(text: str) -> str:
+    """Remove "tak"/"until" wrappers so templates can add their own."""
+    parts = text.split()
+    if parts and parts[-1].lower() in _TRAILING_UNTIL:
+        parts = parts[:-1]
+    if parts and parts[0].lower() in _LEADING_UNTIL:
+        parts = parts[1:]
+    return " ".join(parts)
+
+
+class Renderer:
+    """Fills `lines.yaml` templates for one playbook."""
+
+    def __init__(self, lines: Mapping[str, Any]) -> None:
+        self._lines = lines
+
+    # -- building blocks -------------------------------------------------------------------
+
+    def template(self, section: str, key: str, variant: str) -> str:
+        block = self._lines[section][key]
+        return str(block.get(variant) or block.get("en-IN") or next(iter(block.values())))
+
+    def unit_word(self, unit: str | None, quantity: int, variant: str) -> str:
+        if not unit:
+            return ""
+        entry = self._lines.get("units", {}).get(unit)
+        if entry is None:
+            return unit
+        forms = entry.get(variant) or entry.get("en-IN") or {}
+        return str(forms.get("one" if quantity == 1 else "many", unit))
+
+    def form_word(self, form: str | None, variant: str) -> str:
+        if not form:
+            return ""
+        entry = self._lines.get("forms", {}).get(form)
+        if entry is None:
+            return form
+        return str(entry.get(variant) or entry.get("en-IN") or form)
+
+    def spoken(
+        self,
+        section: str,
+        key: str,
+        lang: str,
+        variables: Callable[[str], Mapping[str, Any]],
+    ) -> dict[str, Any]:
+        """Render `section.key` for `lang`, plus its display variant when there is one."""
+        text = self.template(section, key, lang).format(**variables(lang))
+        display_variant = _DISPLAY_VARIANT.get(lang)
+        display = (
+            self.template(section, key, display_variant).format(**variables(display_variant))
+            if display_variant
+            else None
+        )
+        return {"text": text, "language": lang, "display": display}
+
+    # -- user-side lines -------------------------------------------------------------------
+
+    def readback(self, request: Mapping[str, Any], lang: str) -> dict[str, Any]:
+        """The read-back the user confirms before any shop is called."""
+        medicine = request["medicine"]
+        quantity = int(request.get("quantity") or 1)
+        needed_text = (request.get("needed_by") or {}).get("text") or "aaj"
+        area = str(request["area"]).split(",")[0].strip()
+
+        def variables(variant: str) -> dict[str, Any]:
+            name_parts = [str(medicine["display"])]
+            if medicine.get("strength"):
+                name_parts.append(str(medicine["strength"]))
+            form = self.form_word(medicine.get("form"), variant)
+            if form:
+                name_parts.append(form)
+            keep_tak = variant in ("hi-IN", "hi-Latn")
+            return {
+                "medicine": " ".join(name_parts),
+                "quantity_words": number_words(quantity, variant),
+                "unit": self.unit_word(request.get("unit"), quantity, variant),
+                "area": area,
+                "needed_by": localize_needed_by(needed_text, variant, keep_tak=keep_tak),
+                "name": request["requester_first_name"],
+            }
+
+        return self.spoken("user", "readback", lang, variables)
+
+    def found(
+        self,
+        request: Mapping[str, Any],
+        shop: Mapping[str, Any],
+        result: Mapping[str, Any],
+        lang: str,
+    ) -> dict[str, Any]:
+        """The spoken result when a shop confirmed a hold."""
+        quantity = int(result.get("hold_quantity") or result.get("quantity_available") or 1)
+        needed_text = (request.get("needed_by") or {}).get("text")
+        hold_text = result.get("hold_until_text") or needed_text or ""
+
+        def variables(variant: str) -> dict[str, Any]:
+            landmark = shop.get("landmark", {})
+            if variant == "hi-Latn" and needed_text:
+                held = localize_needed_by(needed_text, "hi-Latn")
+            else:
+                held = strip_until(str(hold_text))
+            return {
+                "shop": shop["name"],
+                "landmark": landmark.get(variant) or landmark.get(lang) or shop["address"],
+                "quantity_words": number_words(quantity, variant),
+                "unit": self.unit_word(result.get("unit"), quantity, variant),
+                "price": result.get("price_inr", ""),
+                "held_until": held,
+            }
+
+        return self.spoken("user", "found", lang, variables)
+
+    def partial_suffix(self, remaining: int, lang: str) -> str:
+        return self.template("user", "found_partial_suffix", lang).format(remaining=remaining)
+
+    def available_no_hold(self, shop: Mapping[str, Any], lang: str) -> dict[str, Any]:
+        return self.spoken("user", "available_no_hold", lang, lambda _v: {"shop": shop["name"]})
+
+    def not_found(self, shops_called: int, referral: str | None, lang: str) -> dict[str, Any]:
+        def variables(variant: str) -> dict[str, Any]:
+            sentence = ""
+            if referral:
+                sentence = self.template("user", "referral_sentence", variant).format(
+                    referral_name=referral
+                )
+            return {"n": shops_called, "referral_sentence": sentence}
+
+        spoken = self.spoken("user", "not_found", lang, variables)
+        # Collapse the double space left behind when there is no referral sentence.
+        spoken["text"] = " ".join(spoken["text"].split())
+        if spoken["display"]:
+            spoken["display"] = " ".join(spoken["display"].split())
+        return spoken
+
+    def calling_now(self, shops: int, lang: str) -> dict[str, Any]:
+        return self.spoken("user", "calling_now", lang, lambda _v: {"n": shops})
+
+
+def first_word(text: str) -> str:
+    """First word of a string, normalised (used for loose area matching)."""
+    parts = words(text)
+    return parts[0] if parts else ""

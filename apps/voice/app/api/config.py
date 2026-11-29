@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import yaml
 from fastapi import APIRouter, Request
@@ -57,6 +58,19 @@ class DemoScenarioSummary(BaseModel):
     id: str
     playbook: str
     title: str
+    # Extension for the keyless web page: a sentence to say or type, and the medicine it asks for.
+    sample_utterance: str | None = None
+    medicine_id: str | None = None
+    # The request the recording was made for, so the page can say what the replay is about.
+    request: dict[str, Any] | None = None
+
+
+class CapabilitiesConfig(BaseModel):
+    """What the server can do without the browser's help (extension of API_CONTRACT.md)."""
+
+    server_stt: bool = False
+    server_tts: bool = False
+    parser: str = "rules"
 
 
 class PublicConfigResponse(BaseModel):
@@ -68,6 +82,7 @@ class PublicConfigResponse(BaseModel):
     languages: list[str]
     playbooks: list[PlaybookSummary]
     demo_scenarios: list[DemoScenarioSummary]
+    capabilities: CapabilitiesConfig = CapabilitiesConfig()
 
 
 def load_playbook_metadata(
@@ -113,6 +128,11 @@ def load_playbook_metadata(
                         id=str(scenario_data.get("id", scenario_key)),
                         playbook=str(scenario_data.get("playbook", pb_id)),
                         title=str(scenario_data.get("title", scenario_key)),
+                        sample_utterance=scenario_data.get("sample_utterance"),
+                        medicine_id=(
+                            scenario_data.get("request", {}).get("medicine", {}).get("medicine_id")
+                        ),
+                        request=scenario_data.get("request"),
                     )
                 )
 
@@ -196,4 +216,5 @@ async def api_config(request: Request) -> PublicConfigResponse:
         languages=languages,
         playbooks=playbooks,
         demo_scenarios=demo_scenarios,
+        capabilities=CapabilitiesConfig(),
     )

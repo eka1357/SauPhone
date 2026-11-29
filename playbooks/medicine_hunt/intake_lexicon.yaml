@@ -1,0 +1,128 @@
+# Words the keyless, rule-based request parser understands (apps/voice/app/core/intake_rules.py).
+# The medicines themselves live in data/medicines.seed.json; this file is only about how people
+# phrase a request in Hindi, Hinglish, Telugu and English. Everything is matched case-insensitively
+# after Unicode NFC normalisation. Add words freely; no code change is needed.
+# Quote every entry: YAML would otherwise read bare `no`, `on` or `y` as booleans.
+version: 1
+
+# Canonical unit -> words people use for it (catalog `units`: vial, strip, tablet, bottle, dose, box).
+units:
+  vial: ["vial", "vials", "vayal", "vayals", "vail", "vails", "shishi", "shishiyan", "वायल", "वायल्स", "वाइल", "वाइल्स", "शीशी", "शीशियां", "शीशियाँ", "వయల్", "వయల్స్", "వయాల్", "వయాల్స్", "వైల్", "వైల్స్"]
+  strip: ["strip", "strips", "patta", "patte", "पत्ता", "पत्ते", "पट्टा", "పట్టా", "స్ట్రిప్", "స్ట్రిప్స్"]
+  tablet: ["tablet", "tablets", "tab", "tabs", "goli", "goliyan", "गोली", "गोलियां", "गोलियाँ", "टैबलेट", "మాత్ర", "మాత్రలు", "టాబ్లెట్", "టాబ్లెట్స్"]
+  bottle: ["bottle", "bottles", "botal", "बोतल", "बोतलें", "బాటిల్", "బాటిల్స్", "సీసా"]
+  dose: ["dose", "doses", "डोज", "डोज़", "డోస్", "డోసులు"]
+  box: ["box", "boxes", "dabba", "dibba", "डिब्बा", "बॉक्स", "బాక్స్", "డబ్బా"]
+
+# Canonical form -> words (catalog `forms`).
+forms:
+  injection: ["injection", "injections", "inj", "injaction", "इंजेक्शन", "इंजैक्शन", "ఇంజెక్షన్", "ఇంజక్షన్"]
+  tablet: ["tablet", "tablets", "टैबलेट", "టాబ్లెట్"]
+  capsule: ["capsule", "capsules", "कैप्सूल", "క్యాప్సూల్"]
+  syrup: ["syrup", "syp", "सिरप", "సిరప్"]
+  vaccine: ["vaccine", "vaccines", "teeka", "टीका", "वैक्सीन", "వ్యాక్సిన్"]
+
+# Canonical strength unit -> words that follow a strength number.
+strength_units:
+  mg: ["mg", "mgs", "milligram", "milligrams", "एमजी", "मिलीग्राम", "ఎంజీ", "ఎమ్జీ"]
+  mcg: ["mcg", "microgram", "micrograms", "ug", "माइक्रोग्राम"]
+  ml: ["ml", "मिली", "మిల్లీ"]
+  iu: ["iu"]
+  gm: ["gm", "gram", "grams", "ग्राम"]
+
+# "naam Ravi", "my name is Ravi", "Ravi ke naam pe", "పేరు లక్ష్మి", "లక్ష్మి గారి పేరు మీద".
+name_markers: ["naam", "nam", "name", "नाम", "పేరు", "peru"]
+name_connectors: ["ke", "ka", "ki", "के", "का", "की", "గారి", "gari"]
+name_fillers: ["hai", "hain", "is", "of", "the", "ye", "है", "हैं"]
+
+# Who the medicine is for. These words are never used as the requester's name.
+relations: ["papa", "pappa", "daddy", "dad", "father", "pita", "pitaji", "mummy", "mom", "mother", "maa", "ma", "mata", "amma", "nanna", "naanna", "bhai", "bhaiya", "behen", "behan", "didi", "sister", "brother", "wife", "husband", "patni", "pati", "beta", "beti", "son", "daughter", "dadi", "dada", "nani", "nana", "chacha", "chachi", "mama", "mami", "uncle", "aunty", "aunt", "grandfather", "grandmother", "patient", "friend", "dost", "my", "mera", "meri", "mere", "apna", "apni", "पापा", "मम्मी", "माँ", "माता", "पिता", "बेटा", "बेटी", "भाई", "बहन", "दीदी", "दादी", "दादा", "नानी", "नाना", "पत्नी", "पति", "మా", "అమ్మ", "నాన్న", "అన్న", "అక్క", "తమ్ముడు", "చెల్లి", "భార్య", "భర్త", "తాత", "అమ్మమ్మ", "నానమ్మ"]
+
+# Words that come right after (or before) the place: "Ameerpet ke paas", "near Ameerpet".
+area_after: [["ke", "paas"], ["ke", "pass"], ["ke", "aaspaas"], ["ke", "aas", "paas"], ["ke", "nazdeek"], ["ke", "najdik"], ["ke", "najdeek"], ["के", "पास"], ["के", "आसपास"], ["के", "नज़दीक"], ["mein"], ["me"], ["mai"], ["में"], ["area"], ["దగ్గర"], ["దగ్గరలో"], ["పక్కన"]]
+area_before: [["near"], ["in"], ["around"], ["at"], ["close", "to"], ["nearby"]]
+
+# Known areas (Hyderabad first, since that is where the demo shops are). Longest match wins; the
+# value is how the area is shown. Unknown places still work through the "near / ke paas" markers.
+places:
+  "ameerpet": "Ameerpet"
+  "अमीरपेट": "अमीरपेट"
+  "అమీర్‌పేట్": "అమీర్‌పేట్"
+  "begumpet": "Begumpet"
+  "बेगमपेट": "बेगमपेट"
+  "బేగంపేట్": "బేగంపేట్"
+  "kukatpally": "Kukatpally"
+  "kphb": "KPHB"
+  "कूकटपल्ली": "कूकटपल्ली"
+  "కూకట్‌పల్లి": "కూకట్‌పల్లి"
+  "madhapur": "Madhapur"
+  "మాదాపూర్": "మాదాపూర్"
+  "gachibowli": "Gachibowli"
+  "గచ్చిబౌలి": "గచ్చిబౌలి"
+  "kondapur": "Kondapur"
+  "miyapur": "Miyapur"
+  "banjara hills": "Banjara Hills"
+  "jubilee hills": "Jubilee Hills"
+  "secunderabad": "Secunderabad"
+  "सिकंदराबाद": "सिकंदराबाद"
+  "సికింద్రాబాద్": "సికింద్రాబాద్"
+  "somajiguda": "Somajiguda"
+  "panjagutta": "Panjagutta"
+  "sr nagar": "SR Nagar"
+  "yousufguda": "Yousufguda"
+  "erragadda": "Erragadda"
+  "sanathnagar": "Sanathnagar"
+  "balanagar": "Balanagar"
+  "moosapet": "Moosapet"
+  "kothapet": "Kothapet"
+  "dilsukhnagar": "Dilsukhnagar"
+  "lb nagar": "LB Nagar"
+  "uppal": "Uppal"
+  "ఉప్పల్": "ఉప్పల్"
+  "tarnaka": "Tarnaka"
+  "habsiguda": "Habsiguda"
+  "himayatnagar": "Himayatnagar"
+  "nampally": "Nampally"
+  "abids": "Abids"
+  "koti": "Koti"
+  "mehdipatnam": "Mehdipatnam"
+  "tolichowki": "Tolichowki"
+  "attapur": "Attapur"
+  "charminar": "Charminar"
+  "malakpet": "Malakpet"
+  "santoshnagar": "Santoshnagar"
+  "shamshabad": "Shamshabad"
+  "hitech city": "HITEC City"
+  "hitec city": "HITEC City"
+  "manikonda": "Manikonda"
+  "nizampet": "Nizampet"
+  "bachupally": "Bachupally"
+  "kompally": "Kompally"
+  "ecil": "ECIL"
+  "narayanguda": "Narayanguda"
+  "lakdikapul": "Lakdikapul"
+  "khairatabad": "Khairatabad"
+  "masab tank": "Masab Tank"
+  "bowenpally": "Bowenpally"
+  "alwal": "Alwal"
+  "malkajgiri": "Malkajgiri"
+  "chandanagar": "Chandanagar"
+  "lingampally": "Lingampally"
+
+# City names are never a requester's name or an area on their own.
+city_words: ["hyderabad", "hyd", "हैदराबाद", "హైదరాబాద్", "telangana", "india"]
+
+# Words that mean "when": days, parts of the day, clock words, "until" words.
+time_days: ["aaj", "today", "tonight", "kal", "tomorrow", "parso", "आज", "कल", "परसों", "ఈరోజు", "రేపు", "ఎల్లుండి"]
+time_periods: ["subah", "morning", "dopahar", "afternoon", "shaam", "evening", "raat", "night", "सुबह", "दोपहर", "शाम", "रात", "ఉదయం", "మధ్యాహ్నం", "సాయంత్రం", "రాత్రి"]
+time_clock: ["baje", "bje", "बजे", "గంటల", "గంటలకు", "am", "pm"]
+time_until_after: ["tak", "till", "until", "तक", "లోపు", "వరకు", "లోగా"]
+time_until_before: ["by", "before", "until", "till"]
+
+# Function words that are never part of a medicine, place or name.
+stopwords: ["chahiye", "chahie", "chaiye", "chahiyeh", "chahiye.", "hai", "hain", "hoon", "ho", "tha", "the", "a", "an", "and", "aur", "ya", "or", "ko", "se", "par", "pe", "per", "tak", "ke", "ka", "ki", "liye", "wala", "wali", "wale", "mein", "me", "mai", "ek", "do", "teen", "for", "to", "of", "in", "near", "around", "at", "i", "need", "needs", "want", "wants", "please", "pls", "plz", "mujhe", "hume", "humein", "hamen", "kripya", "zaroorat", "zarurat", "jaroorat", "urgent", "urgently", "asap", "abhi", "jaldi", "turant", "chahiyega", "dhoondo", "dhundo", "khojo", "find", "search", "looking", "look", "get", "give", "is", "are", "it", "that", "this", "with", "no", "not", "nahi", "nahin", "mat", "kya", "koi", "kuch", "bhi", "hi", "paas", "pass", "aaspaas", "nazdeek", "area", "naam", "name", "dawai", "dawa", "medicine", "injection", "mg", "vial", "shop", "dukaan", "chemist", "pharmacy", "medical", "store", "चाहिए", "चाहिये", "है", "हैं", "को", "से", "पर", "पे", "के", "का", "की", "लिए", "वाला", "वाली", "में", "पास", "और", "या", "एक", "दो", "मुझे", "दवा", "दवाई", "नाम", "కావాలి", "కావలెను", "కోసం", "లో", "దగ్గర", "దగ్గరలో", "మందు", "ఉంది", "పేరు", "మరియు", "లేదా", "ఒక", "మీద", "కు", "నుండి", "కి", "ఈ", "ఆ", "ఏ"]
+
+# Language detection for Latin-script text (Devanagari and Telugu script are detected by script).
+hinglish_markers: ["chahiye", "chahie", "chaiye", "ke", "ki", "ka", "liye", "paas", "mein", "naam", "hai", "hain", "kal", "aaj", "subah", "shaam", "raat", "dopahar", "tak", "mujhe", "mera", "meri", "wala", "wali", "dawai", "dukaan", "abhi", "nahi"]
+english_markers: ["need", "needs", "near", "by", "my", "name", "is", "the", "for", "please", "tomorrow", "today", "tonight", "morning", "evening", "two", "three", "and", "around", "want", "looking", "find", "urgent", "i", "am", "under"]
+telugu_roman_markers: ["kavali", "kosam", "daggara", "daggaralo", "peru", "repu", "udayam", "sayantram", "rendu", "moodu", "naaku", "ledu", "undi"]

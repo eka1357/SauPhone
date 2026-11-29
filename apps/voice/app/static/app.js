@@ -1,0 +1,1353 @@
+// Sau Phone demo page: say it once, watch the shops get phoned, hear the result.
+//
+// No build step and no keys. The page talks to the same /api the Next.js app would use
+// (docs/API_CONTRACT.md) and keeps all hunt state in the pure reducer (reducer.js).
+
+import {
+  CALL_TERMINAL,
+  HUNT_TERMINAL,
+  allCallsTerminal,
+  applyEvent,
+  emptyState,
+  formatClock,
+  isFinished,
+} from "./reducer.js";
+import { createRecognizer, isSpeaking, speak, stopSpeaking, support, yesNo } from "./speech.js";
+
+const $ = (id) => document.getElementById(id);
+
+const ui = {
+  notice: $("notice"),
+  announcer: $("announcer"),
+  modeBadge: $("modeBadge"),
+  ask: $("ask"),
+  micBtn: $("micBtn"),
+  micHint: $("micHint"),
+  utterance: $("utterance"),
+  understandBtn: $("understandBtn"),
+  chips: $("sampleChips"),
+  langBtns: [...document.querySelectorAll(".lang-btn")],
+  readback: $("readback"),
+  readbackTitle: $("readbackTitle"),
+  readbackText: $("readbackText"),
+  readbackSub: $("readbackSub"),
+  listenBtn: $("listenBtn"),
+  fields: $("fields"),
+  clarify: $("clarify"),
+  clarifyQuestion: $("clarifyQuestion"),
+  clarifyOptions: $("clarifyOptions"),
+  clarifyForm: $("clarifyForm"),
+  clarifyInput: $("clarifyInput"),
+  demoLimit: $("demoLimit"),
+  startBtn: $("startBtn"),
+  changeBtn: $("changeBtn"),
+  speedSel: $("speedSel"),
+  hunt: $("hunt"),
+  radar: $("radar"),
+  huntTitle: $("huntTitle"),
+  huntSub: $("huntSub"),
+  huntStatus: $("huntStatus"),
+  huntClock: $("huntClock"),
+  huntHeld: $("huntHeld"),
+  cancelBtn: $("cancelBtn"),
+  tiles: $("tiles"),
+  result: $("result"),
+  resultEyebrow: $("resultEyebrow"),
+  resultTitle: $("resultTitle"),
+  resultText: $("resultText"),
+  resultSub: $("resultSub"),
+  resultFacts: $("resultFacts"),
+  resultExtra: $("resultExtra"),
+  speakBtn: $("speakBtn"),
+  againBtn: $("againBtn"),
+  shareBtn: $("shareBtn"),
+};
+
+// ---------------------------------------------------------------------------------------------
+// Copy and small helpers
+
+const CALL_LABEL = {
+  queued: "Queued",
+  ringing: "Ringing",
+  talking: "Talking",
+  confirmed: "Confirmed",
+  available: "In stock",
+  no_stock: "No stock",
+  no_answer: "No answer",
+  needs_check: "Needs a check",
+  stopped: "Stopped early",
+  failed: "Failed",
+};
+const HUNT_LABEL = {
+  dialing: "Calling",
+  found: "Found",
+  exhausted: "Not found",
+  cancelled: "Stopped",
+  failed: "Failed",
+};
+const HUNT_PILL = {
+  dialing: "talking",
+  found: "found",
+  exhausted: "needs_check",
+  cancelled: "cancelled",
+  failed: "failed",
+};
+const END_REASON = {
+  no_answer: "nobody picked up",
+  busy: "line busy",
+  rejected: "the call was declined",
+  voicemail: "voicemail",
+  silent: "the line was silent",
+  timeout: "the call timed out",
+  hung_up: "the shop hung up",
+  wrong_number: "wrong number",
+  error: "a technical error",
+  cancelled: "cancelled",
+};
+const REASON = {
+  stopped_early: "the call was stopped before the shop confirmed",
+  no_record: "no answer was recorded",
+  readback_not_affirmed: "the shop did not clearly say yes to the read-back",
+  numbers_mismatch: "the numbers did not match",
+  evidence_missing: "there was no clear quote from the shop",
+  verifier_disagrees: "the second check disagreed",
+  hold_unclear: "the hold was not clear",
+  answer_unclear: "the answer was not clear",
+};
+const LANG_NAME = { "hi-IN": "Hindi", "te-IN": "Telugu", "en-IN": "English" };
+const LANG_SHORT = { "hi-IN": "HI", "te-IN": "TE", "en-IN": "EN" };
+
+const EXTRA_SAMPLES = [
+  {
+    label: "In English",
+    lang: "en-IN",
+    text: "I need rabies immunoglobulin, two vials, near Ameerpet, by tonight. My name is Anjali Reddy.",
+  },
+  {
+    label: "తెలుగులో",
+    lang: "te-IN",
+    text: "మా అమ్మ కోసం Cisplatin 50 mg ఇంజెక్షన్ కావాలి, రెండు వయల్స్, అమీర్‌పేట్ దగ్గర, రేపు ఉదయం లోపు. పేరు లక్ష్మి.",
+  },
+];
+
+const MAX_CAPTIONS_PER_TILE = 3;
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Tiny element builder. Text always goes in as text nodes, never as HTML. */
+function h(tag, attrs, ...kids) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs || {})) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key === "class") node.className = value;
+    else if (key.startsWith("on") && typeof value === "function") {
+      node.addEventListener(key.slice(2), value);
+    } else node.setAttribute(key, value === true ? "" : String(value));
+  }
+  for (const kid of kids.flat()) {
+    if (kid === null || kid === undefined || kid === false) continue;
+    node.append(typeof kid === "object" ? kid : document.createTextNode(String(kid)));
+  }
+  return node;
+}
+
+function uid() {
+  if (window.crypto && typeof window.crypto.randomUUID === "function") return crypto.randomUUID();
+  return `k${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+}
+
+const money = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
+
+function plural(count, unit) {
+  if (!unit) return "";
+  return count === 1 || /s$/i.test(unit) ? unit : `${unit}s`;
+}
+
+function medicineLabel(medicine) {
+  if (!medicine) return "";
+  return [medicine.display || medicine.query, medicine.strength, medicine.form]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function quantityLabel(quantity, unit) {
+  if (quantity === null || quantity === undefined) return "";
+  return `${quantity} ${plural(quantity, unit || "")}`.trim();
+}
+
+function announce(text) {
+  ui.announcer.textContent = "";
+  window.setTimeout(() => {
+    ui.announcer.textContent = text;
+  }, 30);
+}
+
+function showNotice(text) {
+  ui.notice.textContent = text;
+  ui.notice.hidden = false;
+}
+
+function clearNotice() {
+  ui.notice.hidden = true;
+  ui.notice.textContent = "";
+}
+
+class ApiProblem extends Error {
+  constructor(problem) {
+    super(problem.title || "Request failed");
+    this.problem = problem;
+  }
+}
+
+async function api(path, { method = "GET", body, headers } = {}) {
+  let response;
+  try {
+    response = await fetch(path, {
+      method,
+      headers: {
+        Accept: "application/json",
+        ...(body ? { "Content-Type": "application/json" } : {}),
+        ...(headers || {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new ApiProblem({
+      status: 0,
+      title: "Cannot reach the server",
+      detail: "Check that Sau Phone is running, then try again.",
+    });
+  }
+  const raw = await response.text();
+  let data = null;
+  try {
+    data = raw ? JSON.parse(raw) : null;
+  } catch {
+    data = null;
+  }
+  if (!response.ok) {
+    throw new ApiProblem(
+      data && data.title
+        ? data
+        : { status: response.status, title: "Request failed", detail: `HTTP ${response.status}` },
+    );
+  }
+  return data;
+}
+
+function problemText(error) {
+  if (!(error instanceof ApiProblem)) return "Something went wrong. Please try again.";
+  const { title, detail } = error.problem;
+  if (!detail || detail === title) return title;
+  return `${title}. ${detail}`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Page state
+
+const app = {
+  config: null,
+  lang: "hi-IN",
+  parsed: null, // last /api/intake/parse response
+  request: null, // the request being confirmed
+  editing: false, // the next sentence edits `request` instead of starting over
+  usedVoice: false, // the person used the microphone: reply by voice too
+  hunt: null, // { id, token, shareId }
+  stream: null,
+  state: emptyState(),
+  speed: 1,
+  clock: { at: 0, real: 0 },
+  clockFloor: 0,
+  ticker: null,
+  closeTimer: null,
+  spokeResult: false,
+  announced: new Set(),
+  replay: false,
+};
+
+let recognizer = null;
+const tileViews = new Map(); // call id -> element handles
+
+function setLang(lang) {
+  app.lang = lang;
+  for (const button of ui.langBtns) {
+    const on = button.dataset.lang === lang;
+    button.setAttribute("aria-checked", String(on));
+    button.tabIndex = on ? 0 : -1;
+  }
+}
+
+function setBusy(button, busy, busyText) {
+  if (busy) {
+    button.dataset.label = button.textContent;
+    button.textContent = busyText;
+  } else if (button.dataset.label) {
+    button.textContent = button.dataset.label;
+  }
+  button.disabled = busy;
+}
+
+function scrollTo(node) {
+  node.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Step 1: ask (type, speak or dictate with Wispr Flow)
+
+function renderConfig() {
+  const { mode } = app.config;
+  ui.modeBadge.textContent = mode === "live" ? "LIVE READY" : "DEMO MODE";
+  ui.modeBadge.className = `badge ${mode === "live" ? "badge-live" : "badge-demo"}`;
+  renderSamples();
+  if (!support.recognition) {
+    ui.micBtn.disabled = true;
+    ui.micHint.textContent = "This browser has no speech input. Type, or dictate with Wispr Flow.";
+  }
+}
+
+function renderSamples() {
+  ui.chips.replaceChildren();
+  const items = [];
+  for (const scenario of app.config.demo_scenarios) {
+    if (scenario.sample_utterance) {
+      items.push({ label: scenario.title, lang: "hi-IN", text: scenario.sample_utterance });
+    }
+  }
+  items.push(...EXTRA_SAMPLES);
+  for (const item of items) {
+    ui.chips.append(
+      h(
+        "button",
+        { class: "chip", type: "button", onclick: () => useSample(item) },
+        item.label,
+        h("small", { lang: item.lang.slice(0, 2) }, shorten(item.text, 64)),
+      ),
+    );
+  }
+}
+
+function shorten(text, max) {
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
+
+function useSample(item) {
+  stopListening();
+  stopSpeaking();
+  app.usedVoice = false;
+  app.request = null;
+  app.parsed = null;
+  app.editing = false;
+  ui.utterance.value = item.text;
+  setLang(item.lang);
+  submitUtterance(item.text);
+}
+
+function pendingClarify() {
+  const parsed = app.parsed;
+  return Boolean(parsed && (parsed.clarify || (parsed.missing && parsed.missing.length)));
+}
+
+async function submitUtterance(text, { answer = false } = {}) {
+  const trimmed = (text || "").trim();
+  if (!trimmed) {
+    showNotice("Say or type what you need first.");
+    ui.utterance.focus();
+    return;
+  }
+  const words = trimmed.split(/\s+/).length;
+  const merge = app.request && (app.editing || answer || (pendingClarify() && words <= 4));
+  clearNotice();
+  setBusy(ui.understandBtn, true, "Understanding");
+  try {
+    const result = await api("/api/intake/parse", {
+      method: "POST",
+      body: {
+        text: trimmed,
+        language: app.lang,
+        playbook: "medicine_hunt",
+        ...(merge ? { previous: app.request } : {}),
+      },
+    });
+    app.parsed = result;
+    app.request = result.request;
+    app.editing = false;
+    if (result.request && LANG_NAME[result.request.language]) setLang(result.request.language);
+    renderReadback(result);
+  } catch (error) {
+    handleParseError(error);
+  } finally {
+    setBusy(ui.understandBtn, false);
+  }
+}
+
+function handleParseError(error) {
+  if (error instanceof ApiProblem && error.problem.code === "restricted_medicine") {
+    const spoken = error.problem.spoken;
+    showNotice(
+      spoken && spoken.text
+        ? `${problemText(error)} ${spoken.display || spoken.text}`
+        : problemText(error),
+    );
+    ui.readback.hidden = true;
+    app.parsed = null;
+    app.request = null;
+    if (spoken && app.usedVoice) speak(spoken);
+    return;
+  }
+  showNotice(problemText(error));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Step 2: read-back, clarify, confirm
+
+function scenarioFor(request) {
+  const id = request && request.medicine && request.medicine.medicine_id;
+  if (!id) return null;
+  return app.config.demo_scenarios.find((scenario) => scenario.medicine_id === id) || null;
+}
+
+function sameArea(a, b) {
+  const left = String(a || "").toLowerCase();
+  const right = String(b || "").toLowerCase();
+  return Boolean(left && right && (left.includes(right) || right.includes(left)));
+}
+
+function differences(request, recorded) {
+  const diffs = [];
+  const asked = request.medicine || {};
+  const made = recorded.medicine || {};
+  if (asked.strength && made.strength && asked.strength !== made.strength) diffs.push("strength");
+  if ((request.quantity || 1) !== (recorded.quantity || 1)) diffs.push("quantity");
+  if (!sameArea(request.area, recorded.area)) diffs.push("area");
+  const name = String(request.requester_first_name || "").toLowerCase();
+  if (name && name !== String(recorded.requester_first_name || "").toLowerCase()) {
+    diffs.push("name");
+  }
+  return diffs;
+}
+
+function field(label, value, { missing = false, note = "" } = {}) {
+  return h(
+    "div",
+    { class: missing ? "missing" : "" },
+    h("dt", {}, label),
+    h("dd", {}, value, note ? h("span", { class: "assumed" }, note) : null),
+  );
+}
+
+function renderReadback(result) {
+  const request = result.request || {};
+  const missing = new Set(result.missing || []);
+  const waiting = Boolean(result.clarify) || missing.size > 0;
+  ui.readback.hidden = false;
+  ui.readbackTitle.textContent = waiting ? "One more thing" : "Is this right?";
+
+  // Read-back sentence (only when nothing is missing)
+  const readback = !waiting && result.readback ? result.readback : null;
+  ui.readbackText.hidden = !readback;
+  ui.readbackSub.hidden = !readback;
+  ui.listenBtn.hidden = !readback || !support.synthesis;
+  if (readback) {
+    ui.readbackText.textContent = readback.text;
+    ui.readbackText.lang = (readback.language || "hi-IN").slice(0, 2);
+    const roman = readback.display && readback.display !== readback.text ? readback.display : "";
+    ui.readbackSub.textContent = roman;
+    ui.readbackSub.hidden = !roman;
+  }
+
+  // Fields
+  const medicine = request.medicine || {};
+  const medicineText = medicine.medicine_id ? medicineLabel(medicine) : "Not understood yet";
+  ui.fields.replaceChildren(
+    field("Medicine", medicineText, {
+      missing: !medicine.medicine_id || missing.has("medicine") || missing.has("strength"),
+    }),
+    field(
+      "Quantity",
+      request.quantity ? quantityLabel(request.quantity, request.unit) : "Not said",
+      { note: request.quantity ? "" : "1 will be searched" },
+    ),
+    field("Near", request.area || "Not said", { missing: missing.has("area") || !request.area }),
+    field("Needed by", (request.needed_by && request.needed_by.text) || "Not said"),
+    field("Name for the shop", request.requester_first_name || "Not said", {
+      missing: missing.has("requester_first_name") || !request.requester_first_name,
+      note: request.requester_first_name ? "first name only" : "",
+    }),
+  );
+
+  renderClarify(result);
+  renderDemoLimit(result);
+  scrollTo(ui.readback);
+
+  if (waiting) {
+    announce(result.clarify ? result.clarify.question.display || result.clarify.question.text : "");
+  } else {
+    announce(`Is this right? ${readback ? readback.display || readback.text : ""}`);
+  }
+
+  // Voice loop: speak what we understood, then listen for yes or no.
+  if (app.usedVoice && support.synthesis) {
+    const line = waiting && result.clarify ? result.clarify.question : readback;
+    if (line) {
+      speak(line, (ok) => {
+        if (ok && support.recognition && !app.hunt && !recognizer) {
+          startListening({ purpose: waiting ? "answer" : "confirm" });
+        }
+      });
+    }
+  }
+}
+
+function renderClarify(result) {
+  const clarify = result.clarify;
+  ui.clarify.hidden = !clarify;
+  ui.clarifyOptions.replaceChildren();
+  ui.clarifyForm.hidden = true;
+  if (!clarify) return;
+  const question = clarify.question || {};
+  ui.clarifyQuestion.replaceChildren(
+    h("span", { lang: (question.language || "hi-IN").slice(0, 2) }, question.text || ""),
+    question.display && question.display !== question.text
+      ? h("span", { class: "sub block" }, question.display)
+      : null,
+  );
+  const options = clarify.options || [];
+  if (options.length) {
+    for (const option of options) {
+      ui.clarifyOptions.append(
+        h(
+          "button",
+          { class: "chip", type: "button", onclick: () => answerClarify(option.value) },
+          option.label,
+        ),
+      );
+    }
+  } else {
+    ui.clarifyInput.value = "";
+    ui.clarifyInput.placeholder =
+      clarify.field === "area"
+        ? "For example: Ameerpet"
+        : clarify.field === "requester_first_name"
+          ? "First name only"
+          : "Type your answer";
+    ui.clarifyForm.hidden = false;
+  }
+}
+
+function answerClarify(value) {
+  const text = String(value || "").trim();
+  if (!text) return;
+  submitUtterance(text, { answer: true });
+}
+
+function renderDemoLimit(result) {
+  const request = result.request || {};
+  const waiting = Boolean(result.clarify) || (result.missing && result.missing.length > 0);
+  const scenario = scenarioFor(request);
+  ui.startBtn.disabled = waiting || !scenario;
+  ui.demoLimit.hidden = false;
+  if (waiting) {
+    ui.demoLimit.hidden = true;
+    return;
+  }
+  if (!scenario) {
+    const names = app.config.demo_scenarios
+      .map((s) => s.request && s.request.medicine && s.request.medicine.display)
+      .filter(Boolean);
+    ui.demoLimit.textContent =
+      `This demo has scripted shops only for ${names.join(" and ")}. ` +
+      "Pick one of the examples above. To search any medicine, run Sau Phone live with your own " +
+      "Sarvam and Vobiz keys (see the README).";
+    return;
+  }
+  const recorded = scenario.request;
+  if (!recorded) {
+    ui.demoLimit.textContent =
+      "Demo mode replays a recorded search with scripted shops. No real phone is called.";
+    return;
+  }
+  const diffs = differences(request, recorded);
+  const summary =
+    `${medicineLabel(recorded.medicine)}, ${quantityLabel(recorded.quantity, recorded.unit)}, ` +
+    `near ${recorded.area}, for ${recorded.requester_first_name}`;
+  const list =
+    diffs.length > 1 ? `${diffs.slice(0, -1).join(", ")} and ${diffs[diffs.length - 1]}` : diffs[0];
+  ui.demoLimit.textContent = diffs.length
+    ? `Demo mode replays one recorded search: ${summary}. Your ${list} ` +
+      `${diffs.length === 1 ? "is" : "are"} different, so the board shows the recording, ` +
+      "not your exact words."
+    : `Demo mode replays a recorded search with scripted shops: ${summary}. No real phone is called.`;
+}
+
+function changeRequest() {
+  stopListening();
+  stopSpeaking();
+  app.editing = true;
+  ui.utterance.placeholder = "Say or type what to change, for example: nahi, teen vial";
+  ui.utterance.value = "";
+  ui.utterance.focus();
+  scrollTo(ui.ask);
+  if (app.usedVoice && support.recognition) startListening({ purpose: "request" });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Microphone
+
+function setMic(listening) {
+  ui.micBtn.setAttribute("aria-pressed", String(listening));
+  ui.micHint.textContent = listening ? "Listening. Tap to stop." : "Tap and speak";
+}
+
+function micError(code) {
+  switch (code) {
+    case "not-allowed":
+    case "service-not-allowed":
+      return "The microphone is blocked. Allow it in the address bar, or type your request.";
+    case "network":
+      return "Speech input needs an internet connection in this browser. Type, or dictate with Wispr Flow.";
+    case "audio-capture":
+      return "No microphone found. Type your request instead.";
+    case "language-not-supported":
+      return "This browser cannot listen in that language. Pick another language, or type.";
+    default:
+      return "Speech input stopped. Type your request, or try the microphone again.";
+  }
+}
+
+function startListening({ purpose }) {
+  if (!support.recognition || recognizer) return;
+  stopSpeaking();
+  setMic(true);
+  if (purpose === "confirm") ui.micHint.textContent = "Listening for yes or no";
+  recognizer = createRecognizer({
+    lang: app.lang,
+    onInterim: (text) => {
+      if (purpose === "request") ui.utterance.value = text;
+    },
+    onEnd: ({ text, error }) => {
+      recognizer = null;
+      setMic(false);
+      if (error && error !== "no-speech" && error !== "aborted") {
+        showNotice(micError(error));
+        return;
+      }
+      if (!text) {
+        ui.micHint.textContent = "I did not hear anything. Tap the mic and try again.";
+        return;
+      }
+      onSpeech(text, purpose);
+    },
+  });
+  if (recognizer) recognizer.start();
+}
+
+function stopListening() {
+  if (recognizer) {
+    recognizer.abort();
+    recognizer = null;
+    setMic(false);
+  }
+}
+
+function onSpeech(text, purpose) {
+  if (purpose === "confirm") {
+    const answer = yesNo(text);
+    if (answer === "yes") startHunt();
+    else if (answer === "no") changeRequest();
+    else ui.micHint.textContent = "Say yes or no, or use the buttons.";
+    return;
+  }
+  app.usedVoice = true;
+  ui.utterance.value = text;
+  submitUtterance(text, { answer: purpose === "answer" });
+}
+
+function toggleMic() {
+  if (recognizer) {
+    recognizer.stop();
+    return;
+  }
+  startListening({ purpose: pendingClarify() && !app.editing ? "answer" : "request" });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Step 3: the hunt
+
+function resetBoard() {
+  closeStream();
+  stopTicker();
+  tileViews.clear();
+  ui.tiles.replaceChildren();
+  ui.result.hidden = true;
+  app.state = emptyState();
+  app.clockFloor = 0;
+  app.spokeResult = false;
+  app.announced = new Set();
+  ui.huntClock.textContent = "00:00";
+  ui.huntHeld.textContent = "0 / 0";
+}
+
+function showHunt({ replay = false } = {}) {
+  app.replay = replay;
+  ui.ask.hidden = true;
+  ui.readback.hidden = true;
+  ui.hunt.hidden = false;
+  ui.cancelBtn.hidden = replay;
+  ui.cancelBtn.disabled = false;
+  ui.cancelBtn.textContent = "Stop all calls";
+  ui.againBtn.textContent = replay ? "Try your own search" : "Search again";
+  ui.shareBtn.hidden = replay;
+  scrollTo(ui.hunt);
+}
+
+async function startHunt() {
+  const scenario = scenarioFor(app.request);
+  if (!scenario || ui.startBtn.disabled) return;
+  stopListening();
+  stopSpeaking();
+  clearNotice();
+  ui.startBtn.disabled = true;
+  app.speed = Number(ui.speedSel.value) || 1;
+  try {
+    const created = await api("/api/hunts", {
+      method: "POST",
+      headers: { "Idempotency-Key": uid() },
+      body: {
+        playbook: "medicine_hunt",
+        mode: "demo",
+        scenario: scenario.id,
+        request: app.request,
+        speed: app.speed,
+      },
+    });
+    app.hunt = { id: created.hunt_id, token: created.view_token, shareId: created.share_id };
+    resetBoard();
+    showHunt();
+    app.clock = { at: Date.now(), real: performance.now() };
+    startTicker();
+    openStream(created.stream_url);
+    announce("Calling the shops now.");
+  } catch (error) {
+    showNotice(problemText(error));
+    ui.startBtn.disabled = false;
+  }
+}
+
+async function cancelHunt() {
+  if (!app.hunt) return;
+  ui.cancelBtn.disabled = true;
+  ui.cancelBtn.textContent = "Stopping the calls";
+  try {
+    await api(`/api/hunts/${app.hunt.id}/cancel?token=${encodeURIComponent(app.hunt.token)}`, {
+      method: "POST",
+    });
+  } catch (error) {
+    showNotice(problemText(error));
+    ui.cancelBtn.disabled = false;
+    ui.cancelBtn.textContent = "Stop all calls";
+  }
+}
+
+const STREAM_EVENTS = [
+  "hunt.snapshot",
+  "hunt.updated",
+  "call.updated",
+  "call.caption",
+  "call.result",
+  "notify.updated",
+];
+
+function openStream(url) {
+  closeStream();
+  const source = new EventSource(url);
+  app.stream = source;
+  for (const type of STREAM_EVENTS) {
+    source.addEventListener(type, (message) => {
+      let event;
+      try {
+        event = JSON.parse(message.data);
+      } catch {
+        return;
+      }
+      onEvent(event);
+    });
+  }
+  source.addEventListener("error", () => {
+    if (isDone(app.state)) {
+      closeStream();
+    } else if (source.readyState === EventSource.CLOSED) {
+      showNotice("The live connection closed. Reload the page to see the final result.");
+    }
+  });
+}
+
+function closeStream() {
+  if (app.closeTimer) window.clearTimeout(app.closeTimer);
+  app.closeTimer = null;
+  if (app.stream) app.stream.close();
+  app.stream = null;
+}
+
+function isDone(state) {
+  return Boolean(state.hunt && HUNT_TERMINAL.has(state.hunt.status) && allCallsTerminal(state));
+}
+
+function onEvent(event) {
+  const before = app.state;
+  app.state = applyEvent(app.state, event);
+  if (app.state === before) return;
+  if (event.type !== "hunt.snapshot") {
+    const at = Date.parse(event.at);
+    if (Number.isFinite(at)) app.clock = { at, real: performance.now() };
+  }
+  render();
+  if (!app.stream) return;
+  if (event.type === "notify.updated" || isFinished(app.state)) {
+    // The server closes the stream after notify.updated. Close first or EventSource reconnects.
+    if (!app.closeTimer) app.closeTimer = window.setTimeout(closeStream, 1200);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Rendering the board
+
+function render() {
+  const { hunt } = app.state;
+  if (!hunt) return;
+  renderHead(app.state);
+  renderTiles(app.state);
+  renderResult(app.state);
+}
+
+function huntStartMs(hunt) {
+  return Date.parse(hunt.started_at || hunt.created_at) || app.clock.at;
+}
+
+function requestLine(request) {
+  const parts = [
+    medicineLabel(request.medicine),
+    quantityLabel(request.quantity, request.unit),
+    request.area ? `near ${request.area}` : "",
+    request.requester_first_name ? `for ${request.requester_first_name}` : "",
+  ];
+  return parts.filter(Boolean).join(", ");
+}
+
+function renderHead(state) {
+  const { hunt, calls } = state;
+  const done = isDone(state);
+  ui.huntStatus.className = `pill pill-${HUNT_PILL[hunt.status] || "talking"}`;
+  ui.huntStatus.textContent = HUNT_LABEL[hunt.status] || hunt.status;
+  ui.radar.classList.toggle("idle", done);
+  ui.huntHeld.textContent = `${hunt.held_quantity} / ${hunt.requested_quantity}`;
+
+  let title;
+  if (!HUNT_TERMINAL.has(hunt.status)) title = `Calling ${calls.length} shops at the same time`;
+  else if (!done) title = "Wrapping up the other calls";
+  else if (hunt.status === "found") title = "Done: found it";
+  else if (hunt.status === "exhausted") title = "Done: no shop has it";
+  else if (hunt.status === "cancelled") title = "Search stopped";
+  else title = "The search could not finish";
+  ui.huntTitle.textContent = title;
+
+  const note = app.replay
+    ? "Replay of a recorded demo search."
+    : `Recorded demo, played at ${app.speed}x.`;
+  ui.huntSub.textContent = `${requestLine(hunt.request)}. ${note}`;
+  if (done) ui.cancelBtn.hidden = true;
+
+  if (done && !app.announced.has("done")) {
+    app.announced.add("done");
+    stopTicker();
+    tick();
+  }
+  if (hunt.status === "found" && !app.announced.has("found")) {
+    app.announced.add("found");
+    const winner = calls.find((call) => call.id === hunt.winner_call_id);
+    if (winner) announce(`${winner.shop.name} confirmed. Stopping the other calls.`);
+  }
+}
+
+function renderTiles(state) {
+  const winner = state.calls.find((call) => call.id === state.hunt.winner_call_id);
+  for (const call of state.calls) {
+    let view = tileViews.get(call.id);
+    if (!view) {
+      view = createTile(call);
+      tileViews.set(call.id, view);
+      ui.tiles.append(view.root);
+    }
+    updateTile(view, call, winner);
+  }
+}
+
+function createTile(call) {
+  const shop = call.shop;
+  const pill = h("span", { class: "pill pill-queued" }, "Queued");
+  const caps = h("div", { class: "caps" });
+  const holdText = h("span", {}, "The shop asked to wait");
+  const hold = h(
+    "div",
+    { class: "hold", hidden: true },
+    h("span", { class: "dots", "aria-hidden": "true" }, h("i"), h("i"), h("i")),
+    holdText,
+  );
+  const foot = h("div", { class: "tile-foot" });
+  const langChip = h("span", { class: "langchip", title: LANG_NAME[call.language] || "" });
+  const root = h(
+    "article",
+    { class: "tile", "data-status": call.status, "aria-label": shop.name },
+    h(
+      "div",
+      { class: "tile-head" },
+      h(
+        "div",
+        {},
+        h("h3", {}, shop.name, langChip),
+        h("p", { class: "where" }, shop.address || shop.area || ""),
+        shop.is_demo
+          ? h("span", { class: "sim", title: "This shop and its voice are a simulation" }, "Simulated")
+          : null,
+      ),
+      pill,
+    ),
+    caps,
+    hold,
+    foot,
+  );
+  return { root, pill, caps, hold, holdText, foot, langChip, seen: new Set(), footKey: "" };
+}
+
+function updateTile(view, call, winner) {
+  view.root.dataset.status = call.status;
+  view.pill.className = `pill pill-${call.status}`;
+  view.pill.textContent = CALL_LABEL[call.status] || call.status;
+  view.langChip.textContent = LANG_SHORT[call.language] || "";
+
+  for (const caption of call.captions) {
+    if (view.seen.has(caption.caption_id)) continue;
+    view.seen.add(caption.caption_id);
+    view.caps.append(captionNode(caption, call));
+    while (view.caps.children.length > MAX_CAPTIONS_PER_TILE) view.caps.firstElementChild.remove();
+  }
+
+  view.hold.hidden = !call.line_wait || CALL_TERMINAL.has(call.status);
+
+  const key = JSON.stringify([call.status, call.end_reason, call.result, call.verification, winner && winner.id]);
+  if (key !== view.footKey) {
+    view.footKey = key;
+    view.foot.replaceChildren(...footLines(call, winner));
+  }
+}
+
+function captionNode(caption, call) {
+  const agent = caption.speaker !== "shop";
+  const lang = (caption.language || call.language || "en-IN").slice(0, 2);
+  const gloss =
+    caption.text_en && caption.language !== "en-IN" && caption.text_en !== caption.text
+      ? h("span", { class: "gloss" }, caption.text_en)
+      : null;
+  return h(
+    "p",
+    { class: `cap ${agent ? "agent" : "shop"}` },
+    h("span", { class: "who" }, agent ? "Sau Phone (AI)" : "Shop"),
+    h("span", { lang }, caption.text),
+    gloss,
+  );
+}
+
+function footLines(call, winner) {
+  const result = call.result || {};
+  const lines = [];
+  const unit = result.unit || "";
+  switch (call.status) {
+    case "confirmed": {
+      const qty = result.hold_quantity || result.quantity_available;
+      lines.push(h("span", { class: "fact" }, `${quantityLabel(qty, unit)}${priceText(result)}`.trim()));
+      if (result.hold_until_text) lines.push(h("span", {}, `Held until ${result.hold_until_text}`));
+      lines.push(h("span", { class: "badge-ok" }, "Read back and confirmed by the shop"));
+      break;
+    }
+    case "available":
+      lines.push(h("span", { class: "fact" }, `${quantityLabel(result.quantity_available, unit)} in stock${priceText(result)}`.trim()));
+      lines.push(h("span", {}, "No hold agreed"));
+      break;
+    case "no_stock":
+      lines.push(h("span", {}, "No stock here"));
+      if (result.alternative_shop) lines.push(h("span", {}, `Suggested: ${result.alternative_shop}`));
+      if (result.restock_eta_text) lines.push(h("span", {}, `Restock: ${result.restock_eta_text}`));
+      break;
+    case "no_answer":
+      lines.push(h("span", {}, `No answer: ${END_REASON[call.end_reason] || "no one spoke"}`));
+      break;
+    case "needs_check": {
+      lines.push(h("span", { class: "badge-check" }, "Needs a check before you rely on it"));
+      for (const reason of (call.verification && call.verification.reasons) || []) {
+        lines.push(h("span", {}, `Why: ${REASON[reason] || reason}`));
+      }
+      break;
+    }
+    case "stopped":
+      lines.push(h("span", { class: "stop-note" }, winner ? `Stopped early: ${winner.shop.name} had already confirmed` : "Stopped early"));
+      if (result.in_stock && result.price_inr) {
+        lines.push(h("span", {}, `It had ${quantityLabel(result.quantity_available, unit)}${priceText(result)}, not confirmed`));
+      }
+      break;
+    case "failed":
+      lines.push(h("span", {}, `The call failed: ${END_REASON[call.end_reason] || "technical error"}`));
+      break;
+    default:
+      break;
+  }
+  if (result.substitute_offered) {
+    lines.push(h("span", {}, `Offered ${result.substitute_offered}. Ask your doctor before any substitute.`));
+  }
+  return lines;
+}
+
+function basis(result) {
+  if (result.price_basis === "per_unit") return "each";
+  if (result.price_basis === "total") return "in total";
+  return "";
+}
+
+/** "at \u20B9420 each", or nothing when the shop gave no price. */
+function priceText(result) {
+  if (!result.price_inr) return "";
+  return ` at ${money(result.price_inr)} ${basis(result)}`.trimEnd();
+}
+
+// ---------------------------------------------------------------------------------------------
+// The result card
+
+function renderResult(state) {
+  const { hunt, calls } = state;
+  if (!isFinished(state) || !hunt.summary) {
+    ui.result.hidden = true;
+    return;
+  }
+  const summary = hunt.summary;
+  const best = calls.find((call) => call.id === summary.best_call_id) || null;
+  const spoken = summary.spoken || null;
+  const found = hunt.status === "found";
+
+  ui.result.hidden = false;
+  ui.result.classList.toggle("not-found", hunt.status === "exhausted" || hunt.status === "failed");
+  ui.result.classList.toggle("cancelled", hunt.status === "cancelled");
+  ui.resultEyebrow.textContent = found ? "Found" : "Result";
+  ui.resultTitle.textContent = resultTitle(hunt, best);
+
+  ui.resultText.hidden = !spoken;
+  ui.resultSub.hidden = !spoken;
+  if (spoken) {
+    ui.resultText.textContent = spoken.text;
+    ui.resultText.lang = (spoken.language || "hi-IN").slice(0, 2);
+    const roman = spoken.display && spoken.display !== spoken.text ? spoken.display : "";
+    ui.resultSub.textContent = roman;
+    ui.resultSub.hidden = !roman;
+  }
+
+  ui.resultFacts.replaceChildren(...resultFacts(state, best));
+  ui.resultExtra.replaceChildren(...resultExtra(state));
+  ui.speakBtn.hidden = !spoken || !support.synthesis;
+
+  if (!app.announced.has("result")) {
+    app.announced.add("result");
+    announce(spoken ? spoken.display || spoken.text : resultTitle(hunt, best));
+    if (app.usedVoice && spoken && !app.spokeResult) {
+      app.spokeResult = true;
+      speak(spoken);
+    }
+    if (!app.replay) scrollTo(ui.result);
+  }
+}
+
+function resultTitle(hunt, best) {
+  if (hunt.status === "found" && best) {
+    return best.status === "confirmed" ? `Held for you at ${best.shop.name}` : `In stock at ${best.shop.name}`;
+  }
+  if (hunt.status === "found") return "Found";
+  if (hunt.status === "exhausted") return "No shop has it right now";
+  if (hunt.status === "cancelled") return "You stopped the search";
+  return "The search could not finish";
+}
+
+function fact(label, value) {
+  return h("div", {}, h("dt", {}, label), h("dd", {}, value));
+}
+
+function resultFacts(state, best) {
+  const { hunt, calls } = state;
+  const facts = [];
+  if (best && best.result) {
+    const result = best.result;
+    const qty = result.hold_quantity || result.quantity_available;
+    facts.push(fact("Shop", best.shop.name));
+    facts.push(fact("Where", best.shop.address || best.shop.area || ""));
+    if (qty) facts.push(fact(result.hold_agreed ? "Held" : "In stock", quantityLabel(qty, result.unit)));
+    if (result.price_inr) {
+      facts.push(fact("Price", `${money(result.price_inr)} ${basis(result)}`.trim()));
+      if (result.price_basis === "per_unit" && qty > 1) {
+        facts.push(fact("Total", money(result.price_inr * qty)));
+      }
+    }
+    if (result.hold_until_text) facts.push(fact("Held until", result.hold_until_text));
+    if (result.hold_agreed && hunt.request.requester_first_name) {
+      facts.push(fact("Under the name", hunt.request.requester_first_name));
+    }
+    return facts;
+  }
+  facts.push(fact("Shops called", String(calls.length)));
+  const rows = [
+    ["no_stock", "No stock"],
+    ["no_answer", "No answer"],
+    ["needs_check", "Needs a check"],
+    ["stopped", "Stopped early"],
+    ["failed", "Failed"],
+  ];
+  for (const [status, label] of rows) {
+    const count = calls.filter((call) => call.status === status).length;
+    if (count) facts.push(fact(label, String(count)));
+  }
+  return facts;
+}
+
+function resultExtra(state) {
+  const { hunt, calls, notify } = state;
+  const summary = hunt.summary;
+  const lines = [];
+  const shopOf = (id) => {
+    const call = calls.find((c) => c.id === id);
+    return call ? call.shop.name : "a shop";
+  };
+  for (const id of summary.available || []) {
+    const call = calls.find((c) => c.id === id);
+    const result = (call && call.result) || {};
+    lines.push(h("p", {}, h("b", {}, `${shopOf(id)}: `), `in stock, ${quantityLabel(result.quantity_available, result.unit)}${priceText(result)}, no hold agreed.`));
+  }
+  for (const id of summary.needs_check || []) {
+    const call = calls.find((c) => c.id === id);
+    const reasons = ((call && call.verification && call.verification.reasons) || []).map((r) => REASON[r] || r);
+    lines.push(h("p", {}, h("b", {}, `${shopOf(id)}: `), `needs a check${reasons.length ? ` (${reasons.join("; ")})` : ""}.`));
+  }
+  for (const referral of summary.referrals || []) {
+    lines.push(h("p", {}, h("b", {}, `${referral.name}: `), `suggested by ${shopOf(referral.from_call_id)}. Not called in this demo.`));
+  }
+  for (const call of calls) {
+    const substitute = call.result && call.result.substitute_offered;
+    if (substitute) {
+      lines.push(h("p", {}, h("b", {}, `${call.shop.name} offered ${substitute}. `), "Ask your doctor before using any substitute."));
+    }
+  }
+  if (hunt.status === "exhausted" && summary.spoken) {
+    lines.push(h("p", {}, "This demo does not call a second batch of shops."));
+  }
+  if (notify && notify.status === "sent") {
+    lines.push(h("p", {}, "Report sent to this browser."));
+  }
+  lines.push(h("p", { class: "hint" }, "Prices and stock are what each shop said on the call. The demo shops are simulated."));
+  return lines;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Clock
+
+function startTicker() {
+  stopTicker();
+  app.ticker = window.setInterval(tick, 250);
+}
+
+function stopTicker() {
+  if (app.ticker) window.clearInterval(app.ticker);
+  app.ticker = null;
+}
+
+function tick() {
+  const { hunt } = app.state;
+  if (!hunt) return;
+  const start = huntStartMs(hunt);
+  let elapsed;
+  if (hunt.ended_at) {
+    elapsed = Date.parse(hunt.ended_at) - start;
+  } else {
+    const extra = Math.max(0, performance.now() - app.clock.real) * app.speed;
+    elapsed = Math.max(app.clockFloor, app.clock.at - start + extra);
+  }
+  elapsed = Math.max(0, elapsed);
+  app.clockFloor = elapsed;
+  ui.huntClock.textContent = formatClock(elapsed / 1000);
+
+  for (const call of app.state.calls) {
+    const view = tileViews.get(call.id);
+    if (!view || !call.line_wait || !call.line_wait_since) continue;
+    const seconds = Math.max(0, Math.round((start + elapsed - Date.parse(call.line_wait_since)) / 1000));
+    view.holdText.textContent = `The shop asked to wait, ${seconds} s`;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Replay of a shared, recorded hunt (/?replay=<share_id>)
+
+async function startReplay(shareId, speed) {
+  app.speed = speed;
+  try {
+    const data = await api(`/api/share/${encodeURIComponent(shareId)}`);
+    const snapshot = data.snapshot;
+    resetBoard();
+    showHunt({ replay: true });
+    app.clock = { at: Date.parse(data.recorded_at) || Date.now(), real: performance.now() };
+    app.state = applyEvent(emptyState(), {
+      v: 1,
+      seq: snapshot.last_seq || 0,
+      type: "hunt.snapshot",
+      at: data.recorded_at,
+      data: snapshot,
+    });
+    render();
+    startTicker();
+    let previous = Date.parse(data.recorded_at) || 0;
+    for (const event of data.events) {
+      if (event.seq <= (snapshot.last_seq || 0)) continue;
+      const at = Date.parse(event.at) || previous;
+      const wait = Math.min(3000, Math.max(0, (at - previous) / speed));
+      previous = Math.max(previous, at);
+      await new Promise((resolve) => window.setTimeout(resolve, wait));
+      onEvent(event);
+    }
+    tick();
+  } catch (error) {
+    const missing = error instanceof ApiProblem && error.problem.status === 404;
+    showNotice(
+      missing
+        ? "That replay is not available. Replays are kept only while the server keeps running."
+        : problemText(error),
+    );
+    ui.hunt.hidden = true;
+    ui.ask.hidden = false;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Actions and wiring
+
+function searchAgain() {
+  resetBoard();
+  stopSpeaking();
+  stopListening();
+  clearNotice();
+  app.hunt = null;
+  app.parsed = null;
+  app.request = null;
+  app.editing = false;
+  app.usedVoice = false;
+  if (app.replay) {
+    app.replay = false;
+    history.replaceState(null, "", location.pathname);
+  }
+  ui.hunt.hidden = true;
+  ui.readback.hidden = true;
+  ui.ask.hidden = false;
+  ui.utterance.placeholder =
+    "For example: Papa ke liye Cisplatin 50 mg injection chahiye, do vial, Ameerpet ke paas, kal subah tak. Naam Ravi.";
+  ui.utterance.focus();
+  scrollTo(ui.ask);
+}
+
+async function copyReplayLink() {
+  if (!app.hunt) return;
+  const link = `${location.origin}${location.pathname}?replay=${encodeURIComponent(app.hunt.shareId)}`;
+  try {
+    await navigator.clipboard.writeText(link);
+    announce("Replay link copied.");
+    ui.shareBtn.textContent = "Link copied";
+  } catch {
+    window.prompt("Copy this replay link", link);
+  }
+  window.setTimeout(() => {
+    ui.shareBtn.textContent = "Copy replay link";
+  }, 2500);
+}
+
+function bindEvents() {
+  ui.understandBtn.addEventListener("click", () => {
+    stopListening();
+    submitUtterance(ui.utterance.value);
+  });
+  ui.utterance.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      stopListening();
+      submitUtterance(ui.utterance.value);
+    }
+  });
+  ui.utterance.addEventListener("input", () => {
+    app.usedVoice = false; // typing or Wispr Flow dictation: stay silent unless the mic is used
+  });
+  ui.micBtn.addEventListener("click", toggleMic);
+  for (const button of ui.langBtns) {
+    button.addEventListener("click", () => setLang(button.dataset.lang));
+    button.addEventListener("keydown", (event) => {
+      const index = ui.langBtns.indexOf(button);
+      const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+      if (!step) return;
+      event.preventDefault();
+      const next = ui.langBtns[(index + step + ui.langBtns.length) % ui.langBtns.length];
+      setLang(next.dataset.lang);
+      next.focus();
+    });
+  }
+  ui.listenBtn.addEventListener("click", () => {
+    const line = app.parsed && app.parsed.readback;
+    if (line) speak(line);
+  });
+  ui.clarifyForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    answerClarify(ui.clarifyInput.value);
+  });
+  ui.startBtn.addEventListener("click", startHunt);
+  ui.changeBtn.addEventListener("click", changeRequest);
+  ui.speedSel.addEventListener("change", () => {
+    app.speed = Number(ui.speedSel.value) || 1;
+  });
+  ui.cancelBtn.addEventListener("click", cancelHunt);
+  ui.againBtn.addEventListener("click", searchAgain);
+  ui.shareBtn.addEventListener("click", copyReplayLink);
+  ui.speakBtn.addEventListener("click", () => {
+    const spoken = app.state.hunt && app.state.hunt.summary && app.state.hunt.summary.spoken;
+    if (isSpeaking()) stopSpeaking();
+    else if (spoken) speak(spoken);
+  });
+}
+
+async function autoDemo(scenarioId, speed) {
+  const scenario = app.config.demo_scenarios.find((s) => s.id === scenarioId);
+  if (!scenario || !scenario.sample_utterance) return;
+  if (![...ui.speedSel.options].some((option) => option.value === String(speed))) {
+    ui.speedSel.append(h("option", { value: String(speed) }, `${speed}x`));
+  }
+  ui.speedSel.value = String(speed);
+  ui.utterance.value = scenario.sample_utterance;
+  await submitUtterance(scenario.sample_utterance);
+  if (!ui.startBtn.disabled) await startHunt();
+}
+
+async function init() {
+  bindEvents();
+  setLang("hi-IN");
+  const params = new URLSearchParams(window.location.search);
+  const speed = Math.min(8, Math.max(0.25, Number(params.get("speed")) || 1));
+  try {
+    app.config = await api("/api/config");
+  } catch (error) {
+    showNotice(problemText(error));
+    return;
+  }
+  renderConfig();
+  if (params.get("replay")) {
+    await startReplay(params.get("replay"), speed > 1 ? speed : 4);
+  } else if (params.get("demo")) {
+    app.usedVoice = params.get("voice") === "1";
+    await autoDemo(params.get("demo"), speed);
+  }
+}
+
+init();

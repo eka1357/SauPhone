@@ -15,6 +15,7 @@ files:
   call_prompt: call_prompt.md
   verifier_prompt: verifier_prompt.md
   lines: lines.yaml
+  intake_lexicon: intake_lexicon.yaml
   tools: tools.json
   catalog: ../../data/medicines.seed.json
   shops_demo: ../../data/shops.demo.json
@@ -49,6 +50,7 @@ request:
     days:
       aaj: 0
       today: 0
+      tonight: 0
       "आज": 0
       "ఈరోజు": 0
       kal: 1
@@ -73,6 +75,7 @@ request:
       "సాయంత్రం": "18:00"
       raat: "21:00"
       night: "21:00"
+      tonight: "21:00"
       "रात": "21:00"
       "రాత్రి": "21:00"
     explicit_hour_pattern: '(\d{1,2})\s*(baje|bje|बजे|గంటల|am|pm)'

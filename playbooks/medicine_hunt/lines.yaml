@@ -130,6 +130,11 @@ user:
     hi-Latn: "Kitne mg wali? {options}"
     te-IN: "ఎన్ని mg ది? {options}"
     en-IN: "Which strength? {options}"
+  ask_medicine:
+    hi-IN: "कौन सी दवा चाहिए?"
+    hi-Latn: "Kaun si dawai chahiye?"
+    te-IN: "ఏ మందు కావాలి?"
+    en-IN: "Which medicine do you need?"
   clarify_medicine:
     hi-IN: "{a} या {b}?"
     hi-Latn: "{a} ya {b}?"

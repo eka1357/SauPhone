@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     call_ring_timeout_s: int = Field(default=20, ge=5)
     call_max_duration_s: int = Field(default=90, ge=15)
     line_wait_max_s: int = Field(default=60, ge=5)
+    greeting_wait_ms: int = Field(default=1500, ge=0)
+    stt_silence_duration_ms: int = Field(default=500, ge=50)
     hunt_max_duration_s: int = Field(default=300, ge=30)
     dial_interval_ms: int = Field(default=1100, ge=0)
     call_window_start: str = "09:00"
@@ -46,6 +48,7 @@ class Settings(BaseSettings):
     transcript_retention_days: int = Field(default=7, ge=1)
     hunt_retention_days: int = Field(default=30, ge=1)
     demo_speed: float = Field(default=1.0, gt=0)
+    demo_start_delay_s: float = Field(default=0.6, ge=0)
 
     # Voice service
     voice_host: str = "0.0.0.0"
@@ -117,6 +120,25 @@ class Settings(BaseSettings):
             and self.vobiz_auth_token.strip()
             and self.vobiz_from_number.strip()
         )
+
+    def tts_voice_for(self, language: str) -> str:
+        """Return the configured Bulbul v4-flash voice for a call language, or fail clearly."""
+        voice_map = {
+            "hi-IN": ("SARVAM_TTS_VOICE_HI", self.sarvam_tts_voice_hi, "aparna_hi_customer"),
+            "te-IN": ("SARVAM_TTS_VOICE_TE", self.sarvam_tts_voice_te, "kavitha_te_conversation"),
+            "en-IN": ("SARVAM_TTS_VOICE", self.sarvam_tts_voice, "simran_en_customer"),
+        }
+        entry = voice_map.get(language)
+        if entry is None:
+            raise ValueError(f"Unsupported call language for Sarvam TTS: {language!r}")
+        env_name, raw_voice, example = entry
+        voice = raw_voice.strip()
+        if not voice:
+            raise ValueError(
+                f"{env_name} is empty for language {language}; "
+                f"set a Bulbul v4-flash persona id (for example {example})"
+            )
+        return voice
 
     def parse_window_times(self) -> tuple[time, time]:
         start_h, start_m = (int(part) for part in self.call_window_start.split(":", 1))

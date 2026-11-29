@@ -107,11 +107,19 @@ See `ARCHITECTURE.md` section 6. Fields: `in_stock`, `quantity_available`, `unit
   "languages": ["hi-IN", "te-IN", "en-IN"],
   "playbooks": [{ "id": "medicine_hunt", "title": "Find a medicine nearby" }],
   "demo_scenarios": [
-    { "id": "found", "playbook": "medicine_hunt", "title": "Cisplatin 50 mg, found at Sai Medicals" },
-    { "id": "not_found", "playbook": "medicine_hunt", "title": "Rabies immunoglobulin, not found" }
-  ]
+    {
+      "id": "found", "playbook": "medicine_hunt", "title": "Cisplatin 50 mg, found at Sai Medicals",
+      "sample_utterance": "Papa ke liye Cisplatin 50 mg injection chahiye, do vial, Ameerpet ke paas, kal subah tak. Naam Ravi.",
+      "medicine_id": "cisplatin",
+      "request": { "...": "the Request the recording was made for" }
+    },
+    { "id": "not_found", "playbook": "medicine_hunt", "title": "Rabies immunoglobulin, not found", "sample_utterance": "...", "medicine_id": "rabies_immunoglobulin", "request": { "...": "Request" } }
+  ],
+  "capabilities": { "server_stt": false, "server_tts": false, "parser": "rules" }
 }
 ```
+
+Extensions added with the keyless web page (28 Nov 2026): `sample_utterance` is a sentence to say or type, `medicine_id` and `request` say what the recording is about (the page compares them with what the person asked for and tells them how the replay differs), and `capabilities` says what the server can do without the browser's help.
 
 ### `POST /api/intake/transcribe`
 
@@ -122,6 +130,8 @@ See `ARCHITECTURE.md` section 6. Fields: `in_stock`, `quantity_available`, `unit
 ```
 
 Empty speech returns `200` with `"text": ""` and `"confidence": 0`; the client shows the unclear-audio message (FR-IN-6). Rate limit: 60 per hour per IP.
+
+Without a Sarvam key (or until the server-side path is wired) this endpoint answers `503 stt_unavailable`, and the web page uses the browser's own speech recognition (Chrome and Edge) or typing instead.
 
 ### `POST /api/intake/parse`
 
@@ -143,9 +153,12 @@ Response:
     "text": "Cisplatin 50 mg इंजेक्शन, दो वायल, Ameerpet के पास, कल सुबह 9 बजे तक, Ravi के नाम पे। सही है?",
     "language": "hi-IN",
     "display": "Cisplatin 50 mg injection, do vial, Ameerpet ke paas, kal subah 9 baje tak, Ravi ke naam pe. Sahi hai?"
-  }
+  },
+  "parser": "rules"
 }
 ```
+
+`parser` is `"rules"` for the built-in keyless parser (`app/core/intake_rules.py`, driven by `playbooks/medicine_hunt/intake_lexicon.yaml`) or `"llm"` when a model-based parser is configured. `readback` is `null` while anything is missing or a `clarify` question is open. `quantity` is `null` when the person did not say it (the hunt then searches for 1). Bare answers to a clarify question ("50 mg", "Ravi") are sent with `previous` set to the current request.
 
 Spoken text objects (`readback`, `clarify.question`, `summary.spoken`, `notify.updated.message`) all have the same shape: `text` is what TTS speaks (Devanagari for Hindi, Telugu script for Telugu), `display` is what the English UI shows (Hinglish in Latin script for Hindi) or `null` to show `text`. The web sends `text` (never `display`) to `/api/tts`.
 
@@ -161,7 +174,7 @@ With a clarify question:
 }
 ```
 
-Restricted medicine: `422 restricted_medicine`.
+Restricted medicine: `422 restricted_medicine` (`application/problem+json`) with two extra members: `medicine_id` and `spoken` (a spoken text object in the person's language: the medicine cannot be searched, ask the hospital pharmacy).
 
 ### `POST /api/tts`
 
@@ -170,6 +183,8 @@ Restricted medicine: `422 restricted_medicine`.
 ```
 
 Returns `audio/wav` (24 kHz for the browser). Max 500 characters. Header `X-Cache: hit` or `miss`.
+
+Without a Sarvam key (or until the server-side path is wired) this endpoint answers `503 tts_unavailable`, and the web page reads the result aloud with the browser's speech synthesis. When the browser has no voice for the language (Telugu is often missing), it reads the roman-script `display` text with an Indian English voice.
 
 ### `POST /api/hunts`
 
@@ -182,11 +197,13 @@ Headers: `Idempotency-Key` (recommended, any 8 to 64 chars), `X-Live-Code` (live
   "scenario": "found",
   "request": { "...": "Request object" },
   "include_simulated": false,
-  "callback_phone": null
+  "callback_phone": null,
+  "speed": 1
 }
 ```
 
-- `scenario` is required for `demo`, ignored for `live`.
+- `scenario` is required for `demo` unless `request.medicine.medicine_id` matches a recorded scenario, which then selects it. Ignored for `live`. A demo hunt always replays the scenario's own request, not the one sent.
+- `speed` (demo only, 0.25 to 8, default `DEMO_SPEED`) plays the recording faster; `event.at` timestamps advance at the same rate, so clients can read them as scenario time.
 - `include_simulated` (P1) makes a hybrid live hunt.
 - `callback_phone` (P1, live only) must be allowlisted.
 
@@ -261,7 +278,7 @@ Redaction: `requester_first_name` becomes its initial ("R."), `callback_phone` r
 
 ### `GET /api/shops?scenario=found`
 
-Demo shop list for the scenario (public view, no phones).
+Demo shop list for the scenario (public view, no phones): `{ "scenario": "found", "shops": [ Shop ] }`.
 
 ### Admin (Bearer `ADMIN_TOKEN`)
 

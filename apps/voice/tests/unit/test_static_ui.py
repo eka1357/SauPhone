@@ -1,0 +1,99 @@
+"""The keyless demo page: served by the app, self-contained, honest about being a demo."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import AsyncIterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+from httpx import ASGITransport, AsyncClient
+
+from app.main import STATIC_DIR, create_app
+from app.settings import Settings
+
+ASSETS = ("app.js", "reducer.js", "speech.js", "styles.css")
+ALLOWED_URLS = {"http://www.w3.org/2000/svg"}  # the SVG namespace inside the inline favicon
+
+
+def make_settings(tmp_path: Path, **overrides: Any) -> Settings:
+    values: dict[str, Any] = {
+        "_env_file": None,
+        "app_mode": "demo",
+        "live_dial_enabled": False,
+        "database_url": f"sqlite+aiosqlite:///{(tmp_path / 'test.db').as_posix()}",
+        "allowlist_path": str(tmp_path / "missing_allowlist.csv"),
+    }
+    values.update(overrides)
+    return Settings(**values)
+
+
+@pytest.fixture
+async def client(tmp_path: Path) -> AsyncIterator[AsyncClient]:
+    app = create_app(make_settings(tmp_path))
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http:
+        yield http
+    await app.state.hunts.shutdown()
+
+
+def read(name: str) -> str:
+    return (STATIC_DIR / name).read_text(encoding="utf-8")
+
+
+async def test_page_and_assets_are_served(client: AsyncClient) -> None:
+    page = await client.get("/")
+    assert page.status_code == 200
+    assert page.headers["content-type"].startswith("text/html")
+    assert "Sau Phone" in page.text
+    assert '<script type="module" src="app.js">' in page.text
+
+    for name in ASSETS:
+        response = await client.get(f"/{name}")
+        assert response.status_code == 200, name
+        expected = "text/css" if name.endswith(".css") else "javascript"
+        assert expected in response.headers["content-type"], name
+
+
+async def test_api_routes_still_win_over_the_static_mount(client: AsyncClient) -> None:
+    assert (await client.get("/healthz")).json() == {"status": "ok"}
+    config = (await client.get("/api/config")).json()
+    assert config["mode"] == "demo"
+    assert {s["id"] for s in config["demo_scenarios"]} == {"found", "not_found"}
+    missing = await client.get("/api/does-not-exist")
+    assert missing.status_code == 404
+
+
+def test_every_element_id_used_by_the_script_exists_in_the_page() -> None:
+    html = read("index.html")
+    used = set(re.findall(r'\$\("([A-Za-z0-9_-]+)"\)', read("app.js")))
+    declared = set(re.findall(r'\bid="([A-Za-z0-9_-]+)"', html))
+    assert used, "no element ids found; the pattern in this test is out of date"
+    assert used <= declared, f"ids missing from index.html: {sorted(used - declared)}"
+
+
+def test_page_is_self_contained() -> None:
+    """No CDN, font or script from another host: it must work offline inside one container."""
+    for name in ("index.html", *ASSETS):
+        urls = set(re.findall(r"https?://[^\s\"'<>)]+", read(name)))
+        assert urls <= ALLOWED_URLS, f"{name} reaches out to {sorted(urls - ALLOWED_URLS)}"
+
+
+def test_page_says_it_is_a_demo() -> None:
+    """INV-8: demo mode and simulated shops are always labelled."""
+    html = read("index.html")
+    assert "Demo mode" in html and "simulated" in html
+    assert "Simulated" in read("app.js")
+
+
+def test_no_em_dashes_in_user_facing_copy() -> None:
+    for name in ("index.html", "app.js"):
+        assert "—" not in read(name), f"em dash in {name}"
+
+
+def test_page_never_builds_html_from_strings() -> None:
+    """Captions and names are shown as text nodes; innerHTML would turn them into markup."""
+    script = read("app.js") + read("speech.js") + read("reducer.js")
+    assert "innerHTML" not in script
+    assert "insertAdjacentHTML" not in script
+    assert "document.write" not in script
