@@ -11,16 +11,27 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from loguru import logger
 from starlette.websockets import WebSocketDisconnect
 
-import app.api.vobiz_webhooks as vobiz_webhooks
 from app.main import create_app
 from app.settings import Settings
 from app.telephony.vobiz_provider import sign_call_id
+from app.voice import context as voice_context
+from app.voice import pipeline as voice_pipeline
 
 PUBLIC_BASE = "https://spike-tunnel.trycloudflare.com"
 AUTH_TOKEN = "vobiz-webhook-secret-token"
 APP_SECRET = "sau-phone-app-secret"
+
+_START_EVENT = {
+    "event": "start",
+    "start": {
+        "streamId": "stream-123",
+        "callId": "vobiz-call-999",
+        "mediaFormat": {"encoding": "audio/x-mulaw", "sampleRate": 8000},
+    },
+}
 
 
 def _v3_headers(path: str, nonce: str = "nonce-123") -> dict[str, str]:
@@ -49,19 +60,20 @@ def _v2_headers(path: str, nonce: str = "nonce-456") -> dict[str, str]:
     }
 
 
-def _make_client(tmp_path: Path) -> TestClient:
-    settings = Settings(
-        _env_file=None,
-        app_mode="demo",
-        live_dial_enabled=False,
-        app_secret=APP_SECRET,
-        public_base_url=f"{PUBLIC_BASE}/",
-        vobiz_auth_id="MA_TEST",
-        vobiz_auth_token=AUTH_TOKEN,
-        vobiz_from_number="+918064264631",
-        allowlist_path=str(tmp_path / "missing.csv"),
-        database_url=f"sqlite+aiosqlite:///{(tmp_path / 'test.db').as_posix()}",
-    )
+def _make_client(tmp_path: Path, **overrides: object) -> TestClient:
+    base: dict[str, object] = {
+        "app_mode": "demo",
+        "live_dial_enabled": False,
+        "app_secret": APP_SECRET,
+        "public_base_url": f"{PUBLIC_BASE}/",
+        "vobiz_auth_id": "MA_TEST",
+        "vobiz_auth_token": AUTH_TOKEN,
+        "vobiz_from_number": "+918064264631",
+        "allowlist_path": str(tmp_path / "missing.csv"),
+        "database_url": f"sqlite+aiosqlite:///{(tmp_path / 'test.db').as_posix()}",
+    }
+    base.update(overrides)
+    settings = Settings(_env_file=None, **base)  # type: ignore[arg-type]
     return TestClient(create_app(settings))
 
 
@@ -169,41 +181,93 @@ def test_vobiz_media_ws_closes_1008_on_invalid_sig(tmp_path: Path) -> None:
     assert exc_info.value.code == 1008
 
 
-def test_vobiz_media_ws_parses_start_and_runs_echo(
+def test_vobiz_media_ws_closes_1011_in_demo_mode(tmp_path: Path) -> None:
+    client = _make_client(tmp_path, app_mode="demo", sarvam_api_key="fake-key")
+    call_id = "01DEMOCALL"
+    sig = sign_call_id(APP_SECRET, call_id)
+    with (
+        client.websocket_connect(f"/vobiz/media?call_id={call_id}&sig={sig}") as ws,
+        pytest.raises(WebSocketDisconnect) as exc_info,
+    ):
+        ws.send_text(json.dumps(_START_EVENT))
+        ws.receive_text()
+    assert exc_info.value.code == 1011
+
+
+def test_vobiz_media_ws_closes_1011_when_sarvam_key_missing(tmp_path: Path) -> None:
+    client = _make_client(tmp_path, app_mode="live", sarvam_api_key="")
+    call_id = "01NOKEYCALL"
+    sig = sign_call_id(APP_SECRET, call_id)
+    with (
+        client.websocket_connect(f"/vobiz/media?call_id={call_id}&sig={sig}") as ws,
+        pytest.raises(WebSocketDisconnect) as exc_info,
+    ):
+        ws.send_text(json.dumps(_START_EVENT))
+        ws.receive_text()
+    assert exc_info.value.code == 1011
+
+
+def test_vobiz_media_ws_closes_1011_when_voice_missing(tmp_path: Path) -> None:
+    client = _make_client(
+        tmp_path,
+        app_mode="live",
+        sarvam_api_key="fake-sarvam-key",
+        sarvam_tts_voice_hi="",
+    )
+    call_id = "01NOVOICECALL"
+    sig = sign_call_id(APP_SECRET, call_id)
+    with (
+        client.websocket_connect(f"/vobiz/media?call_id={call_id}&sig={sig}") as ws,
+        pytest.raises(WebSocketDisconnect) as exc_info,
+    ):
+        ws.send_text(json.dumps(_START_EVENT))
+        ws.receive_text()
+    assert exc_info.value.code == 1011
+
+
+def test_vobiz_media_ws_uses_test_context_when_unregistered(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    voice_context.clear_call_contexts()
     captured: dict[str, Any] = {}
+    logs: list[str] = []
+    sink_id = logger.add(lambda msg: logs.append(str(msg)), level="INFO")
 
-    async def _fake_echo(
+    async def _fake_live_call(
         websocket: Any,
         *,
         call_id: str,
         start: dict[str, object],
         settings: Settings,
-        duration_s: float = 15.0,
+        context: voice_context.CallContext,
+        on_caption: Any = None,
     ) -> None:
+        del settings, on_caption
         captured["call_id"] = call_id
         captured["start"] = start
+        captured["context"] = context
         await websocket.close(code=1000)
 
-    monkeypatch.setattr(vobiz_webhooks, "run_echo_media_session", _fake_echo)
+    monkeypatch.setattr(voice_pipeline, "run_live_call", _fake_live_call)
 
-    client = _make_client(tmp_path)
-    call_id = "01ECHOCALL"
+    client = _make_client(
+        tmp_path,
+        app_mode="live",
+        sarvam_api_key="fake-sarvam-key",
+        sarvam_tts_voice_hi="aparna_hi_customer",
+    )
+    call_id = "01LIVECALL"
     sig = sign_call_id(APP_SECRET, call_id)
-    start_event = {
-        "event": "start",
-        "start": {
-            "streamId": "stream-123",
-            "callId": "vobiz-call-999",
-            "mediaFormat": {"encoding": "audio/x-mulaw", "sampleRate": 8000},
-        },
-    }
-    with client.websocket_connect(f"/vobiz/media?call_id={call_id}&sig={sig}") as ws:
-        ws.send_text(json.dumps(start_event))
-        with pytest.raises(WebSocketDisconnect) as exc_info:
+    try:
+        with (
+            client.websocket_connect(f"/vobiz/media?call_id={call_id}&sig={sig}") as ws,
+            pytest.raises(WebSocketDisconnect) as exc_info,
+        ):
+            ws.send_text(json.dumps(_START_EVENT))
             ws.receive_text()
+    finally:
+        logger.remove(sink_id)
 
     assert exc_info.value.code == 1000
     assert captured["call_id"] == call_id
@@ -213,3 +277,72 @@ def test_vobiz_media_ws_parses_start_and_runs_echo(
         "encoding": "audio/x-mulaw",
         "sample_rate": 8000,
     }
+    ctx: voice_context.CallContext = captured["context"]
+    assert ctx.shop_name == "Sai Medicals"
+    assert ctx.shop_area == "Ameerpet"
+    assert ctx.medicine_display == "Cisplatin"
+    assert ctx.strength == "50 mg"
+    assert ctx.quantity == 2
+    assert ctx.unit == "vial"
+    assert ctx.first_name == "Ravi"
+    assert ctx.language == "hi-IN"
+    assert any("call_context=test" in line for line in logs)
+
+
+def test_vobiz_media_ws_uses_registered_context(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    voice_context.clear_call_contexts()
+    custom_ctx = voice_context.CallContext(
+        shop_name="Arogya Pharmacy",
+        shop_area="Begumpet",
+        language="en-IN",
+        medicine_display="Carboplatin",
+        strength="150 mg",
+        form="injection",
+        quantity=1,
+        unit="vial",
+        first_name="Meera",
+        needed_by_spoken="today evening",
+        seconds_left=90,
+    )
+    call_id = "01REGCTX"
+    voice_context.register_call_context(call_id, custom_ctx)
+    captured: dict[str, Any] = {}
+
+    async def _fake_live_call(
+        websocket: Any,
+        *,
+        call_id: str,
+        start: dict[str, object],
+        settings: Settings,
+        context: voice_context.CallContext,
+        on_caption: Any = None,
+    ) -> None:
+        del start, settings, on_caption
+        captured["call_id"] = call_id
+        captured["context"] = context
+        await websocket.close(code=1000)
+
+    monkeypatch.setattr(voice_pipeline, "run_live_call", _fake_live_call)
+
+    client = _make_client(
+        tmp_path,
+        app_mode="live",
+        sarvam_api_key="fake-sarvam-key",
+        sarvam_tts_voice="simran_en_customer",
+    )
+    sig = sign_call_id(APP_SECRET, call_id)
+    try:
+        with (
+            client.websocket_connect(f"/vobiz/media?call_id={call_id}&sig={sig}") as ws,
+            pytest.raises(WebSocketDisconnect) as exc_info,
+        ):
+            ws.send_text(json.dumps(_START_EVENT))
+            ws.receive_text()
+    finally:
+        voice_context.clear_call_contexts()
+
+    assert exc_info.value.code == 1000
+    assert captured["context"] == custom_ctx
