@@ -119,6 +119,8 @@ GitHub Actions runs the same checks on every push (`.github/workflows/ci.yml`), 
 
 Off in the Docker image on purpose. The pieces that exist: the Vobiz provider (`app/telephony/vobiz_provider.py`), the dial guard, signed webhook callbacks (`app/api/vobiz_webhooks.py`), the live Pipecat and Sarvam conversation pipeline (`app/voice/pipeline.py`, wired to `WS /vobiz/media`), and `app/tools/dial_test.py` for one supervised test call to your own allowlisted number. Real calls need `APP_MODE=live`, `LIVE_DIAL_ENABLED=true`, Vobiz credentials, `SARVAM_API_KEY`, a Bulbul v4-flash voice for the call language (`SARVAM_TTS_VOICE_HI`, `SARVAM_TTS_VOICE_TE`, or `SARVAM_TTS_VOICE`), a public `PUBLIC_BASE_URL` and consenting numbers in `data/allowlist.csv` (gitignored; format in `data/allowlist.example.csv`). Read [SECURITY.md](SECURITY.md) and [docs/SETUP_ACCOUNTS.md](docs/SETUP_ACCOUNTS.md) first. The first real test call (29 Nov 2026, to our own phone) ran the whole conversation end to end. Wiring live calls into the parallel hunt orchestrator is the next milestone.
 
+Set `LIVE_ACCESS_CODE` in `.env` whenever the tunnel is running, and open the page with `?code=<LIVE_ACCESS_CODE>` so only your browser can start a live hunt.
+
 ## Third-party dependencies
 
 | Dependency | Used for | In the demo image |

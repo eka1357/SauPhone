@@ -263,6 +263,7 @@ const app = {
   spokeResult: false,
   announced: new Set(),
   replay: false,
+  liveCode: "",
 };
 
 let recognizer = null;
@@ -735,10 +736,12 @@ async function startHunt() {
   ui.startBtn.disabled = true;
   const hybrid = isHybridScenario(scenario);
   app.speed = hybrid ? 1 : Number(ui.speedSel.value) || 1;
+  const headers = { "Idempotency-Key": uid() };
+  if (hybrid && app.liveCode) headers["X-Live-Code"] = app.liveCode;
   try {
     const created = await api("/api/hunts", {
       method: "POST",
-      headers: { "Idempotency-Key": uid() },
+      headers,
       body: {
         playbook: "medicine_hunt",
         mode: hybrid ? "live" : "demo",
@@ -1374,6 +1377,7 @@ async function init() {
   bindEvents();
   setLang("hi-IN");
   const params = new URLSearchParams(window.location.search);
+  app.liveCode = (params.get("code") || "").trim();
   const speed = Math.min(8, Math.max(0.25, Number(params.get("speed")) || 1));
   try {
     app.config = await api("/api/config");

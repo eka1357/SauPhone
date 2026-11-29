@@ -44,7 +44,29 @@ DAY_SECONDS = 24 * 3600
 
 HYBRID_SCENARIO_ID = "found"
 HYBRID_REPLACED_SHOP_ID = "demo-sai-medicals"
+HYBRID_NO_ANSWER_AT_MS = 22000
 _VALID_LANGUAGES = frozenset({"hi-IN", "te-IN", "en-IN"})
+
+
+def _script_ends_in_stock(scripted: Mapping[str, Any]) -> bool:
+    """True when a scripted demo call's final record step reports in_stock == 'yes'."""
+    last_record: Mapping[str, Any] | None = None
+    for step in scripted.get("steps", []):
+        if isinstance(step, Mapping) and step.get("type") == "record":
+            rec = step.get("record")
+            if isinstance(rec, Mapping):
+                last_record = rec
+    return bool(last_record and last_record.get("in_stock") == "yes")
+
+
+def _hybrid_no_answer_steps(dial_at_ms: int) -> list[dict[str, Any]]:
+    """Build a ringing -> no_answer timeline (at 22 s, like demo-sri-balaji)."""
+    ring_at = max(0, int(dial_at_ms))
+    end_at = max(HYBRID_NO_ANSWER_AT_MS, ring_at + 1000)
+    return [
+        {"at_ms": ring_at, "type": "status", "status": "ringing"},
+        {"at_ms": end_at, "type": "end", "end_reason": "no_answer", "status": "no_answer"},
+    ]
 
 
 class CreateHuntBody(BaseModel):
@@ -293,14 +315,21 @@ def build_hybrid_run(
             call = CallState(id=new_id(), seq=index, shop=shop, worker="demo", language=language)
             run.calls.append(call)
             stop_text = renderer.template("agent", "early_stop", language)
-            on_stop = scripted.get("on_stop")
+            if _script_ends_in_stock(scripted):
+                steps = _hybrid_no_answer_steps(int(scripted.get("dial_at_ms") or 0))
+                on_stop = None
+                verifier = None
+            else:
+                steps = scripted["steps"]
+                on_stop = scripted.get("on_stop")
+                verifier = scripted.get("verifier")
             workers.append(
                 DemoCallWorker(
                     call_id=call.id,
                     seq=index,
-                    steps=scripted["steps"],
+                    steps=steps,
                     on_stop=on_stop,
-                    verifier=scripted.get("verifier"),
+                    verifier=verifier,
                     hooks=orchestrator,
                     clock=clock,
                     interrupt=call.interrupt,

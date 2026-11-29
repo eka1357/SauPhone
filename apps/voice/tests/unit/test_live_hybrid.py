@@ -31,7 +31,7 @@ from pipecat.services.llm_service import FunctionCallParams
 from pipecat.workers.runner import WorkerRunner
 from starlette.websockets import WebSocketDisconnect
 
-from app.core.clock import RealClock
+from app.core.clock import RealClock, VirtualClock
 from app.core.dial_guard import DialCounters, ShopRecord
 from app.core.hunt import CallState as HuntCallState
 from app.core.hunt import HuntRun
@@ -43,11 +43,12 @@ from app.core.states import (
     CALL_NEEDS_CHECK,
     CALL_NO_ANSWER,
     CALL_STOPPED,
+    HUNT_EXHAUSTED,
     HUNT_FOUND,
 )
 from app.core.verify_rules import decide
 from app.main import STATIC_DIR, create_app
-from app.services.hunts import HuntManager
+from app.services.hunts import HuntManager, build_hybrid_run
 from app.settings import REPO_ROOT, Settings
 from app.telephony.vobiz_provider import sign_call_id
 from app.voice import context as voice_context
@@ -1049,6 +1050,15 @@ async def test_hybrid_live_access_code_and_restricted_medicine_guards(tmp_path: 
         assert bad.status_code == 403
         assert bad.json()["code"] == "live_code_invalid"
 
+        # Wrong X-Live-Code -> 403
+        wrong = await http.post(
+            "/api/hunts",
+            headers={"X-Live-Code": "wrong-code"},
+            json={"mode": "live", "scenario": "found"},
+        )
+        assert wrong.status_code == 403
+        assert wrong.json()["code"] == "live_code_invalid"
+
         # Restricted medicine -> 422 (INV-7)
         restricted = await http.post(
             "/api/hunts",
@@ -1066,7 +1076,168 @@ async def test_hybrid_live_access_code_and_restricted_medicine_guards(tmp_path: 
         assert restricted.json()["code"] == "restricted_medicine"
         assert provider.placed == []
 
+        # Matching X-Live-Code -> 201
+        ok = await http.post(
+            "/api/hunts",
+            headers={"X-Live-Code": "secret-stage-code"},
+            json={"mode": "live", "scenario": "found", "request": _sample_request()},
+        )
+        assert ok.status_code == 201, ok.text
+
     await app.state.hunts.shutdown()
+
+
+async def test_hybrid_simulated_shops_cannot_confirm_or_early_stop_live_call(
+    tmp_path: Path,
+) -> None:
+    """In hybrid mode, no simulated shop may confirm or early-stop the real call."""
+    settings = _live_settings(tmp_path, call_ring_timeout_s=60, call_max_duration_s=90)
+    playbook = load_playbook(REPO_ROOT / "playbooks")
+    # Even with quantity=1, Gupta Medical must NOT confirm or early-stop the live call.
+    req = _sample_request()
+    req["quantity"] = 1
+
+    # Case 1: all 7 simulated calls finish while the live call is still active, then live says no.
+    clock = VirtualClock(start_wall=OPEN_WINDOW_IST)
+    provider = _FakeProvider()
+    run, orch, workers = build_hybrid_run(
+        playbook,
+        live_shop=_live_shop(),
+        settings=settings,
+        request=req,
+        clock=clock,
+        dial_counters=DialCounters(),
+        now_fn=lambda: OPEN_WINDOW_IST,
+        provider=provider,  # type: ignore[arg-type]
+    )
+
+    live_call = next(c for c in run.calls if c.worker == "live")
+    demo_calls = [c for c in run.calls if c.worker == "demo"]
+    gupta_call = next(c for c in demo_calls if c.shop["id"] == "demo-gupta-medical")
+
+    await orch.start(workers)
+    await asyncio.sleep(0.03)
+    live_worker = get_live_worker(live_call.id)
+    assert live_worker is not None
+
+    # Move live call into talking and keep it open past every simulated call's end (> 40 s).
+    release_live = asyncio.Event()
+
+    async def _slow_no_stock(ws: Any, **kwargs: Any) -> CallMetricsReport:
+        del ws
+        await release_live.wait()
+        await kwargs["on_caption"]("user", "नहीं है।")
+        await kwargs["on_record"](
+            {"in_stock": "no", "hold_agreed": "unknown", "readback_confirmed": False}
+        )
+        return CallMetricsReport(call_id=kwargs["call_id"], end_reason="no_stock")
+
+    await live_worker.on_ring(vobiz_call_uuid="v-live")
+    media_task = asyncio.create_task(
+        live_worker.on_media_start(
+            _FakeWebsocket(),
+            _START_EVENT["start"],  # type: ignore[arg-type]
+            run_live_call_fn=_slow_no_stock,
+        )
+    )
+    await asyncio.sleep(0.02)
+
+    # Advance the VirtualClock through every simulated call (past Gupta's old 33.5 s confirm time).
+    await clock.run_until_idle(limit_ms=60_000.0)
+    await asyncio.sleep(0.02)
+
+    # Every simulated shop finished without confirming, Gupta ended no_answer, live was NOT stopped.
+    assert all(c.terminal for c in demo_calls)
+    assert gupta_call.status == CALL_NO_ANSWER
+    assert gupta_call.end_reason == "no_answer"
+    assert not any(c.status in (CALL_CONFIRMED, "available") for c in demo_calls)
+    assert run.held_quantity == 0
+    assert run.status == "dialing"
+    assert live_call.status == "talking"
+    assert live_call.interrupt.is_set() is False
+
+    # Now let the live call finish with no stock -> hunt must be exhausted (not found).
+    release_live.set()
+    await asyncio.wait_for(media_task, timeout=2.0)
+    await clock.run_until_idle(limit_ms=65_000.0)
+    await asyncio.sleep(0.02)
+    assert run.status == HUNT_EXHAUSTED
+    assert run.held_quantity == 0
+    assert run.winner_call_id is None
+
+    for task in run.tasks:
+        task.cancel()
+    await asyncio.gather(*run.tasks, return_exceptions=True)
+
+    # Case 2: only the live call affirming read-back turns the hybrid hunt into found.
+    clear_live_workers()
+    voice_context.clear_call_contexts()
+    clock2 = VirtualClock(start_wall=OPEN_WINDOW_IST)
+    run2, orch2, workers2 = build_hybrid_run(
+        playbook,
+        live_shop=_live_shop(),
+        settings=settings,
+        request=req,
+        clock=clock2,
+        dial_counters=DialCounters(),
+        now_fn=lambda: OPEN_WINDOW_IST,
+        provider=_FakeProvider(),  # type: ignore[arg-type]
+    )
+    live_call2 = next(c for c in run2.calls if c.worker == "live")
+    await orch2.start(workers2)
+    await asyncio.sleep(0.03)
+    live_worker2 = get_live_worker(live_call2.id)
+    assert live_worker2 is not None
+
+    readback_line = (
+        "तो Cisplatin 50 mg, एक वायल, 420 रुपये एक, Ananya के नाम पर, कल सुबह 9 बजे तक। सही है?"
+    )
+    release_live2 = asyncio.Event()
+
+    async def _slow_confirm(ws: Any, **kwargs: Any) -> CallMetricsReport:
+        del ws
+        await release_live2.wait()
+        await kwargs["on_caption"]("agent", readback_line)
+        await kwargs["on_caption"]("user", "हाँ जी, सही है।")
+        await kwargs["on_record"](
+            {
+                "in_stock": "yes",
+                "hold_agreed": "yes",
+                "quantity_available": 1,
+                "unit": "vial",
+                "price_inr": 420,
+                "price_basis": "per_unit",
+                "hold_quantity": 1,
+                "hold_until_text": "कल सुबह 9 बजे तक",
+                "readback_text": readback_line,
+                "readback_confirmed": True,
+            }
+        )
+        return CallMetricsReport(call_id=kwargs["call_id"], end_reason="done")
+
+    await live_worker2.on_ring(vobiz_call_uuid="v-live-2")
+    media_task2 = asyncio.create_task(
+        live_worker2.on_media_start(
+            _FakeWebsocket(),
+            _START_EVENT["start"],  # type: ignore[arg-type]
+            run_live_call_fn=_slow_confirm,
+        )
+    )
+    await clock2.run_until_idle(limit_ms=60_000.0)
+    assert run2.status == "dialing" and live_call2.interrupt.is_set() is False
+
+    release_live2.set()
+    await asyncio.wait_for(media_task2, timeout=2.0)
+    await clock2.run_until_idle(limit_ms=65_000.0)
+    await asyncio.sleep(0.02)
+
+    assert run2.status == HUNT_FOUND
+    assert run2.winner_call_id == live_call2.id
+    assert live_call2.status == CALL_CONFIRMED
+
+    for task in run2.tasks:
+        task.cancel()
+    await asyncio.gather(*run2.tasks, return_exceptions=True)
 
 
 # ---------------------------------------------------------------------------
@@ -1227,14 +1398,24 @@ def test_reason_mappers_cover_contract_values() -> None:
 def test_static_ui_includes_real_call_and_hybrid_honesty_copy() -> None:
     app_js = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
     styles_css = (STATIC_DIR / "styles.css").read_text(encoding="utf-8")
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     assert "REAL CALL" in app_js
     assert (
         "7 shops are simulated and 1 is a real call to a volunteer who agreed to test calls"
         in app_js
     )
+    assert 'params.get("code")' in app_js
+    assert 'headers["X-Live-Code"]' in app_js
     assert ".real {" in styles_css
     assert ".honesty.honesty-live" in styles_css
     assert "—" not in app_js
+    assert "LIVE_ACCESS_CODE" in readme and "tunnel" in readme
+
+    # INV-5: ?code= query param and X-Live-Code header values must be redacted in logs
+    from app.services.logging import redact_text
+
+    assert "my-super-secret-code" not in redact_text("GET /?code=my-super-secret-code HTTP/1.1")
+    assert "my-super-secret-code" not in redact_text("X-Live-Code: my-super-secret-code")
 
 
 async def test_live_worker_remote_hangup_while_talking_reports_hung_up(tmp_path: Path) -> None:

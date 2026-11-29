@@ -11,7 +11,7 @@ from loguru import logger
 
 _PHONE_RE = re.compile(r"\+(\d{1,3})(\d{4,10})(\d{4})\b")
 _SECRET_KV_RE = re.compile(
-    r"(?i)\b(token|authorization|sig|api[_-]?key|auth[_-]?token|secret)\s*([=:])\s*([^\s,&\"']+)"
+    r"(?i)(?:\b(token|authorization|sig|api[_-]?key|auth[_-]?token|secret|x-live-code)\s*([=:])|([?&]code)(=))\s*([^\s,&\"']+)"
 )
 
 
@@ -32,8 +32,13 @@ def redact_text(text: str) -> str:
     def _mask_match(match: re.Match[str]) -> str:
         return f"+{match.group(1)}{'*' * len(match.group(2))}{match.group(3)}"
 
+    def _redact_secret(match: re.Match[str]) -> str:
+        key = match.group(1) or match.group(3) or ""
+        sep = match.group(2) or match.group(4) or "="
+        return f"{key}{sep}[REDACTED]"
+
     redacted = _PHONE_RE.sub(_mask_match, text)
-    redacted = _SECRET_KV_RE.sub(r"\1\2[REDACTED]", redacted)
+    redacted = _SECRET_KV_RE.sub(_redact_secret, redacted)
     return redacted
 
 
