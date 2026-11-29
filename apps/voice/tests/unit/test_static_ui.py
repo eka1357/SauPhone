@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import mimetypes
 import re
 from collections.abc import AsyncIterator
 from pathlib import Path
@@ -53,6 +54,20 @@ async def test_page_and_assets_are_served(client: AsyncClient) -> None:
         assert response.status_code == 200, name
         expected = "text/css" if name.endswith(".css") else "javascript"
         assert expected in response.headers["content-type"], name
+
+
+async def test_file_types_survive_a_bad_windows_registry(tmp_path: Path) -> None:
+    """A Windows registry can map .js and .css to text/plain; the page must still load."""
+    mimetypes.add_type("text/plain", ".js")
+    mimetypes.add_type("text/plain", ".css")
+    app = create_app(make_settings(tmp_path))
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http:
+        assert "javascript" in (await http.get("/app.js")).headers["content-type"]
+        assert (await http.get("/styles.css")).headers["content-type"].startswith("text/css")
+        font = await http.get("/fonts/instrument-serif-latin-400-normal.woff2")
+        assert font.status_code == 200
+        assert font.headers["content-type"] == "font/woff2"
+    await app.state.hunts.shutdown()
 
 
 async def test_api_routes_still_win_over_the_static_mount(client: AsyncClient) -> None:

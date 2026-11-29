@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import mimetypes
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -24,6 +25,18 @@ from app.services.logging import configure_logging
 from app.settings import Settings
 
 STATIC_DIR = Path(__file__).parent / "static"
+
+
+def _pin_static_types() -> None:
+    """Pin the file types the page needs, so it renders the same on every OS.
+
+    Windows reads file types from the registry, where .js is sometimes "text/plain", and browsers
+    then refuse to run the page's ES modules.
+    """
+    mimetypes.add_type("text/javascript", ".js")
+    mimetypes.add_type("text/javascript", ".mjs")
+    mimetypes.add_type("text/css", ".css")
+    mimetypes.add_type("font/woff2", ".woff2")
 
 
 def _load_allowlist_count(settings: Settings) -> int:
@@ -115,5 +128,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # The demo page is served by the same process so one container is the whole product.
     # Mounted last: every API route above takes precedence.
     if (STATIC_DIR / "index.html").exists():
+        _pin_static_types()
         app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="web")
     return app
