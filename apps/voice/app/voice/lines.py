@@ -43,3 +43,10 @@ def idle_check_for(ctx: CallContext, *, playbooks_dir: Path | None = None) -> st
     renderer = _renderer_for(ctx, playbooks_dir)
     template = renderer.template("agent", "line_wait_check", ctx.language)
     return render_template_strict(template, {})
+
+
+def early_stop_for(ctx: CallContext, *, playbooks_dir: Path | None = None) -> str:
+    """Render fixed agent.early_stop courtesy line for the call language."""
+    renderer = _renderer_for(ctx, playbooks_dir)
+    template = renderer.template("agent", "early_stop", ctx.language)
+    return render_template_strict(template, {})

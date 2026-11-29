@@ -20,6 +20,7 @@ const ui = {
   notice: $("notice"),
   announcer: $("announcer"),
   modeBadge: $("modeBadge"),
+  honesty: $("honesty"),
   ask: $("ask"),
   micBtn: $("micBtn"),
   micHint: $("micHint"),
@@ -293,10 +294,27 @@ function scrollTo(node) {
 // ---------------------------------------------------------------------------------------------
 // Step 1: ask (type, speak or dictate with Wispr Flow)
 
+function isHybridLive() {
+  return Boolean(app.config && app.config.hybrid_live);
+}
+
+function isHybridScenario(scenario) {
+  return Boolean(isHybridLive() && scenario && scenario.id === "found");
+}
+
 function renderConfig() {
   const { mode } = app.config;
-  ui.modeBadge.textContent = mode === "live" ? "LIVE READY" : "DEMO MODE";
-  ui.modeBadge.className = `badge ${mode === "live" ? "badge-live" : "badge-demo"}`;
+  const hybrid = isHybridLive();
+  ui.modeBadge.textContent = hybrid ? "LIVE CALL (1 OF 8)" : mode === "live" ? "LIVE READY" : "DEMO MODE";
+  ui.modeBadge.className = `badge ${hybrid || mode === "live" ? "badge-live" : "badge-demo"}`;
+  if (hybrid) {
+    ui.modeBadge.title = "7 simulated shops and 1 real call to a volunteer";
+    ui.honesty.classList.add("honesty-live");
+    ui.honesty.replaceChildren(
+      h("strong", {}, "Hybrid live mode. "),
+      "7 shops are simulated and 1 is a real call to a volunteer who agreed to test calls. Nothing here is a real medicine stock.",
+    );
+  }
   renderSamples();
   if (!support.recognition) {
     ui.micBtn.disabled = true;
@@ -550,6 +568,7 @@ function renderDemoLimit(result) {
     return;
   }
   if (!scenario) {
+    ui.speedSel.disabled = false;
     const names = app.config.demo_scenarios
       .map((s) => s.request && s.request.medicine && s.request.medicine.display)
       .filter(Boolean);
@@ -559,6 +578,14 @@ function renderDemoLimit(result) {
       "Sarvam and Vobiz keys (see the README).";
     return;
   }
+  if (isHybridScenario(scenario)) {
+    ui.speedSel.value = "1";
+    ui.speedSel.disabled = true;
+    ui.demoLimit.textContent =
+      "Hybrid live mode: 7 shops are simulated and 1 (Sai Medicals) places a real call to a volunteer who agreed to test calls using your request above.";
+    return;
+  }
+  ui.speedSel.disabled = false;
   const recorded = scenario.request;
   if (!recorded) {
     ui.demoLimit.textContent =
@@ -706,17 +733,18 @@ async function startHunt() {
   stopSpeaking();
   clearNotice();
   ui.startBtn.disabled = true;
-  app.speed = Number(ui.speedSel.value) || 1;
+  const hybrid = isHybridScenario(scenario);
+  app.speed = hybrid ? 1 : Number(ui.speedSel.value) || 1;
   try {
     const created = await api("/api/hunts", {
       method: "POST",
       headers: { "Idempotency-Key": uid() },
       body: {
         playbook: "medicine_hunt",
-        mode: "demo",
+        mode: hybrid ? "live" : "demo",
         scenario: scenario.id,
         request: app.request,
-        speed: app.speed,
+        ...(hybrid ? { include_simulated: true } : { speed: app.speed }),
       },
     });
     app.hunt = { id: created.hunt_id, token: created.view_token, shareId: created.share_id };
@@ -851,7 +879,9 @@ function renderHead(state) {
 
   const note = app.replay
     ? "Replay of a recorded demo search."
-    : `Recorded demo, played at ${app.speed}x.`;
+    : hunt.mode === "live"
+      ? "Hybrid live search: 7 simulated shops and 1 real call."
+      : `Recorded demo, played at ${app.speed}x.`;
   ui.huntSub.textContent = `${requestLine(hunt.request)}. ${note}`;
   if (done) ui.cancelBtn.hidden = true;
 
@@ -904,9 +934,11 @@ function createTile(call) {
         {},
         h("h3", {}, shop.name, langChip),
         h("p", { class: "where" }, shop.address || shop.area || ""),
-        shop.is_demo
-          ? h("span", { class: "sim", title: "This shop and its voice are a simulation" }, "Simulated")
-          : null,
+        call.worker === "live"
+          ? h("span", { class: "real", title: "Real phone call to a volunteer who agreed to test calls" }, "REAL CALL")
+          : shop.is_demo
+            ? h("span", { class: "sim", title: "This shop and its voice are a simulation" }, "Simulated")
+            : null,
       ),
       pill,
     ),
@@ -1144,7 +1176,15 @@ function resultExtra(state) {
   if (notify && notify.status === "sent") {
     lines.push(h("p", {}, "Report sent to this browser."));
   }
-  lines.push(h("p", { class: "hint" }, "Prices and stock are what each shop said on the call. The demo shops are simulated."));
+  lines.push(
+    h(
+      "p",
+      { class: "hint" },
+      hunt.mode === "live"
+        ? "Prices and stock are what each shop said on the call. 7 shops are simulated and 1 is a real call to a volunteer."
+        : "Prices and stock are what each shop said on the call. The demo shops are simulated.",
+    ),
+  );
   return lines;
 }
 

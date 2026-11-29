@@ -77,6 +77,7 @@ class PublicConfigResponse(BaseModel):
     mode: str
     live_available: bool
     live_reasons: list[str]
+    hybrid_live: bool = False
     limits: LimitsConfig
     call_window: CallWindowConfig
     languages: list[str]
@@ -196,11 +197,16 @@ async def api_config(request: Request) -> PublicConfigResponse:
     reasons = settings.live_reasons(allowlist_count=allowlist_count)
     playbooks, demo_scenarios, languages = load_playbook_metadata(settings.playbooks_dir)
     window_open = settings.is_call_window_open()
+    manager = getattr(request.app.state, "hunts", None)
+    hybrid_shop, _ = (
+        manager.evaluate_hybrid_live() if manager is not None else (None, "unavailable")
+    )
 
     return PublicConfigResponse(
         mode=settings.app_mode,
         live_available=len(reasons) == 0,
         live_reasons=reasons,
+        hybrid_live=hybrid_shop is not None,
         limits=LimitsConfig(
             max_parallel_calls=settings.max_parallel_calls,
             call_max_duration_s=settings.call_max_duration_s,

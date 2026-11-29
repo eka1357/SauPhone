@@ -37,12 +37,16 @@ async def create_hunt(
     body: CreateHuntBody,
     request: Request,
     idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+    live_code: Annotated[str | None, Header(alias="X-Live-Code")] = None,
 ) -> dict[str, Any]:
-    """Start a hunt. Demo hunts replay a recorded scenario; live hunts need keys."""
+    """Start a hunt. Demo hunts replay a recorded scenario; live hunts need keys and guards."""
     if idempotency_key is not None and not 8 <= len(idempotency_key) <= 64:
         raise ApiError(400, "invalid_request", "Invalid Idempotency-Key", "Use 8 to 64 characters.")
     return await manager_of(request).create(
-        body, client_ip=client_ip(request), idempotency_key=idempotency_key
+        body,
+        client_ip=client_ip(request),
+        idempotency_key=idempotency_key,
+        live_code=live_code,
     )
 
 

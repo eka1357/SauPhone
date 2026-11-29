@@ -279,3 +279,6 @@ textarea:focus, input[type="text"]:focus { border-color: var(--ink); outline: no
 /* Additions ---------------------------------------------------------------------------------- */
 .block { display: block; }
 .sim { display: inline-block; margin-top: 5px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--amber); border: 1px solid var(--amber-line); background: var(--amber-bg); border-radius: 6px; padding: 1px 6px; }
+.real { display: inline-block; margin-top: 5px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--red); border: 1px solid var(--red-line); background: var(--red-bg); border-radius: 6px; padding: 1px 6px; }
+.honesty.honesty-live { border-color: var(--red-line); background: var(--red-bg); color: #7a1a12; }
+.honesty.honesty-live strong { color: var(--red); }

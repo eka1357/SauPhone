@@ -1,7 +1,8 @@
-"""Call tool schemas and M1.2 in-memory tool handlers (never log free-text fields)."""
+"""Call tool schemas and in-memory tool handlers (never log free-text fields)."""
 
 from __future__ import annotations
 
+import inspect
 import json
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
@@ -21,6 +22,8 @@ _VALID_LANGUAGES = frozenset({"hi-IN", "te-IN", "en-IN"})
 _VALID_END_REASONS = frozenset(
     {"done", "no_stock", "refused", "wrong_number", "unclear", "timeout"}
 )
+_VALID_TRI_STATE = frozenset({"yes", "no", "unknown"})
+_VALID_PRICE_BASIS = frozenset({"per_unit", "total"})
 _FREE_TEXT_RECORD_FIELDS = frozenset(
     {
         "readback_text",
@@ -32,10 +35,17 @@ _FREE_TEXT_RECORD_FIELDS = frozenset(
     }
 )
 
+# Extra guidance reinforced in the Pipecat FunctionSchema description for record_answer.
+_RECORD_ANSWER_READBACK_GUIDANCE = (
+    "Read back first, wait for the shop's reply, then call record_answer with "
+    "readback_confirmed=true only if the shop agreed (haan, ji, sahi hai, theek hai, correct), "
+    "otherwise false."
+)
+
 
 @dataclass
 class CallState:
-    """In-memory M1.2 call state updated only by tool handlers, idle handler, and watchdog."""
+    """In-memory call state updated only by tool handlers, idle handler, stop, and watchdog."""
 
     call_id: str
     language: str
@@ -43,8 +53,39 @@ class CallState:
     end_reason: str | None = None
     ending: bool = False
     answer: dict[str, Any] | None = None
+    raw_record: dict[str, Any] | None = None
     tool_calls: list[dict[str, Any]] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
+
+
+def _parse_bool(value: Any) -> bool:
+    """Parse strict boolean or string 'true'/'false' safely without treating 'false' as True."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return value.strip().lower() == "true"
+    return False
+
+
+def _normalize_tri_state(value: Any) -> str:
+    """Normalize yes/no/unknown tool enums (preserving string form for verify_rules.decide)."""
+    if value is True:
+        return "yes"
+    if value is False:
+        return "no"
+    if isinstance(value, str):
+        cleaned = value.strip().lower()
+        if cleaned in _VALID_TRI_STATE:
+            return cleaned
+    return "unknown"
+
+
+def _optional_nonneg_int(value: Any) -> int | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, int) and value >= 0:
+        return value
+    return None
 
 
 def map_yes_no_unknown(value: Any) -> bool | None:
@@ -56,25 +97,55 @@ def map_yes_no_unknown(value: Any) -> bool | None:
     return None
 
 
+def normalize_raw_record_answer(args: Mapping[str, Any]) -> dict[str, Any]:
+    """Normalize raw record_answer tool arguments into the shape verify_rules.decide expects."""
+    price_basis = args.get("price_basis")
+    record: dict[str, Any] = {
+        "in_stock": _normalize_tri_state(args.get("in_stock")),
+        "hold_agreed": _normalize_tri_state(args.get("hold_agreed")),
+        "readback_confirmed": _parse_bool(args.get("readback_confirmed", False)),
+    }
+    for int_key in ("quantity_available", "price_inr", "mrp_inr", "hold_quantity"):
+        parsed = _optional_nonneg_int(args.get(int_key))
+        if parsed is not None:
+            record[int_key] = parsed
+    if isinstance(price_basis, str) and price_basis in _VALID_PRICE_BASIS:
+        record["price_basis"] = price_basis
+    for str_key in (
+        "unit",
+        "hold_until_text",
+        "readback_text",
+        "alternative_shop",
+        "substitute_offered",
+        "restock_eta_text",
+        "notes",
+    ):
+        raw_val = args.get(str_key)
+        if isinstance(raw_val, str) and raw_val.strip():
+            record[str_key] = raw_val.strip()
+    return record
+
+
 def map_record_answer_args(args: Mapping[str, Any], *, language: str) -> dict[str, Any]:
     """Map record_answer LLM arguments to a CallResult-compatible dict."""
+    raw = normalize_raw_record_answer(args)
     return {
-        "in_stock": map_yes_no_unknown(args.get("in_stock")),
-        "quantity_available": args.get("quantity_available"),
-        "unit": args.get("unit"),
-        "price_inr": args.get("price_inr"),
-        "price_basis": args.get("price_basis"),
-        "mrp_inr": args.get("mrp_inr"),
-        "hold_agreed": map_yes_no_unknown(args.get("hold_agreed")),
-        "hold_quantity": args.get("hold_quantity"),
-        "hold_until_text": args.get("hold_until_text"),
+        "in_stock": map_yes_no_unknown(raw.get("in_stock")),
+        "quantity_available": raw.get("quantity_available"),
+        "unit": raw.get("unit"),
+        "price_inr": raw.get("price_inr"),
+        "price_basis": raw.get("price_basis"),
+        "mrp_inr": raw.get("mrp_inr"),
+        "hold_agreed": map_yes_no_unknown(raw.get("hold_agreed")),
+        "hold_quantity": raw.get("hold_quantity"),
+        "hold_until_text": raw.get("hold_until_text"),
         "hold_until": None,
-        "readback_text": args.get("readback_text"),
-        "readback_confirmed": bool(args.get("readback_confirmed", False)),
-        "alternative_shop": args.get("alternative_shop"),
-        "substitute_offered": args.get("substitute_offered"),
-        "restock_eta_text": args.get("restock_eta_text"),
-        "notes": args.get("notes"),
+        "readback_text": raw.get("readback_text"),
+        "readback_confirmed": bool(raw.get("readback_confirmed", False)),
+        "alternative_shop": raw.get("alternative_shop"),
+        "substitute_offered": raw.get("substitute_offered"),
+        "restock_eta_text": raw.get("restock_eta_text"),
+        "notes": raw.get("notes"),
         "language": language,
     }
 
@@ -125,16 +196,26 @@ def build_tools_schema(
     definitions = load_call_tool_definitions(playbook_id=playbook_id, playbooks_dir=playbooks_dir)
     schemas: list[FunctionSchema] = []
     for tool_def in definitions:
+        name = str(tool_def["name"])
+        description = str(tool_def["description"])
         params = tool_def.get("parameters", {})
+        properties = {k: dict(v) for k, v in dict(params.get("properties", {})).items()}
+        if name == "record_answer" and "readback_confirmed" not in description:
+            description = f"{description} {_RECORD_ANSWER_READBACK_GUIDANCE}"
         schemas.append(
             FunctionSchema(
-                name=str(tool_def["name"]),
-                description=str(tool_def["description"]),
-                properties=dict(params.get("properties", {})),
+                name=name,
+                description=description,
+                properties=properties,
                 required=list(params.get("required", [])),
             )
         )
     return ToolsSchema(standard_tools=schemas)
+
+
+async def _maybe_await(result: Any) -> None:
+    if inspect.isawaitable(result):
+        await result
 
 
 def register_call_tools(
@@ -145,12 +226,16 @@ def register_call_tools(
     speak_goodbye: Callable[[], Awaitable[None]],
     end_worker: Callable[[str], Awaitable[None]],
     on_switch_language: Callable[[str], Awaitable[None]] | None = None,
+    on_record: Callable[[dict[str, Any]], Awaitable[None] | None] | None = None,
+    on_line_wait: Callable[[bool], Awaitable[None] | None] | None = None,
 ) -> list[str]:
-    """Register the four M1.2 call tool handlers on the Pipecat LLM service."""
+    """Register the four call tool handlers on the Pipecat LLM service."""
 
     async def _handle_record_answer(params: FunctionCallParams) -> None:
         raw_args = dict(params.arguments or {})
+        raw_record = normalize_raw_record_answer(raw_args)
         mapped = map_record_answer_args(raw_args, language=state.language)
+        state.raw_record = raw_record
         state.answer = mapped
         safe_fields = safe_record_answer_log_fields(mapped)
         state.tool_calls.append({"name": "record_answer", "args": safe_fields})
@@ -159,6 +244,8 @@ def register_call_tools(
             state.call_id,
             safe_fields,
         )
+        if on_record is not None:
+            await _maybe_await(on_record(raw_record))
         await params.result_callback({"status": "recorded"})
 
     async def _handle_wait_on_line(params: FunctionCallParams) -> None:
@@ -166,6 +253,8 @@ def register_call_tools(
         safe_fields = {"line_wait": True}
         state.tool_calls.append({"name": "wait_on_line", "args": safe_fields})
         logger.info("Call tool wait_on_line (call_id={}, line_wait=True)", state.call_id)
+        if on_line_wait is not None:
+            await _maybe_await(on_line_wait(True))
         await params.result_callback({"status": "waiting"})
 
     async def _handle_switch_language(params: FunctionCallParams) -> None:

@@ -1,4 +1,4 @@
-"""Pipecat + Sarvam live call pipeline (M1.2, ARCHITECTURE.md section 11.3).
+"""Pipecat + Sarvam live call pipeline (M1.2 / M1.2b, ARCHITECTURE.md section 11.3).
 
 Pipecat service modules are imported lazily inside functions so demo mode and CI never load them.
 """
@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import inspect
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -24,10 +25,12 @@ from app.voice.context import (
     load_voice_playbook,
     render_call_prompt,
 )
-from app.voice.lines import goodbye_for, greeting_for, idle_check_for
+from app.voice.lines import early_stop_for, goodbye_for, greeting_for, idle_check_for
 
 _SPEECH_START_CAP_S = 4.0
 _WATCHDOG_FLUSH_GRACE_S = 5.0
+_EARLY_STOP_FLUSH_GRACE_S = 4.0
+_BG_TASK_KEYS = ("greeting", "watchdog", "stop_watch", "hangup_watch")
 
 
 @dataclass
@@ -64,6 +67,7 @@ class BuiltCallPipeline:
     greeting_text: str
     goodbye_text: str
     idle_check_text: str
+    early_stop_text: str
     watchdog_task_holder: dict[str, asyncio.Task[None] | None]
 
 
@@ -89,6 +93,14 @@ def _language_enum(language: str) -> Any:
     return mapping[language]
 
 
+async def _invoke_callback(callback: Any, *args: Any) -> None:
+    if callback is None:
+        return
+    result = callback(*args)
+    if inspect.isawaitable(result):
+        await result
+
+
 def build_call_pipeline(
     *,
     transport: Any,
@@ -96,13 +108,18 @@ def build_call_pipeline(
     ctx: CallContext,
     call_id: str,
     on_caption: Any = None,
+    on_line_wait: Any = None,
+    on_record: Any = None,
+    stop_event: asyncio.Event | None = None,
+    remote_hangup_event: asyncio.Event | None = None,
+    early_stop_grace_s: float = _EARLY_STOP_FLUSH_GRACE_S,
     playbooks_dir: Path | None = None,
     max_duration_s: float | None = None,
     stt_override: Any = None,
     llm_override: Any = None,
     tts_override: Any = None,
 ) -> BuiltCallPipeline:
-    """Construct the M1.2 Pipecat + Sarvam pipeline and attach greeting, idle and watchdog hooks."""
+    """Construct the Pipecat + Sarvam pipeline and attach greeting, stop, disconnect & watchdog."""
     from pipecat.frames.frames import (
         BotStartedSpeakingFrame,
         EndWorkerFrame,
@@ -145,6 +162,7 @@ def build_call_pipeline(
     greeting_text = greeting_for(ctx, playbooks_dir=pb_root)
     goodbye_text = goodbye_for(ctx, playbooks_dir=pb_root)
     idle_check_text = idle_check_for(ctx, playbooks_dir=pb_root)
+    early_stop_text = early_stop_for(ctx, playbooks_dir=pb_root)
     keyterms = build_stt_keyterms(ctx, renderer)
     tools_schema = build_tools_schema(ctx.playbook_id, playbooks_dir=pb_root)
 
@@ -235,6 +253,12 @@ def build_call_pipeline(
     idle_state = {"count": 0}
     reasoning_logged = {"done": False}
 
+    async def _clear_line_wait(source: str) -> None:
+        if state.line_wait:
+            state.line_wait = False
+            logger.info("Line wait cleared by {} (call_id={})", source, call_id)
+            await _invoke_callback(on_line_wait, False)
+
     class _CallMetricsObserver(BaseObserver):
         """Collects numeric metrics, hello-turn timing, and line_wait clearing (zero text logs)."""
 
@@ -253,9 +277,7 @@ def build_call_pipeline(
                 if not greeting_state["sent"]:
                     speech_started_event.set()
                 else:
-                    if state.line_wait:
-                        state.line_wait = False
-                        logger.info("Line wait cleared by shop speech (call_id={})", call_id)
+                    await _clear_line_wait("shop speech")
                     idle_state["count"] = 0
 
             elif isinstance(frame, (ProposedUserStoppedSpeakingFrame, UserStoppedSpeakingFrame)):
@@ -268,9 +290,7 @@ def build_call_pipeline(
                     speech_started_event.set()
                     speech_ended_event.set()
                 elif greeting_state["sent"] and frame.text.strip():
-                    if state.line_wait:
-                        state.line_wait = False
-                        logger.info("Line wait cleared by shop transcript (call_id={})", call_id)
+                    await _clear_line_wait("shop transcript")
                     idle_state["count"] = 0
 
             elif (
@@ -330,6 +350,9 @@ def build_call_pipeline(
     async def _speak_goodbye() -> None:
         await worker.queue_frame(make_uninterruptible_speak_frame(goodbye_text))
 
+    async def _speak_early_stop() -> None:
+        await worker.queue_frame(make_uninterruptible_speak_frame(early_stop_text))
+
     async def _end_worker(reason: str) -> None:
         await worker.queue_frame(EndWorkerFrame(reason=reason))
 
@@ -339,12 +362,12 @@ def build_call_pipeline(
         ctx=ctx,
         speak_goodbye=_speak_goodbye,
         end_worker=_end_worker,
+        on_record=on_record,
+        on_line_wait=on_line_wait,
     )
 
     async def _on_user_turn_started(_aggregator: Any, _strategy: Any) -> None:
-        if state.line_wait:
-            state.line_wait = False
-            logger.info("Line wait cleared on user turn start (call_id={})", call_id)
+        await _clear_line_wait("user turn start")
         idle_state["count"] = 0
 
     async def _on_user_turn_idle(_aggregator: Any) -> None:
@@ -377,10 +400,36 @@ def build_call_pipeline(
             end_worker=_end_worker,
         )
 
-    bg_tasks: dict[str, asyncio.Task[None] | None] = {"greeting": None, "watchdog": None}
+    bg_tasks: dict[str, asyncio.Task[None] | None] = {key: None for key in _BG_TASK_KEYS}
     effective_max_s = (
         float(max_duration_s) if max_duration_s is not None else float(settings.call_max_duration_s)
     )
+
+    async def _handle_remote_disconnect(source: str) -> None:
+        if state.ending:
+            logger.info(
+                "Remote disconnect during shutdown (call_id={}, source={})", call_id, source
+            )
+            await worker.cancel(reason=state.end_reason or "hung_up")
+            return
+        logger.info(
+            "Remote party hung up; ending pipeline at once (call_id={}, source={})",
+            call_id,
+            source,
+        )
+        state.end_reason = "hung_up"
+        state.ending = True
+        greeting_task = bg_tasks.get("greeting")
+        if greeting_task is not None and not greeting_task.done():
+            greeting_task.cancel()
+        await worker.cancel(reason="hung_up")
+
+    if hasattr(transport, "event_handler"):
+
+        async def _on_client_disconnected(_transport: Any, _client: Any = None) -> None:
+            await _handle_remote_disconnect("ws_disconnected")
+
+        transport.event_handler("on_client_disconnected")(_on_client_disconnected)
 
     async def _greeting_gate() -> None:
         wait_s = settings.greeting_wait_ms / 1000.0
@@ -417,11 +466,36 @@ def build_call_pipeline(
         await _speak_goodbye()
         await _end_worker("timeout")
         await asyncio.sleep(_WATCHDOG_FLUSH_GRACE_S)
-        await worker.cancel()
+        await worker.cancel(reason="timeout")
+
+    async def _stop_watcher() -> None:
+        assert stop_event is not None
+        await stop_event.wait()
+        if state.ending:
+            return
+        logger.info("Early stop triggered on live call (call_id={})", call_id)
+        state.end_reason = "early_stop"
+        state.ending = True
+        greeting_task = bg_tasks.get("greeting")
+        if greeting_task is not None and not greeting_task.done():
+            greeting_task.cancel()
+        await _speak_early_stop()
+        await _end_worker("early_stop")
+        await asyncio.sleep(early_stop_grace_s)
+        await worker.cancel(reason="early_stop")
+
+    async def _hangup_watcher() -> None:
+        assert remote_hangup_event is not None
+        await remote_hangup_event.wait()
+        await _handle_remote_disconnect("vobiz_hangup")
 
     async def _on_pipeline_started(_worker: Any, _frame: Any) -> None:
         bg_tasks["greeting"] = asyncio.create_task(_greeting_gate())
         bg_tasks["watchdog"] = asyncio.create_task(_watchdog())
+        if stop_event is not None:
+            bg_tasks["stop_watch"] = asyncio.create_task(_stop_watcher())
+        if remote_hangup_event is not None:
+            bg_tasks["hangup_watch"] = asyncio.create_task(_hangup_watcher())
 
     async def _on_pipeline_error(_worker: Any, frame: Any) -> None:
         proc_name = getattr(getattr(frame, "processor", None), "name", "unknown")
@@ -431,7 +505,7 @@ def build_call_pipeline(
         logger.error("Pipeline error (call_id={}, processor={})", call_id, proc_name)
 
     async def _on_pipeline_finished(_worker: Any, _frame: Any) -> None:
-        for key in ("greeting", "watchdog"):
+        for key in _BG_TASK_KEYS:
             task = bg_tasks.get(key)
             if task is not None and not task.done():
                 task.cancel()
@@ -456,6 +530,7 @@ def build_call_pipeline(
         greeting_text=greeting_text,
         goodbye_text=goodbye_text,
         idle_check_text=idle_check_text,
+        early_stop_text=early_stop_text,
         watchdog_task_holder=bg_tasks,
     )
 
@@ -488,6 +563,11 @@ async def run_live_call(
     settings: Settings,
     context: CallContext,
     on_caption: Any = None,
+    on_line_wait: Any = None,
+    on_record: Any = None,
+    stop_event: asyncio.Event | None = None,
+    remote_hangup_event: asyncio.Event | None = None,
+    provider: VobizProvider | None = None,
 ) -> CallMetricsReport:
     """Run one live Vobiz + Pipecat + Sarvam conversation and always hang up via Vobiz DELETE."""
     from pipecat.transports.websocket.fastapi import (
@@ -529,6 +609,10 @@ async def run_live_call(
         ctx=context,
         call_id=call_id,
         on_caption=on_caption,
+        on_line_wait=on_line_wait,
+        on_record=on_record,
+        stop_event=stop_event,
+        remote_hangup_event=remote_hangup_event,
     )
     runner = WorkerRunner(handle_sigint=False, handle_sigterm=False)
     await runner.add_workers(built.worker)
@@ -542,7 +626,7 @@ async def run_live_call(
             built.state.end_reason = "failed"
         logger.error("Live call runner failed (call_id={}, err={})", call_id, type(exc).__name__)
     finally:
-        for key in ("greeting", "watchdog"):
+        for key in _BG_TASK_KEYS:
             task = built.watchdog_task_holder.get(key)
             if task is not None and not task.done():
                 task.cancel()
@@ -551,7 +635,8 @@ async def run_live_call(
 
         if vobiz_call_id:
             try:
-                await VobizProvider(settings).hangup_call(vobiz_call_id)
+                active_provider = provider if provider is not None else VobizProvider(settings)
+                await active_provider.hangup_call(vobiz_call_id)
             except Exception as exc:
                 built.state.errors.append(f"hangup_error:{type(exc).__name__}")
                 logger.error(

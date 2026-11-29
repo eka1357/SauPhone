@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     # Mode and safety
     app_mode: Literal["demo", "live"] = "demo"
     live_dial_enabled: bool = False
+    live_shop_id: str = ""
     live_access_code: str = ""
     admin_token: str = ""
     app_secret: str = ""

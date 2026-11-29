@@ -2,8 +2,8 @@
 
 Demo hunts replay a scripted scenario through the same orchestrator, verification rules and early
 stop a live hunt uses (ARCHITECTURE.md section 5.4), so demo mode is also the main integration test.
-Live hunts need Sarvam and Vobiz credentials and go through the dial guard; until those are
-configured the manager answers `503 live_unavailable`.
+Hybrid live hunts (M1.2b) replace the simulated winner in the `found` scenario with one real call to
+the allowlisted shop named by `LIVE_SHOP_ID` when all INV-1 dial guard checks pass.
 """
 
 from __future__ import annotations
@@ -14,10 +14,11 @@ import hashlib
 import json
 import secrets
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Literal
+from zoneinfo import ZoneInfo
 
 from loguru import logger
 from pydantic import BaseModel, Field
@@ -25,17 +26,25 @@ from ulid import ULID
 
 from app.api.errors import ApiError
 from app.core.clock import Clock, RealClock
+from app.core.dial_guard import DialCounters, ShopRecord, can_dial
 from app.core.hunt import CallState, HuntRun, iso
 from app.core.orchestrator import HuntOrchestrator
 from app.core.playbook import Playbook
 from app.core.render import Renderer
+from app.services.allowlist import load_allowlist_file
 from app.settings import Settings
+from app.telephony.vobiz_provider import VobizProvider
 from app.workers.base import CallWorker
 from app.workers.demo import DemoCallWorker
+from app.workers.live import LiveCallWorker
 
 MAX_STORED_HUNTS = 200
 MAX_ACTIVE_HUNTS = 30
 DAY_SECONDS = 24 * 3600
+
+HYBRID_SCENARIO_ID = "found"
+HYBRID_REPLACED_SHOP_ID = "demo-sai-medicals"
+_VALID_LANGUAGES = frozenset({"hi-IN", "te-IN", "en-IN"})
 
 
 class CreateHuntBody(BaseModel):
@@ -57,6 +66,81 @@ def _new_id() -> str:
 
 def _digest(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def _normalize_hunt_request(
+    raw_request: Mapping[str, Any] | None,
+    *,
+    fallback: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Merge a real user request with scenario defaults while staying events.schema.json-valid."""
+    merged: dict[str, Any] = copy.deepcopy(dict(fallback))
+    if not isinstance(raw_request, Mapping):
+        return merged
+
+    raw_med = raw_request.get("medicine")
+    if isinstance(raw_med, Mapping):
+        fb_med = merged["medicine"]
+        display = str(raw_med.get("display") or raw_med.get("query") or fb_med["display"]).strip()
+        query = str(raw_med.get("query") or display or fb_med["query"]).strip()
+        merged["medicine"] = {
+            "query": query[:120],
+            "medicine_id": (
+                str(raw_med["medicine_id"])
+                if isinstance(raw_med.get("medicine_id"), str) and raw_med["medicine_id"].strip()
+                else None
+            ),
+            "display": display[:80],
+            "strength": (
+                str(raw_med["strength"]).strip()
+                if isinstance(raw_med.get("strength"), str) and raw_med["strength"].strip()
+                else None
+            ),
+            "form": (
+                str(raw_med["form"]).strip()
+                if isinstance(raw_med.get("form"), str) and raw_med["form"].strip()
+                else None
+            ),
+        }
+
+    if "quantity" in raw_request:
+        qty = raw_request["quantity"]
+        if isinstance(qty, int) and not isinstance(qty, bool) and 1 <= qty <= 50:
+            merged["quantity"] = qty
+        else:
+            merged["quantity"] = 1
+
+    if "unit" in raw_request:
+        unit = raw_request["unit"]
+        merged["unit"] = str(unit).strip() if isinstance(unit, str) and unit.strip() else None
+
+    area = raw_request.get("area")
+    if isinstance(area, str) and area.strip():
+        merged["area"] = area.strip()[:120]
+
+    if "needed_by" in raw_request:
+        nb = raw_request["needed_by"]
+        if nb is None:
+            merged["needed_by"] = None
+        elif isinstance(nb, Mapping):
+            nb_text = nb.get("text")
+            nb_at = nb.get("at")
+            merged["needed_by"] = {
+                "text": str(nb_text).strip()
+                if isinstance(nb_text, str) and nb_text.strip()
+                else None,
+                "at": str(nb_at).strip() if isinstance(nb_at, str) and nb_at.strip() else None,
+            }
+
+    first_name = raw_request.get("requester_first_name")
+    if isinstance(first_name, str) and first_name.strip():
+        merged["requester_first_name"] = first_name.strip()[:30]
+
+    language = raw_request.get("language")
+    if isinstance(language, str) and language in _VALID_LANGUAGES:
+        merged["language"] = language
+
+    return merged
 
 
 @dataclass
@@ -126,16 +210,189 @@ def build_demo_run(
     return run, orchestrator, workers
 
 
+def build_hybrid_run(
+    playbook: Playbook,
+    *,
+    live_shop: ShopRecord,
+    settings: Settings,
+    request: Mapping[str, Any] | None,
+    clock: Clock,
+    dial_counters: DialCounters,
+    now_fn: Callable[[], datetime],
+    provider: VobizProvider | None = None,
+    on_live_finished: Callable[[], None] | None = None,
+    scenario_id: str = HYBRID_SCENARIO_ID,
+    replaced_shop_id: str = HYBRID_REPLACED_SHOP_ID,
+    new_id: Callable[[], str] = _new_id,
+    view_token_hash: str = "",
+    share_id: str = "",
+    client_ip_hash: str = "",
+) -> tuple[HuntRun, HuntOrchestrator, list[CallWorker]]:
+    """Build a hybrid live hunt: 7 scripted demo tiles + 1 live call replacing Sai Medicals."""
+    scenario = playbook.scenarios[scenario_id]
+    normalized_request = _normalize_hunt_request(request, fallback=scenario["request"])
+    created = now_fn()
+    run = HuntRun(
+        id=new_id(),
+        view_token_hash=view_token_hash,
+        share_id=share_id,
+        playbook=playbook.id,
+        mode="live",
+        scenario=scenario_id,
+        request=normalized_request,
+        requested_quantity=int(normalized_request.get("quantity") or 1),
+        created_at=created,
+        client_ip_hash=client_ip_hash,
+    )
+    orchestrator = HuntOrchestrator(
+        run,
+        clock=clock,
+        playbook=playbook,
+        verifier_provider=settings.verifier_provider,
+        hunt_max_duration_s=settings.hunt_max_duration_s,
+    )
+    renderer = Renderer(playbook.lines)
+    workers: list[CallWorker] = []
+    replaced = False
+
+    for index, scripted in enumerate(scenario["calls"], start=1):
+        shop = playbook.public_shop(scripted["shop_id"])
+        if scripted["shop_id"] == replaced_shop_id and not replaced:
+            replaced = True
+            live_language = live_shop.languages[0] if live_shop.languages else "hi-IN"
+            shop["is_demo"] = False
+            shop["languages"] = list(live_shop.languages)
+            call = CallState(
+                id=new_id(),
+                seq=index,
+                shop=shop,
+                worker="live",
+                language=live_language,
+            )
+            run.calls.append(call)
+            workers.append(
+                LiveCallWorker(
+                    call_id=call.id,
+                    shop=live_shop,
+                    display_shop_name=str(shop["name"]),
+                    display_shop_area=str(shop["area"]),
+                    language=live_language,
+                    request=normalized_request,
+                    settings=settings,
+                    hooks=orchestrator,
+                    interrupt=call.interrupt,
+                    dial_counters=dial_counters,
+                    now_fn=now_fn,
+                    provider=provider,
+                    on_finished=on_live_finished,
+                    playbook_id=playbook.id,
+                )
+            )
+        else:
+            language = str(scripted["language"])
+            call = CallState(id=new_id(), seq=index, shop=shop, worker="demo", language=language)
+            run.calls.append(call)
+            stop_text = renderer.template("agent", "early_stop", language)
+            on_stop = scripted.get("on_stop")
+            workers.append(
+                DemoCallWorker(
+                    call_id=call.id,
+                    seq=index,
+                    steps=scripted["steps"],
+                    on_stop=on_stop,
+                    verifier=scripted.get("verifier"),
+                    hooks=orchestrator,
+                    clock=clock,
+                    interrupt=call.interrupt,
+                    stop_line=(stop_text, None),
+                )
+            )
+
+    if not replaced:
+        raise ValueError(f"Scenario {scenario_id!r} has no shop {replaced_shop_id!r} to replace")
+    return run, orchestrator, workers
+
+
 class HuntManager:
     """Owns every hunt in memory and the limits around creating them."""
 
-    def __init__(self, settings: Settings, playbook: Playbook) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        playbook: Playbook,
+        *,
+        provider_factory: Callable[[Settings], VobizProvider] | None = None,
+        now_fn: Callable[[], datetime] | None = None,
+    ) -> None:
         self._settings = settings
         self._playbook = playbook
+        self._provider_factory = provider_factory
+        self._now_fn = now_fn or (lambda: datetime.now(UTC))
         self._entries: dict[str, _Entry] = {}
         self._shares: dict[str, str] = {}
         self._idempotency: dict[str, tuple[str, dict[str, Any]]] = {}
         self._ip_hits: dict[str, list[float]] = {}
+        self._live_day: str = ""
+        self._live_calls_today: int = 0
+        self._live_shop_calls_today: dict[str, int] = {}
+        self._active_live_calls: int = 0
+        self._kill_switch_active: bool = False
+
+    def _roll_live_day(self, now_ist: datetime) -> None:
+        day_key = now_ist.date().isoformat()
+        if self._live_day != day_key:
+            self._live_day = day_key
+            self._live_calls_today = 0
+            self._live_shop_calls_today.clear()
+
+    def _counters_for(self, shop_id: str, now_ist: datetime) -> DialCounters:
+        self._roll_live_day(now_ist)
+        return DialCounters(
+            calls_today=self._live_calls_today,
+            shop_calls_today=self._live_shop_calls_today.get(shop_id, 0),
+            active_calls=self._active_live_calls,
+            kill_switch_active=self._kill_switch_active,
+        )
+
+    def evaluate_hybrid_live(self) -> tuple[ShopRecord | None, str | None]:
+        """Return (ShopRecord, None) when hybrid live calling is allowed right now."""
+        if self._settings.app_mode != "live":
+            return None, "app_mode_not_live"
+        if not self._settings.live_dial_enabled:
+            return None, "live_dial_disabled"
+        shop_id = self._settings.live_shop_id.strip()
+        if not shop_id:
+            return None, "live_shop_id_missing"
+
+        allowlist = load_allowlist_file(
+            self._settings.allowlist_file,
+            allow_non_indian_test_numbers=self._settings.allow_non_indian_test_numbers,
+        )
+        shop = allowlist.shops.get(shop_id)
+        if shop is None:
+            return None, "live_shop_not_in_allowlist"
+
+        if not self._settings.has_sarvam_key:
+            return None, "sarvam_key_missing"
+        if not self._settings.has_vobiz_keys:
+            return None, "vobiz_keys_missing"
+        if not self._settings.app_secret.strip():
+            return None, "app_secret_missing"
+        if not self._settings.public_base_url.strip():
+            return None, "public_base_url_missing"
+
+        language = shop.languages[0] if shop.languages else "hi-IN"
+        try:
+            self._settings.tts_voice_for(language)
+        except ValueError:
+            return None, "tts_voice_missing"
+
+        now_ist = self._now_fn().astimezone(ZoneInfo(self._settings.tz_name))
+        counters = self._counters_for(shop.shop_id, now_ist)
+        decision = can_dial(shop, now_ist, counters, self._settings)
+        if not decision.allowed:
+            return None, decision.reason
+        return shop, None
 
     # -- creating --------------------------------------------------------------------------
 
@@ -145,6 +402,7 @@ class HuntManager:
         *,
         client_ip: str,
         idempotency_key: str | None = None,
+        live_code: str | None = None,
     ) -> dict[str, Any]:
         body_hash = _digest(json.dumps(body.model_dump(mode="json"), sort_keys=True))
         if idempotency_key:
@@ -161,13 +419,16 @@ class HuntManager:
 
         if body.playbook != self._playbook.id:
             raise ApiError(400, "invalid_request", "Unknown playbook", body.playbook)
+
+        self._check_restricted_medicine(body.request)
+
         if body.mode == "live":
-            raise ApiError(
-                503,
-                "live_unavailable",
-                "Live calling is unavailable",
-                "Live calls need Sarvam and Vobiz credentials, an allowlisted number and "
-                "APP_MODE=live. Try the demo instead.",
+            return await self._create_hybrid_live(
+                body,
+                client_ip=client_ip,
+                idempotency_key=idempotency_key,
+                body_hash=body_hash,
+                live_code=live_code,
             )
 
         scenario_id = self._pick_scenario(body)
@@ -202,6 +463,156 @@ class HuntManager:
             self._idempotency[idempotency_key] = (body_hash, response)
         logger.info("hunt {} created (mode=demo, scenario={})", run.id, scenario_id)
         return response
+
+    async def _create_hybrid_live(
+        self,
+        body: CreateHuntBody,
+        *,
+        client_ip: str,
+        idempotency_key: str | None,
+        body_hash: str,
+        live_code: str | None,
+    ) -> dict[str, Any]:
+        expected_code = self._settings.live_access_code.strip()
+        if expected_code and (
+            not live_code or not secrets.compare_digest(live_code.strip(), expected_code)
+        ):
+            raise ApiError(
+                403,
+                "live_code_invalid",
+                "Live access code required",
+                "Provide a valid X-Live-Code header to start a live hunt.",
+            )
+
+        shop, refusal = self.evaluate_hybrid_live()
+        if shop is None:
+            if refusal == "outside_call_window":
+                raise ApiError(
+                    423,
+                    "outside_call_window",
+                    "Outside calling hours",
+                    f"Live calls are allowed only between {self._settings.call_window_start} "
+                    f"and {self._settings.call_window_end} ({self._settings.tz_name}).",
+                )
+            if refusal in (
+                "daily_call_cap_reached",
+                "shop_daily_cap_reached",
+                "max_concurrent_calls_reached",
+            ):
+                raise ApiError(
+                    429,
+                    "rate_limited",
+                    "Live calling limit reached",
+                    f"Live call blocked by safety cap ({refusal}).",
+                    headers={"Retry-After": "60"},
+                )
+            raise ApiError(
+                503,
+                "live_unavailable",
+                "Live calling is unavailable",
+                "Live calls need APP_MODE=live, LIVE_DIAL_ENABLED=true, LIVE_SHOP_ID in "
+                "data/allowlist.csv, Sarvam and Vobiz credentials, and an open call window. "
+                "Try the demo instead.",
+            )
+
+        scenario_id = body.scenario or self._infer_hybrid_scenario(body)
+        if scenario_id != HYBRID_SCENARIO_ID:
+            raise ApiError(
+                400,
+                "invalid_request",
+                "Unsupported hybrid live scenario",
+                f"Hybrid live mode supports only scenario={HYBRID_SCENARIO_ID}.",
+            )
+
+        self._check_limits(client_ip)
+
+        now_ist = self._now_fn().astimezone(ZoneInfo(self._settings.tz_name))
+        pre_reserve_counters = self._counters_for(shop.shop_id, now_ist)
+        self._live_calls_today += 1
+        self._live_shop_calls_today[shop.shop_id] = (
+            self._live_shop_calls_today.get(shop.shop_id, 0) + 1
+        )
+        self._active_live_calls += 1
+
+        released = False
+
+        def _release_active() -> None:
+            nonlocal released
+            if not released:
+                released = True
+                self._active_live_calls = max(0, self._active_live_calls - 1)
+
+        clock = RealClock(speed=1.0)
+        token = secrets.token_urlsafe(32)
+        share_id = secrets.token_urlsafe(9)
+        provider = (
+            self._provider_factory(self._settings) if self._provider_factory is not None else None
+        )
+        try:
+            run, orchestrator, workers = build_hybrid_run(
+                self._playbook,
+                live_shop=shop,
+                settings=self._settings,
+                request=body.request,
+                clock=clock,
+                dial_counters=pre_reserve_counters,
+                now_fn=self._now_fn,
+                provider=provider,
+                on_live_finished=_release_active,
+                scenario_id=scenario_id,
+                view_token_hash=_digest(token),
+                share_id=share_id,
+                client_ip_hash=_digest(client_ip),
+            )
+        except Exception:
+            _release_active()
+            raise
+
+        self._store(_Entry(run, orchestrator))
+        self._shares[share_id] = run.id
+        run.tasks.append(asyncio.create_task(self._launch(run, orchestrator, workers, clock)))
+
+        response = {
+            "hunt_id": run.id,
+            "view_token": token,
+            "share_id": share_id,
+            "status": run.status,
+            "stream_url": f"/api/hunts/{run.id}/events?token={token}",
+        }
+        if idempotency_key:
+            self._idempotency[idempotency_key] = (body_hash, response)
+        logger.info(
+            "hunt {} created (mode=live, hybrid=true, scenario={}, live_shop_id={})",
+            run.id,
+            scenario_id,
+            shop.shop_id,
+        )
+        return response
+
+    def _check_restricted_medicine(self, request: Mapping[str, Any] | None) -> None:
+        if not isinstance(request, Mapping):
+            return
+        med = request.get("medicine")
+        if not isinstance(med, Mapping):
+            return
+        med_id = med.get("medicine_id")
+        if isinstance(med_id, str):
+            entry = self._playbook.medicines.get(med_id)
+            if entry and entry.get("restricted"):
+                raise ApiError(
+                    422,
+                    "restricted_medicine",
+                    "Cannot search for this medicine",
+                    "This medicine is restricted. Please ask the hospital pharmacy.",
+                )
+
+    def _infer_hybrid_scenario(self, body: CreateHuntBody) -> str:
+        medicine = ((body.request or {}).get("medicine") or {}).get("medicine_id")
+        if medicine:
+            for scenario_id, data in self._playbook.scenarios.items():
+                if data["request"]["medicine"].get("medicine_id") == medicine:
+                    return scenario_id
+        return HYBRID_SCENARIO_ID
 
     def _pick_scenario(self, body: CreateHuntBody) -> str:
         scenarios = self._playbook.scenarios
@@ -304,7 +715,7 @@ class HuntManager:
         return {"snapshot": snapshot, "events": events, "recorded_at": iso(run.created_at)}
 
     def now(self) -> datetime:
-        return datetime.now(UTC)
+        return self._now_fn()
 
     async def shutdown(self) -> None:
         for entry in self._entries.values():

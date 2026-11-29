@@ -17,6 +17,7 @@ from app.telephony.vobiz_provider import (
     verify_call_sig,
     verify_vobiz_callback_headers,
 )
+from app.workers.live import get_live_worker, is_finished_live_call
 
 router = APIRouter(prefix="/vobiz", tags=["vobiz"])
 
@@ -55,6 +56,10 @@ async def vobiz_answer(
     vobiz_call_uuid = str(form.get("CallUUID", ""))
     logger.info("Vobiz answer callback (call_id={}, call_uuid={})", call_id, vobiz_call_uuid)
 
+    worker = get_live_worker(call_id)
+    if worker is not None:
+        await worker.on_answer(vobiz_call_uuid=vobiz_call_uuid)
+
     xml = build_answer_xml(settings.public_base_url, call_id, sig)
     return Response(content=xml, media_type="application/xml", status_code=200)
 
@@ -68,13 +73,18 @@ async def vobiz_ring(
     settings = _get_settings(request)
     _require_vobiz_signature(request, settings)
     form = await request.form()
+    vobiz_call_uuid = str(form.get("CallUUID", ""))
+    call_status = str(form.get("CallStatus", ""))
     logger.info(
         "Vobiz ring callback (call_id={}, call_uuid={}, event={}, status={})",
         call_id,
-        str(form.get("CallUUID", "")),
+        vobiz_call_uuid,
         str(form.get("Event", "")),
-        str(form.get("CallStatus", "")),
+        call_status,
     )
+    worker = get_live_worker(call_id)
+    if worker is not None:
+        await worker.on_ring(vobiz_call_uuid=vobiz_call_uuid, call_status=call_status)
     return JSONResponse({"status": "ok"}, status_code=200)
 
 
@@ -87,14 +97,26 @@ async def vobiz_hangup(
     settings = _get_settings(request)
     _require_vobiz_signature(request, settings)
     form = await request.form()
+    vobiz_call_uuid = str(form.get("CallUUID", ""))
+    cause = str(form.get("HangupCause", ""))
+    call_status = str(form.get("CallStatus", ""))
+    duration = str(form.get("Duration", ""))
     logger.info(
         "Vobiz hangup callback (call_id={}, call_uuid={}, event={}, cause={}, duration={})",
         call_id,
-        str(form.get("CallUUID", "")),
+        vobiz_call_uuid,
         str(form.get("Event", "")),
-        str(form.get("HangupCause", "")),
-        str(form.get("Duration", "")),
+        cause,
+        duration,
     )
+    worker = get_live_worker(call_id)
+    if worker is not None:
+        await worker.on_hangup(
+            vobiz_call_uuid=vobiz_call_uuid,
+            cause=cause,
+            call_status=call_status,
+            duration=duration,
+        )
     return JSONResponse({"status": "ok"}, status_code=200)
 
 
@@ -144,10 +166,34 @@ async def vobiz_media(
         await websocket.close(code=1011, reason="SARVAM_API_KEY is missing")
         return
 
-    from app.voice.context import build_test_context, get_call_context
+    worker = get_live_worker(call_id)
+    if worker is None and is_finished_live_call(call_id):
+        logger.info("Vobiz media WS arrived after call already ended (call_id={})", call_id)
+        await websocket.close(code=1000, reason="Call already ended")
+        return
+
+    from app.voice.context import build_test_context, get_call_context, pop_call_context
     from app.voice.pipeline import run_live_call
 
+    if worker is not None:
+        ctx = worker.context or get_call_context(call_id)
+        if ctx is None:
+            logger.error(
+                "Vobiz media WS closing: live worker missing context (call_id={})", call_id
+            )
+            await websocket.close(code=1011, reason="Missing call context")
+            return
+        try:
+            settings.tts_voice_for(ctx.language)
+        except ValueError as exc:
+            logger.error("Vobiz media WS closing: {} (call_id={})", exc, call_id)
+            await websocket.close(code=1011, reason="TTS voice not configured")
+            return
+        await worker.on_media_start(websocket, start, run_live_call_fn=run_live_call)
+        return
+
     context = get_call_context(call_id)
+    registered_standalone = context is not None
     if context is None:
         context = build_test_context(settings)
         logger.info("Using fallback test call context (call_context=test, call_id={})", call_id)
@@ -159,10 +205,14 @@ async def vobiz_media(
         await websocket.close(code=1011, reason="TTS voice not configured")
         return
 
-    await run_live_call(
-        websocket,
-        call_id=call_id,
-        start=start,
-        settings=settings,
-        context=context,
-    )
+    try:
+        await run_live_call(
+            websocket,
+            call_id=call_id,
+            start=start,
+            settings=settings,
+            context=context,
+        )
+    finally:
+        if registered_standalone:
+            pop_call_context(call_id)
