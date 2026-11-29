@@ -228,7 +228,9 @@ class VobizProvider:
             "answer_method": "POST",
             "ring_url": f"{base}/vobiz/ring?{urlencode({'call_id': call_id})}",
             "hangup_url": f"{base}/vobiz/hangup?{urlencode({'call_id': call_id})}",
-            "hangup_on_ring": self._settings.call_ring_timeout_s,
+            # ring_timeout only limits an unanswered ring. hangup_on_ring would cut even an
+            # answered call that many seconds after it started ringing.
+            "ring_timeout": self._settings.call_ring_timeout_s,
             "time_limit": self._settings.call_max_duration_s + 15,
             "machine_detection": "false",
         }

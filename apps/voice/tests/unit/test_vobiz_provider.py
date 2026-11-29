@@ -78,7 +78,8 @@ async def test_place_call_sends_expected_vobiz_request() -> None:
     assert payload["hangup_url"] == (
         "https://demo-tunnel.trycloudflare.com/vobiz/hangup?call_id=01TESTCALLID"
     )
-    assert payload["hangup_on_ring"] == 20
+    assert payload["ring_timeout"] == 20
+    assert "hangup_on_ring" not in payload
     assert payload["time_limit"] == 105
     assert payload["machine_detection"] == "false"
 
