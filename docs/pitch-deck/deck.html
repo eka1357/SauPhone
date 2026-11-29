@@ -1,0 +1,542 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sau Phone: pitch deck (Build for Bharat, Round 2)</title><meta name="author" content="Team ARmy ANts"><style>
+:root{--bg:#0b0f14;--bg2:#0f1620;--panel:#131b27;--panel2:#192334;--line:#26344a;--text:#e9eff7;
+--muted:#9aabc1;--accent:#5ac8fa;--green:#34d399;--green-bg:#0d2a22;--amber:#fbbf24;--amber-bg:#2b2208;
+--red:#f87171;--violet:#b4a1ff;--blue:#60a5fa;--slate:#7c8da6}
+@page{size:1280px 720px;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg)}
+body{font-family:"InterTT","Inter","DejaVu Sans",Arial,sans-serif;color:var(--text);font-size:17px;line-height:1.45;
+-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.slide{position:relative;width:1280px;height:720px;overflow:hidden;break-after:page;page-break-after:always;
+padding:48px 64px 0;background:radial-gradient(900px 420px at 12% -8%,#14304a 0%,rgba(20,48,74,0) 62%),var(--bg)}
+.slide:last-child{break-after:auto;page-break-after:auto}
+.eyebrow{text-transform:uppercase;letter-spacing:.055em;font-size:12.5px;font-weight:700;color:var(--accent);margin:0 0 8px}
+h1.title{font-size:33px;line-height:1.15;font-weight:700;letter-spacing:-.4px;margin:0 0 18px;max-width:1140px}
+.body{position:relative}
+.footer{position:absolute;left:64px;right:64px;bottom:16px;display:flex;justify-content:space-between;
+font-size:11.5px;color:#6f819a}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+.card h3{margin:0 0 7px;font-size:17px;font-weight:700;letter-spacing:-.1px}
+.card p{margin:0;font-size:15.5px;line-height:1.45;color:#cdd8e6}
+.card p+p{margin-top:8px}
+.muted{color:var(--muted)}
+.src{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.35}
+.big{font-size:50px;font-weight:800;letter-spacing:-1.5px;line-height:1;color:var(--accent);margin-bottom:10px}
+.bar{border-left:4px solid var(--accent);background:rgba(90,200,250,.07);padding:11px 16px;border-radius:0 12px 12px 0;
+font-size:16.5px;line-height:1.45;color:#dbe5f1}
+.bar.green{border-color:var(--green);background:rgba(52,211,153,.07)}
+.bar.amber{border-color:var(--amber);background:rgba(251,191,36,.07)}
+.pill{display:inline-block;border:1px solid var(--line);background:var(--panel);color:#cdd8e6;border-radius:999px;
+padding:8px 16px;font-size:16px;margin:0 10px 10px 0}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.055em;padding:3px 9px;border-radius:999px;border:1px solid}
+.tag.green{color:var(--green);border-color:#1d5a47;background:var(--green-bg)}
+.tag.amber{color:var(--amber);border-color:#6b5410;background:var(--amber-bg)}
+.tag.blue{color:var(--accent);border-color:#1f4b6e;background:#0f2234}
+.tag.slate{color:#b6c3d6;border-color:#3a4a63;background:#162132}
+ul.l{margin:0;padding:0;list-style:none}
+ul.l li{position:relative;padding-left:20px;margin:0 0 8px;font-size:15.5px;line-height:1.42;color:#cdd8e6}
+ul.l li:before{content:"";position:absolute;left:2px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+ul.l.green li:before{background:var(--green)}ul.l.amber li:before{background:var(--amber)}ul.l.slate li:before{background:var(--slate)}
+ul.l.tight li{margin-bottom:6px;font-size:14.5px}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.38}
+table.t th{text-align:left;font-size:11.5px;letter-spacing:.055em;text-transform:uppercase;color:var(--muted);
+padding:7px 12px;border-bottom:1px solid var(--line)}
+table.t td{padding:9px 12px;border-bottom:1px solid #1d2a3d;vertical-align:top;color:#dbe5f1}
+table.t td.k{font-weight:700;color:var(--text)}
+table.t.small{font-size:13.5px;line-height:1.36}
+table.t.small td{padding:8px 11px}
+table.t td.num,table.t th.num{text-align:right;white-space:nowrap}
+.mono{font-family:"DejaVu Sans Mono",monospace;font-size:.92em;color:#bcd2ea}
+.cmd{font-family:"DejaVu Sans Mono",monospace;font-size:.9em;color:#bcd2ea;white-space:nowrap}
+/* title slide */
+.s-title{padding-top:52px}
+.hero{display:flex;gap:40px;margin-top:30px}
+.hero-l{width:720px}
+.brand{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.logo{display:grid;place-items:center;width:62px;height:62px;border-radius:18px;background:var(--green-bg);border:1px solid #1d5a47}
+.mega{font-size:88px;line-height:1;font-weight:800;letter-spacing:-2.5px;margin:0}
+.tagline{font-size:34px;font-weight:600;color:var(--accent);margin:8px 0 22px;letter-spacing:-.3px}
+.lede{font-size:22px;line-height:1.5;color:#cdd8e6;margin:0 0 26px;max-width:700px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;width:420px;margin-top:10px}
+.tile{height:122px;border-radius:14px;border:1px solid var(--line);background:var(--panel);padding:14px}
+.tile i{display:block;width:9px;height:9px;border-radius:50%;margin-bottom:12px}
+.tile b{display:block;height:7px;border-radius:4px;background:#26344a;margin-bottom:8px}
+.tile.g{border-color:#1d5a47;background:var(--green-bg)}.tile.g i{background:var(--green)}
+.tile.b{border-color:#1f4b6e;background:#0f2234}.tile.b i{background:var(--accent)}
+.tile.a{border-color:#6b5410;background:var(--amber-bg)}.tile.a i{background:var(--amber)}
+.tile.s i{background:var(--slate)}
+.title-foot{position:absolute;left:64px;right:64px;bottom:34px;display:flex;justify-content:space-between;align-items:flex-end;
+font-size:17px;color:var(--muted)}
+.title-foot .links{text-align:right;line-height:1.6}
+.title-foot a,.title-foot span.u{color:var(--accent);text-decoration:none}
+/* steps */
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;background:linear-gradient(180deg,var(--panel),var(--bg2));
+border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+.step .n{width:34px;height:34px;border-radius:50%;background:var(--green-bg);border:1px solid #1d5a47;color:var(--green);
+display:grid;place-items:center;font-weight:800;font-size:16px;margin-top:2px}
+.step h3{margin:0 0 2px;font-size:16.5px}.step p{margin:0;font-size:14.5px;line-height:1.4;color:#cdd8e6}
+.quote{font-size:15.5px;line-height:1.5;color:#e9eff7;border-left:3px solid var(--accent);padding-left:12px;margin:6px 0 12px}
+/* screens */
+.shots{display:grid;grid-template-columns:292px 456px 330px;gap:26px;align-items:start}
+.shot img{display:block;width:100%;border-radius:12px;border:1px solid var(--line)}
+.shot p{margin:10px 0 0;font-size:14.5px;line-height:1.42;color:#cdd8e6}
+.shot .n{font-size:12px;letter-spacing:.055em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:12px 0 0}
+.stat{display:flex;align-items:baseline;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel)}
+.stat b{font-size:24px;color:var(--text);letter-spacing:-.4px;white-space:nowrap}
+.stat span{font-size:13.5px;color:var(--muted);line-height:1.35}
+/* inv cards */
+.inv .card{padding:14px 16px}.inv .card h3{font-size:16px;margin:6px 0 5px}.inv .card p{font-size:14.5px;line-height:1.4}
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:26px}
+.fbox{position:relative;background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:13px 14px;min-height:178px}
+.fbox:not(:last-child):after{content:"";position:absolute;right:-19px;top:50%;width:12px;height:12px;border-top:3px solid var(--accent);
+border-right:3px solid var(--accent);transform:translateY(-50%) rotate(45deg)}
+.fbox .k{font-size:11.5px;letter-spacing:.055em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.fbox h3{margin:4px 0 6px;font-size:16.5px}.fbox p{margin:0;font-size:13.5px;line-height:1.4;color:#cdd8e6}
+/* pipeline list */
+.pipe{display:flex;flex-direction:column;gap:7px}
+.pipe div{background:#0f1a28;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13.5px;line-height:1.35;color:#cdd8e6}
+.pipe b{color:var(--text)}
+/* funnel */
+.fun{border-radius:14px;padding:13px 18px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--bg2));margin-bottom:12px}
+.fun .k{font-size:12px;letter-spacing:.055em;text-transform:uppercase;font-weight:800}
+.fun .v{font-size:26px;font-weight:800;letter-spacing:-.5px;margin:2px 0}
+.fun .d{font-size:13.5px;color:#b9c7d9;line-height:1.38}
+/* cost bar */
+.cbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:10px 0 6px}
+.cbar span{display:block;height:100%}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+/* timeline */
+.tl{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding-top:26px}
+.tl:before{content:"";position:absolute;left:0;right:0;top:9px;height:3px;background:var(--line)}
+.tl .m{position:relative}
+.tl .m:before{content:"";position:absolute;left:0;top:-24px;width:17px;height:17px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.tl .m.done:before{background:var(--green);border-color:var(--green)}
+.tl .when{font-size:12.5px;letter-spacing:.055em;text-transform:uppercase;font-weight:800;color:var(--accent);margin-bottom:6px}
+/* sources */
+.cols2{column-count:2;column-gap:36px}
+.srcl{font-size:11.6px;line-height:1.38;color:#b9c7d9;margin:0 0 7px;break-inside:avoid}
+.srcl b{color:var(--text)}.srcl .u{color:var(--accent);word-break:break-all}
+</style></head><body><section class="slide s-title">
+<div class="eyebrow">Scaler x Wispr Flow · Build for Bharat · Round 2</div>
+<div class="hero">
+  <div class="hero-l">
+    <div class="brand"><div class="logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7 12.8 12.8 0 0 0 .7 2.8 2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4 12.8 12.8 0 0 0 2.8.7 2 2 0 0 1 1.7 2z"/></svg></div><h1 class="mega">Sau Phone</h1></div>
+    <div class="tagline">Ek baar bolo, sau jagah phone.</div>
+    <p class="lede">Say once which medicine you need and where. An AI agent phones up to eight chemists near you at the same
+    time, in Hindi, Telugu or English, and tells you who has it, at what price, and who will hold it for you.</p>
+    <div><span class="pill">One command, no keys: <span class="cmd">docker compose up</span></span><span class="pill">Every simulated call is labelled</span>
+    <span class="pill">Real phone line built, supervised first</span></div>
+  </div>
+  <div class="tiles" aria-hidden="true">
+    <div class="tile b"><i></i><b style="width:80%"></b><b style="width:55%"></b></div>
+    <div class="tile g"><i></i><b style="width:70%"></b><b style="width:85%"></b></div>
+    <div class="tile b"><i></i><b style="width:60%"></b><b style="width:75%"></b></div>
+    <div class="tile a"><i></i><b style="width:45%"></b></div>
+    <div class="tile s"><i></i><b style="width:40%"></b></div>
+    <div class="tile b"><i></i><b style="width:85%"></b><b style="width:50%"></b></div>
+    <div class="tile b"><i></i><b style="width:65%"></b><b style="width:80%"></b></div>
+    <div class="tile s"><i></i><b style="width:50%"></b></div>
+  </div>
+</div>
+<div class="title-foot"><div>Team ARmy ANts · Hyderabad<br>Eka Vardhan</div><div class="links">Code: <span class="u">https://github.com/eka1357/SauPhone</span></div></div>
+</section>
+<section class="slide "><div class="eyebrow">Problem</div><h1 class="title">When a medicine is scarce, the family becomes the call centre</h1><div class="body" style="zoom:1.02">
+<div class="grid g3">
+  <div class="card">
+    <div class="big">1 week+</div>
+    <p>A family phoned dozens of pharmacies for more than a week to find cisplatin for a 70-year-old mother with liver
+    cancer. Cisplatin and carboplatin were in short supply across India by June 2026, and at least a quarter of India's chemotherapy patients are
+    prescribed platinum-based drugs.</p>
+    <div class="src">Reuters, 9 Jun 2026 (via Deccan Herald). ThePrint, 6 Jun 2026.</div>
+  </div>
+  <div class="card">
+    <div class="big">80%</div>
+    <p>of public-sector health facilities had no rabies immunoglobulin (RIG) in an ICMR study of 534 facilities in 60
+    districts across 15 states, and over 94% lacked it at primary-care level. Over half of animal-bite wounds are likely
+    category III, which needs RIG. About 5,700 people die of rabies each year.</p>
+    <div class="src">ICMR study in The Lancet, reported by The South First, 16 Jun 2025.</div>
+  </div>
+  <div class="card">
+    <div class="big">1.8%</div>
+    <p>of urban primary health centres kept RIG in stock, and Telangana Today reports the same pattern in Hyderabad and
+    nearby districts. Doctors warn that severe dog-bite victims may face life-threatening treatment delays.</p>
+    <div class="src">Telangana Today, 23 Aug 2025.</div>
+  </div>
+</div>
+<div class="grid g3" style="margin-top:14px">
+  <div class="stat"><b>14,61,427</b><span>new cancer cases in India in 2022 (ICMR-NCRP estimate)</span></div>
+  <div class="stat"><b>37,17,336</b><span>dog-bite cases reported in 2024 (NCDC, The Hindu / PTI)</span></div>
+  <div class="stat"><b>1.24 million</b><span>members of AIOCD, the chemists' and druggists' body, who hold the stock (Reuters)</span></div>
+</div>
+<div class="bar" style="margin-top:14px">The stock exists somewhere. It lives in each chemist's head, not on any server, so no app
+can look it up. A phone call can. Today a family makes those calls one at a time, in two languages, while the clock runs.</div>
+</div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>2 / 18</span></div></section>
+<section class="slide "><div class="eyebrow">Problem</div><h1 class="title">Why today's options fall short for a scarce medicine</h1><div class="body" style="zoom:1.2">
+<table class="t">
+<tr><th style="width:23%">Option</th><th style="width:27%">What it does well</th><th>Where it fails for this job</th></tr>
+<tr><td class="k">Online pharmacy apps</td><td>Easy ordering of listed stock</td>
+<td>They show what they carry. A scarce drug on a neighbourhood chemist's shelf is often not visible there.</td></tr>
+<tr><td class="k">Calling shops yourself</td><td>Works, and you hear the answer directly</td>
+<td>One shop at a time: hours to days, hold music, language barriers, and every "yes" is unverified.</td></tr>
+<tr><td class="k">Volunteer helplines, WhatsApp groups, NGO desks</td><td>Human, trusted, empathetic</td>
+<td>Depends on volunteer time. The calls are still made one by one, with no record of who confirmed what.</td></tr>
+<tr><td class="k">Generic voice-agent platforms</td><td>Rent calling infrastructure to companies</td>
+<td>Built for a company's own outbound campaigns, not one family's parallel search with early stop and a verified
+read-back (as far as we found).</td></tr>
+</table>
+<div class="grid g2" style="margin-top:18px">
+  <div class="bar amber"><b>What a family needs:</b> a yes someone has confirmed, a price and a hold, within minutes, in the
+  language the shop speaks.</div>
+  <div class="bar green"><b>What Sau Phone adds:</b> parallel calls, early stop, a verified read-back, Indian languages and
+  honest labels, all in one flow.</div>
+</div>
+<div class="src">Our assessment, November 2026.</div>
+</div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>3 / 18</span></div></section>
+<section class="slide "><div class="eyebrow">Solution</div><h1 class="title">Say it once. Sau Phone phones everyone at the same time</h1><div class="body" style="zoom:1.1">
+<div class="grid" style="grid-template-columns:1fr 392px;gap:26px">
+  <div class="steps">
+    <div class="step"><div class="n">1</div><div><h3>Say it</h3><p>Speak, type or dictate with Wispr Flow, in Hindi, Telugu,
+    English or the mixed way people really talk.</p></div></div>
+    <div class="step"><div class="n">2</div><div><h3>Read-back</h3><p>The page repeats the request in your language and asks one
+    question if something is missing. Nothing is dialled until you confirm.</p></div></div>
+    <div class="step"><div class="n">3</div><div><h3>Eight calls at once</h3><p>Each shop is a live tile with captions. The agent says in its
+    first sentence that it is an AI, asks for stock, quantity and price, and asks for a hold under your first name.</p></div></div>
+    <div class="step"><div class="n">4</div><div><h3>Early stop</h3><p>The moment the need is covered, the other calls are thanked and
+    ended.</p></div></div>
+    <div class="step"><div class="n">5</div><div><h3>Verified result</h3><p>Shop, price, quantity and hold time. A shop turns green only after
+    it said yes to a read-back.</p></div></div>
+  </div>
+  <div class="card" style="align-self:start">
+    <span class="tag blue">EXAMPLE</span>
+    <h3 style="margin-top:10px">You say</h3>
+    <div class="quote">"Papa ke liye Cisplatin 50 mg injection chahiye, do vial, Ameerpet ke paas, kal subah tak. Naam Ravi."</div>
+    <h3>You get</h3>
+    <div class="quote">"Mil gaya. Sai Medicals, bus stop ke paas, do vial, 420 rupaye ek, kal subah 9 baje tak aapke naam pe."</div>
+    <div class="src" style="margin-top:4px">From the recorded demo scenario. The shops are simulated and labelled as such.</div>
+  </div>
+</div>
+</div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>4 / 18</span></div></section>
+<section class="slide "><div class="eyebrow">Solution</div><h1 class="title">What the user sees (screens from the one-command Docker demo)</h1><div class="body" style="zoom:1">
+<div class="shots">
+  <div class="shot"><img src="../img/01-ask-and-readback.png" alt="Ask and read-back screen">
+    <div class="n">1 · Ask and read-back</div>
+    <p>Ask in your own words, then confirm the read-back. Nothing is dialled until you say yes.</p></div>
+  <div class="shot"><img src="../img/02-hunt.png" alt="Eight shops called at the same time">
+    <div class="n">2 · Eight calls at once</div>
+    <p>Live tiles with captions in the shop's language and in English. Every tile says SIMULATED in demo mode.</p></div>
+  <div class="shot"><img src="../img/03-result.png" alt="Result with price and hold time">
+    <div class="n">3 · Result</div>
+    <p>Shop, price, quantity and hold time, shown only after a verified read-back.</p></div>
+</div>
+<div class="bar amber" style="margin-top:16px"><b>Honest by design:</b> in demo mode the shops, voices and stock are simulated and
+labelled on every screen. The engine in between is the real code.</div>
+</div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>5 / 18</span></div></section>
+<section class="slide "><div class="eyebrow">Solution · Trust</div><h1 class="title">Built so it cannot overreach: eight rules the code enforces</h1><div class="body" style="zoom:1.16">
+<div class="grid g4 inv"><div class="card"><span class="tag green">INV-1</span><h3>Dial guard</h3><p>No real call without live mode, a consenting number, the 09:00 to 21:30 IST window and daily caps.</p></div><div class="card"><span class="tag green">INV-2</span><h3>AI disclosure first</h3><p>The first sentence of every call says it is an AI. Fixed text, never model output.</p></div><div class="card"><span class="tag green">INV-3</span><h3>No green without proof</h3><p>Confirmed only after the shop says yes to a read-back and the rule checks pass.</p></div><div class="card"><span class="tag green">INV-4</span><h3>Bounded</h3><p>Caps on parallel calls, call length and hunt length, plus a watchdog that ends overruns.</p></div><div class="card"><span class="tag green">INV-5</span><h3>Privacy</h3><p>Shops hear only a first name. Numbers are masked in logs. No call audio is recorded.</p></div><div class="card"><span class="tag green">INV-6</span><h3>No medical advice</h3><p>Never advises or substitutes. A shop's substitute is shown with "ask your doctor".</p></div><div class="card"><span class="tag green">INV-7</span><h3>Restricted medicines</h3><p>Hunts for controlled medicines are refused.</p></div><div class="card"><span class="tag green">INV-8</span><h3>Demo is honest</h3><p>Simulated shops and replays are always labelled and never shown as a live call.</p></div></div>
+<div class="bar" style="margin-top:18px">The rules are enforced in code, and the key ones have dedicated tests (dial guard, verification rules, log
+redaction, restricted-medicine refusal, demo labels). The worst failure for this product is a false "found", so green needs a verified read-back.</div>
+</div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>6 / 18</span></div></section>
+<section class="slide "><div class="eyebrow">Solution · How it works</div><h1 class="title">One engine, plug-in call workers</h1><div class="body" style="zoom:1.2">
+<div class="flow">
+  <div class="fbox"><div class="k">Step 1</div><h3>Intake parser</h3><p>Hindi, Telugu, English and mixed script. Finds medicine,
+  strength, quantity, area, deadline and name. Rule-based, so no model key.</p></div>
+  <div class="fbox"><div class="k">Step 2</div><h3>Hunt engine</h3><p>Runs up to 8 call workers in parallel with a per-call state
+  machine, time limits, cancel and early stop when the need is covered.</p></div>
+  <div class="fbox"><div class="k">Step 3</div><h3>Call workers</h3><p>Demo: replays a recorded shop conversation. Live: a Pipecat
+  pipeline on a Vobiz phone line.</p></div>
+  <div class="fbox"><div class="k">Step 4</div><h3>Verifier</h3><p>A shop is confirmed only after a read-back yes plus
+  deterministic checks. Otherwise the call says needs check.</p></div>
+  <div class="fbox"><div class="k">Step 5</div><h3>Live page</h3><p>Server-Sent Events stream every call to the page, with replay and
+  share links. Plain HTML, CSS and JavaScript.</p></div>
+</div>
+<div class="grid g3" style="margin-top:20px">
+  <div class="card"><h3>Demo mode (the Docker image)</h3><p>No keys, no phone line, no database server. Two recorded searches run
+  through the real engine and every tile is labelled SIMULATED.</p></div>
+  <div class="card"><h3>Live mode (supervised)</h3><p>Vobiz dials, Sarvam listens, thinks and speaks. The engine, verifier and
+  page do not know the difference, so the demo exercises the real product logic.</p></div>
+  <div class="card"><h3>Playbooks</h3><p>Prompts, fixed lines, tool schemas and the intake lexicon live in YAML for each use
+  case. A new scarce-goods hunt is a new folder, not a new engine.</p></div>
+</div>
+<div class="src" style="margin-top:14px">Stack: Python 3.12, FastAPI, Pydantic, SQLite, Pipecat, Docker. One container serves the API and the page.</div>
+</div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>7 / 18</span></div></section>
+<section class="slide "><div class="eyebrow">Solution · Voice stack</div><h1 class="title">Indian-language speech end to end, with Wispr Flow as the front door</h1><div class="body" style="zoom:1.1">
+<div class="grid" style="grid-template-columns:1fr 1.1fr 1fr;gap:18px">
+  <div class="card"><span class="tag blue">THE USER</span><h3 style="margin-top:10px">Front door</h3>
+    <p>Dictate with Wispr Flow into the text box, tap the browser microphone, or type. Hindi, Telugu, English and the
+    code-mixed way people actually talk all work.</p>
+    <p>Tip: choose Hinglish in Wispr Flow for mixed Hindi and English speech, because Flow does not detect it
+    automatically.</p></div>
+  <div class="card"><span class="tag green">THE SHOP</span><h3 style="margin-top:10px">On the call</h3>
+    <div class="pipe">
+      <div><b>Vobiz</b>: Indian phone line, outbound call, audio stream</div>
+      <div><b>Sarvam Saaras v4</b>: streaming speech-to-text</div>
+      <div><b>Sarvam 105B</b>: decides the next reply, reasoning off for speed</div>
+      <div><b>Sarvam Bulbul v4 Flash</b>: voice, 8 kHz for phone audio</div>
+      <div><b>Pipecat</b>: runs the real-time pipeline. The first sentence is a fixed AI-disclosure line.</div>
+    </div></div>
+  <div class="card"><span class="tag amber">WHY IT FITS</span><h3 style="margin-top:10px">Wispr Flow's India story</h3>
+    <p>India is Wispr Flow's second-largest market and its fastest growing. It added Hinglish in 2026, and India was 14% of
+    its 2.5 million downloads between October 2025 and April 2026.</p>
+    <p>Wispr Flow turns speech into text. Sau Phone turns the same sentence into eight phone calls.</p>
+    <div class="src">TechCrunch, 9 May 2026.</div></div>
+</div>
+<div class="bar" style="margin-top:18px">Why Sarvam: models built for Indian languages, priced in rupees, with a streaming API that fits
+a phone call. Providers are swappable: Pipecat has a service for each speech provider, and the phone line sits behind a provider interface.</div>
+</div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>8 / 18</span></div></section>
+<section class="slide "><div class="eyebrow">Status</div><h1 class="title">Where we are on 29 November 2026: what works, what is next</h1><div class="body" style="zoom:1.12">
+<div class="grid" style="grid-template-columns:1.45fr 1fr .9fr;gap:18px">
+  <div class="card"><span class="tag green">BUILT AND VERIFIED</span>
+    <ul class="l green tight" style="margin-top:12px">
+      <li>One command, no keys: <span class="cmd">docker compose up --build</span>, then open <span class="cmd">localhost:8000</span>.</li>
+      <li>Intake parser for Hindi, Telugu, English and mixed script, with read-back and follow-up questions.</li>
+      <li>Hunt engine: up to 8 parallel calls, per-call states, early stop, time limits, cancel, replay and share links.</li>
+      <li>Verifier: confirmed only after a read-back yes and rule checks.</li>
+      <li>Real-call safety layer: consent allowlist, call window, caps, signed callbacks, masked logs.</li>
+      <li>150+ automated tests. CI workflows for lint, types, tests and a fresh-clone Docker smoke test.</li>
+    </ul></div>
+  <div class="card"><span class="tag amber">IN PROGRESS</span>
+    <ul class="l amber tight" style="margin-top:12px">
+      <li>Live shop conversation (Sarvam speech-to-text, LLM and text-to-speech through Pipecat): built and passing offline tests, not yet proven on a real call.</li>
+      <li>First supervised real call from our Vobiz line to our own phone.</li>
+      <li>Wiring one live shop into the parallel hunt.</li>
+    </ul></div>
+  <div class="card"><span class="tag slate">NOT YET</span>
+    <ul class="l slate tight" style="margin-top:12px">
+      <li>Calling real shops. First live shop calls will be consenting pilot shops only.</li>
+      <li>Reply-delay and Telugu quality measured on real calls.</li>
+      <li>A shop-facing opt-out page.</li>
+      <li>Payments and accounts.</li>
+    </ul></div>
+</div>
+<div class="bar amber" style="margin-top:18px"><b>How to check the claims:</b> clone the repo, run <span class="cmd">docker compose up --build</span>, open
+<span class="cmd">localhost:8000</span>. The README says plainly what is real and what is simulated.</div>
+</div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>9 / 18</span></div></section>
+<section class="slide "><div class="eyebrow">Addressable market</div><h1 class="title">Addressable market: bottom-up, with every assumption shown</h1><div class="body" style="zoom:1.2">
+<div class="grid" style="grid-template-columns:1.18fr 1fr;gap:26px">
+  <div>
+    <table class="t small">
+      <tr><th>Launch use case</th><th>How we size it (India, per year)</th><th class="num">Searches</th></tr>
+      <tr><td class="k">Rabies immunoglobulin after severe dog bites</td>
+      <td>37,17,336 dog-bite cases reported in 2024 (NCDC) x 50% likely category III (ICMR study says "over half",
+      so 50% is a floor)</td><td class="num">1.86 million</td></tr>
+      <tr><td class="k">Platinum chemotherapy (cisplatin, carboplatin)</td>
+      <td>14,61,427 new cancer cases in 2022 (<span style="white-space:nowrap">ICMR-NCRP</span>) x 50% receive chemotherapy (our assumption) x 25% on platinum
+      drugs (Reuters: "at least a quarter") = 183,000 patients x 4 cycles (our assumption)</td>
+      <td class="num">0.73 million</td></tr>
+      <tr><td class="k">Total potential searches</td><td>Each one is a family phoning shops by hand today</td>
+      <td class="num"><b>2.59 million</b></td></tr>
+    </table>
+    <div class="bar" style="margin-top:14px;font-size:14.5px"><b>Not counted:</b> other scarce drugs, vaccines and antivenom,
+    blood or ICU-bed playbooks, and stock-audit calls for health departments. The call universe is large: AIOCD says it has
+    1.24 million chemist and distributor members.</div>
+  </div>
+  <div>
+    <div class="fun"><div class="k" style="color:var(--accent)">TAM · India, two launch use cases</div>
+      <div class="v">2.59 million searches a year</div>
+      <div class="d">About ₹25.6 crore a year at ₹99 per search.</div></div>
+    <div class="fun" style="margin-left:34px"><div class="k" style="color:var(--green)">SAM · Telangana first</div>
+      <div class="v">About 78,000 searches</div>
+      <div class="d">A year. Assumes Telangana is 3% of national volume. About ₹0.8 crore.</div></div>
+    <div class="fun" style="margin-left:68px"><div class="k" style="color:var(--amber)">SOM · Year 1 pilot target</div>
+      <div class="v">5,000 hunts</div>
+      <div class="d">Hyderabad pilot. About ₹3 lakh revenue at 60% success. Year 1 is about proof, not revenue.</div></div>
+    <div class="src">Funnel is not to scale. Prices and shares are assumptions to validate in the pilot.</div>
+  </div>
+</div>
+</div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>10 / 18</span></div></section>
+<section class="slide "><div class="eyebrow">Business model</div><h1 class="title">About ₹18 to run an 8-shop hunt, ₹99 when it works</h1><div class="body" style="zoom:1.2">
+<div class="grid" style="grid-template-columns:1.12fr 1fr;gap:26px">
+  <div>
+    <div class="eyebrow" style="color:var(--muted)">Cost of one 8-shop hunt (before GST)</div>
+    <table class="t small"><tr><th>Part</th><th>Assumption</th><th class="num">Rupees</th></tr><tr><td><span class="dot" style="background:#5ac8fa"></span>Phone line (Vobiz)</td><td class="muted">₹0.45/min x 1.5 billed min x 8 calls</td><td class="num">₹5.40</td></tr><tr><td><span class="dot" style="background:#b4a1ff"></span>Speech-to-text (Sarvam)</td><td class="muted">₹0.49/min x 1 min x 8</td><td class="num">₹3.92</td></tr><tr><td><span class="dot" style="background:#34d399"></span>Voice (Sarvam Bulbul)</td><td class="muted">₹2.00/1,000 chars x 450 chars x 8</td><td class="num">₹7.20</td></tr><tr><td><span class="dot" style="background:#fbbf24"></span>LLM (Sarvam 105B)</td><td class="muted">20k input + 500 output tokens x 8</td><td class="num">₹1.70</td></tr>
+    <tr><td class="k">Total per hunt</td><td class="muted">Early stop ends calls sooner, so this is a ceiling</td>
+    <td class="num"><b>₹18.22</b></td></tr></table>
+    <div class="cbar"><span style="width:29.64%;background:#5ac8fa"></span><span style="width:21.51%;background:#b4a1ff"></span><span style="width:39.52%;background:#34d399"></span><span style="width:9.33%;background:#fbbf24"></span></div>
+    <div class="src" style="margin-top:2px">Voice is the largest line (40%), then the phone line (30%).
+    Provider prices read from their pages on 28 Nov 2026. Call-length figures are our assumptions: 60 seconds of talk, 1.5 billed
+    minutes, 450 spoken characters.</div>
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:14px"><h3>Who pays</h3>
+      <ul class="l tight" style="margin-top:6px">
+        <li><b>Families:</b> first hunt free, then ₹99 only for a hunt that ends in a verified hold.</li>
+        <li><b>Institutions</b> (hospital patient-navigation desks, cancer-support NGOs, rabies clinics): monthly plan, priced with
+        partners in the pilot.</li>
+        <li><b>Sponsors and CSR:</b> free hunts for low-income families.</li>
+      </ul></div>
+    <div class="eyebrow" style="color:var(--muted)">Contribution per hunt at ₹99 per success</div>
+    <table class="t small"><tr><th></th><th class="num">Cost ₹18.22</th><th class="num">If cost doubles</th></tr><tr><td class="k">40% of hunts succeed</td><td class="num">₹21.38</td><td class="num">₹3.16</td></tr><tr><td class="k">60% of hunts succeed</td><td class="num">₹41.18</td><td class="num">₹22.96</td></tr><tr><td class="k">80% of hunts succeed</td><td class="num">₹60.98</td><td class="num">₹42.76</td></tr></table>
+    <div class="src">Break-even success rate: 18% at today's cost, 37% if cost doubles. Excludes GST, payment fees, hosting and
+    support. The success rate is a pilot target, not a measurement.</div>
+  </div>
+</div>
+</div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>11 / 18</span></div></section>
+<section class="slide "><div class="eyebrow">Go-to-market</div><h1 class="title">Go-to-market: start where families already make these calls by hand</h1><div class="body" style="zoom:1.08">
+<div class="grid g3">
+  <div class="card"><span class="tag green">NOW TO 13 DEC</span><h3 style="margin-top:10px">Prove it</h3>
+    <p>Public repo, one-command demo, video and deck. First supervised live calls to our own phone, then to consenting
+    shops. Finale demo on 13 December.</p></div>
+  <div class="card"><span class="tag blue">JAN TO MAR 2027</span><h3 style="margin-top:10px">Hyderabad pilot</h3>
+    <p>20 to 50 consenting chemists and 2 to 3 partner desks, such as a cancer-support NGO or hospital patient-navigation desk
+    and a dog-bite clinic. We measure time to first verified yes, verified-hold rate, cost per hunt and complaints.</p></div>
+  <div class="card"><span class="tag amber">APR TO SEP 2027</span><h3 style="margin-top:10px">Scale what works</h3>
+    <p>Institutional plans, more cities and languages, a second playbook (other scarce goods), and stock-audit calls for
+    health departments.</p></div>
+</div>
+<div class="grid g2" style="margin-top:18px">
+  <div class="card"><h3>How families find us</h3>
+    <ul class="l tight" style="margin-top:6px">
+      <li>Partner desks and helplines that already phone shops by hand are our first users and referrers.</li>
+      <li>Doctors and hospital pharmacies refer families who cannot find a drug.</li>
+      <li>Every result has a share link, and a replay link that shows only the first initial of the requester's name.</li>
+    </ul></div>
+  <div class="card"><h3>Why shops will pick up</h3>
+    <ul class="l tight" style="margin-top:6px">
+      <li>The call is short and honest: the AI says what it is, asks one clear thing, and offers a named hold.</li>
+      <li>Pilot shops opt in, calls stay inside 09:00 to 21:30 IST, and an opt-out is always honoured.</li>
+      <li>The shop gets a serious buyer for a scarce item.</li>
+    </ul></div>
+</div>
+<div class="src" style="margin-top:12px">Target partners are not yet engaged. This is the plan, not a commitment.</div>
+</div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>12 / 18</span></div></section>
+<section class="slide "><div class="eyebrow">Third-party dependencies · cost and availability risk</div><h1 class="title">Third-party dependencies (1 of 2): voice models and phone line</h1><div class="body" style="zoom:1.1">
+<table class="t small">
+<tr><th style="width:17%">Provider and role</th><th style="width:22%">Price (28 Nov 2026, before GST)</th>
+<th style="width:32%">Limits and availability risk</th><th>What we do about it</th></tr>
+<tr><td class="k">Sarvam Saaras v4<br><span class="muted">speech-to-text on the call</span></td>
+<td>₹0.49/min pay-as-you-go. ₹0.45 Pro, ₹0.41 Growth. Billed per second.</td>
+<td>Streaming limit: 20 concurrent on pay-as-you-go, 100 on Pro and Growth. An 8-call hunt uses 8 streams, so two hunts at once
+at most on pay-as-you-go.</td>
+<td>Move to Pro before the pilot. Queue extra hunts. Pipecat treats speech-to-text as a swappable service, so another provider can replace it.</td></tr>
+<tr><td class="k">Sarvam 105B<br><span class="muted">LLM that decides replies</span></td>
+<td>₹10 input, ₹0.25 cached input, ₹25 output per million tokens. Introductory price through the end of 2026.</td>
+<td>60 requests a minute on pay-as-you-go (200 Pro, 300 Growth). One 8-call hunt can use most of that. The price may change in 2027.</td>
+<td>Fixed lines skip the LLM. Pro tier. Short, cacheable prompts. The model is one setting, and Pipecat can point at another provider.</td></tr>
+<tr><td class="k">Sarvam Bulbul v4 Flash<br><span class="muted">the agent's voice</span></td>
+<td>₹2.00 per 1,000 characters (₹1.85 Pro, ₹1.70 Growth).</td>
+<td>Streaming limit: 60 concurrent on pay-as-you-go (200 Pro, 1,000 Growth), so not the bottleneck. Largest cost line, about 40% of a hunt.</td>
+<td>Short scripted lines. The fixed disclosure line can be cached. A fallback voice provider is possible.</td></tr>
+<tr><td class="k">Vobiz<br><span class="muted">Indian numbers and outbound calls</span></td>
+<td>₹0.45/min outbound in India, GST invoicing, TRAI-compliant 140, 160 and 92 series (Vobiz docs).</td>
+<td>Concurrency and calls-per-second limits are set per account and trial limits are small. We confirm them in the console. TRAI rules
+govern number series and declaration.</td>
+<td>Global and per-hunt caps and dial spacing are set in config. The phone line sits behind a provider interface, so a second carrier can be added. Start supervised.</td></tr>
+</table>
+<div class="bar" style="margin-top:14px;font-size:14.5px"><b>If a provider fails, it fails safe:</b> a call that cannot connect is marked as such, nothing shows green without a
+verified read-back, and a watchdog ends overruns. Demo mode keeps working with no provider at all.</div>
+</div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>13 / 18</span></div></section>
+<section class="slide "><div class="eyebrow">Third-party dependencies · cost and availability risk</div><h1 class="title">Third-party dependencies (2 of 2): framework, front door and hosting</h1><div class="body" style="zoom:1.04">
+<table class="t small">
+<tr><th style="width:19%">Dependency and role</th><th style="width:17%">Cost</th>
+<th style="width:34%">Risk</th><th>What we do about it</th></tr>
+<tr><td class="k">Pipecat (open source)<br><span class="muted">real-time voice pipeline</span></td><td>Free</td>
+<td>Fast-moving project, so APIs change between versions.</td>
+<td>Versions are locked in uv.lock. Only the live call worker uses Pipecat; the engine and the demo do not.</td></tr>
+<tr><td class="k">Browser speech APIs<br><span class="muted">demo microphone and spoken read-back</span></td><td>Free</td>
+<td>Chrome and Edge work best. The browser vendor's speech service hears the audio.</td>
+<td>Typing and Wispr Flow always work. The README says so.</td></tr>
+<tr><td class="k">Wispr Flow<br><span class="muted">optional dictation</span></td>
+<td>The user's own plan. India annual plan was reported at ₹320 a month.</td>
+<td>Hindi and Hinglish are listed. We have not confirmed Telugu. Hinglish must be selected by hand.</td>
+<td>Typing and the browser microphone cover Telugu. Nothing in Sau Phone requires Wispr Flow.</td></tr>
+<tr><td class="k">Public URL for webhooks<br><span class="muted">Vobiz must reach our server</span></td>
+<td>Free quick tunnel for tests. A small cloud VM for the pilot.</td>
+<td>Quick-tunnel addresses change on every restart and are not for production.</td>
+<td>Named tunnel or VM. The address is one setting (PUBLIC_BASE_URL). Callbacks are signed and verified.</td></tr>
+<tr><td class="k">GitHub and Docker<br><span class="muted">code and one-command start</span></td><td>Free for a public repo</td>
+<td>The image build pulls a base image from Docker Hub.</td>
+<td>A fresh-clone smoke test runs in CI. The image is small (python:3.12-slim).</td></tr>
+</table>
+<div class="grid g2" style="margin-top:14px">
+  <div class="bar amber" style="font-size:14.5px"><b>Single points of failure:</b> Sarvam down means a hunt ends as "could not connect". Vobiz down means the same.
+  Neither can produce a false result.</div>
+  <div class="bar green" style="font-size:14.5px"><b>Always demonstrable:</b> the Docker demo needs no provider, so the product can be shown and judged
+  even if every external service is down.</div>
+</div>
+</div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>14 / 18</span></div></section>
+<section class="slide "><div class="eyebrow">Risks and regulation</div><h1 class="title">Risks and regulation: designed in from day one</h1><div class="body" style="zoom:1.18">
+<div class="grid g2">
+  <div class="card"><span class="tag amber">WHAT THE RULES SAY (INDUSTRY SUMMARY, OCT 2026)</span>
+    <ul class="l tight" style="margin-top:12px">
+      <li>TRAI's Third Amendment to the telecom commercial communications regulations was notified on 18 Sep 2026. AI calls fall under
+      application-to-person rules, and callers declare the use to their telecom provider.</li>
+      <li>Commercial calls use registered series: 140 for promotional, 1600 for banking and government, 1601 for other service calls.
+      Ordinary 10-digit mobile numbers are not allowed.</li>
+      <li>Undeclared AI calls can be treated as spam, and action can follow 3 or more complaints in 10 days.</li>
+      <li>The amendment does not itself require an in-call AI disclosure. Opening with one is good practice.</li>
+    </ul></div>
+  <div class="card"><span class="tag green">WHAT WE DO</span>
+    <ul class="l green tight" style="margin-top:12px">
+      <li>Call only consenting pilot shops on an allowlist. A do-not-call flag in the dial guard honours opt-outs.</li>
+      <li>Use Vobiz's TRAI-compliant series, declare the use before a public launch, and get legal review of TRAI and DPDP Act 2023 duties.</li>
+      <li>Say "I am an AI" in the first sentence. It is fixed text.</li>
+      <li>Stay inside 09:00 to 21:30 IST, with per-shop, per-hunt and daily caps.</li>
+      <li>Collect little: shops hear a first name, numbers are masked in logs, no audio is recorded.</li>
+      <li>Give no medical advice and refuse restricted medicines.</li>
+    </ul></div>
+</div>
+<div class="bar" style="margin-top:16px;font-size:15.5px"><b>Biggest product risk: a false "found".</b> Green needs a shop's yes to the read-back, passing rule checks and the
+verifier. Otherwise the call shows "needs check". <span class="muted">Source for the rules: NimbleBiz, 7 Oct 2026, a vendor summary and not the regulation text.
+We are not lawyers and will take legal advice before a public launch.</span></div>
+</div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>15 / 18</span></div></section>
+<section class="slide "><div class="eyebrow">Roadmap</div><h1 class="title">From a verified demo to a supervised pilot</h1><div class="body" style="zoom:1.04">
+<div class="tl">
+  <div class="m done"><div class="when">By 30 Nov 2026</div><h3 style="margin:0 0 6px;font-size:17px">Submit</h3>
+    <ul class="l tight"><li>Public repo that starts with one command and no keys</li><li>Demo video and this deck</li>
+    <li>Real-call safety layer built and tested</li></ul></div>
+  <div class="m"><div class="when">1 to 13 Dec 2026</div><h3 style="margin:0 0 6px;font-size:17px">Go live, supervised</h3>
+    <ul class="l tight"><li>Sarvam conversation on a call to our own phone</li><li>One consenting shop</li>
+    <li>A hybrid hunt: live shop plus simulated shops, clearly labelled</li><li>Finale demo (13 Dec)</li></ul></div>
+  <div class="m"><div class="when">Jan to Mar 2027</div><h3 style="margin:0 0 6px;font-size:17px">Hyderabad pilot</h3>
+    <ul class="l tight"><li>20 to 50 consenting chemists</li><li>2 to 3 partner desks</li><li>Legal review of TRAI and DPDP duties</li>
+    <li>Measure time to first verified yes, hold rate, cost per hunt, complaints</li></ul></div>
+  <div class="m"><div class="when">Apr to Sep 2027</div><h3 style="margin:0 0 6px;font-size:17px">Scale what works</h3>
+    <ul class="l tight"><li>Institutional plans</li><li>More cities and languages</li><li>Second playbook</li>
+    <li>Stock-audit calls for health departments</li></ul></div>
+</div>
+<div class="eyebrow" style="color:var(--muted);margin-top:24px">Pilot targets we propose to hold ourselves to</div>
+<div class="grid g4">
+  <div class="card"><div class="big" style="font-size:34px">Under 3 min</div><p>to the first verified yes, for most hunts</p></div>
+  <div class="card"><div class="big" style="font-size:34px">60% or more</div><p>of hunts end in a verified hold</p></div>
+  <div class="card"><div class="big" style="font-size:34px">₹20 or less</div><p>cost per hunt, before GST</p></div>
+  <div class="card"><div class="big" style="font-size:34px">Zero</div><p>uncorrected false "found" results, and under 1 complaint per 100 shop calls</p></div>
+</div>
+<div class="bar amber" style="margin-top:16px"><b>Plan, not a commitment.</b> Dates depend on the pilot results, provider limits and the legal review. The targets are ours, not measurements.</div>
+</div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>16 / 18</span></div></section>
+<section class="slide "><div class="eyebrow">Team and ask</div><h1 class="title">Team and what would help most</h1><div class="body" style="zoom:1.08">
+<div class="grid g2">
+  <div class="card"><h3>Team ARmy ANts, Hyderabad</h3>
+    <p style="font-size:17px">Eka Vardhan</p>
+    <p class="muted" style="margin-top:12px">Built with AI coding agents (Antigravity and Claude) under a written rulebook: AGENTS.md, eight
+    safety rules and a test gate. The repository's README, SECURITY.md and docs/DECISIONS.md explain the choices.</p>
+    <div class="bar" style="margin-top:16px;font-size:15px">Why us: we built the whole loop end to end, the engine, the verifier, the page, the safety layer
+    and the real-call plumbing, and we are open about which parts are simulated.</div></div>
+  <div class="card"><h3>What would help most</h3>
+    <ul class="l" style="margin-top:8px">
+      <li>A place at the 13 December finale to run one live call on stage.</li>
+      <li>Introductions to a cancer-support NGO or hospital patient-navigation desk in Hyderabad, as pilot partners.</li>
+      <li>Pilot credits or volume pricing from voice and phone providers. At about ₹18 a hunt,
+      5,000 pilot hunts cost about ₹91,100.</li>
+      <li>Legal guidance on TRAI declarations for a consumer-initiated AI calling service.</li>
+    </ul></div>
+</div>
+<div class="grid g3" style="margin-top:16px">
+  <div class="stat"><b>1 command</b><span>builds and starts the whole demo, then open localhost:8000</span></div>
+  <div class="stat"><b>0 keys</b><span>no .env, no accounts, no phone line needed for the demo</span></div>
+  <div class="stat"><b>150+ tests</b><span>backend, API, event contract and page logic</span></div>
+</div>
+<div class="bar green" style="margin-top:16px"><b>Try it in 60 seconds:</b> clone the repository, run <span class="cmd">docker compose up --build</span>, open <span class="cmd">http://localhost:8000</span>, tap the first example and
+then "Yes, start calling the shops".</div>
+</div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>17 / 18</span></div></section>
+<section class="slide "><div class="eyebrow">Appendix</div><h1 class="title">Sources and assumptions</h1><div class="body" style="zoom:1.18">
+<div class="cols2"><p class="srcl"><b>1.</b> Reuters via Deccan Herald, "Indian cancer patients battle shortage of key drugs as platinum costs surge", 9 Jun 2026<br><span class="u">https://www.deccanherald.com/health/healthcare/indian-cancer-patients-battle-shortage-of-key-drugs-as-platinum-costs-surge-4032665</span></p><p class="srcl"><b>2.</b> ThePrint, "Frozen price caps, soaring platinum cost cause shortage of 2 key chemotherapy drugs in India", 6 Jun 2026<br><span class="u">https://theprint.in/health/frozen-price-caps-soaring-platinum-cost-cause-shortage-of-2-key-chemotherapy-drugs-in-india/2952867/</span></p><p class="srcl"><b>3.</b> The South First on the ICMR study in The Lancet, 16 Jun 2025<br><span class="u">https://thesouthfirst.com/health/critical-rabies-treatment-missing-in-four-out-of-five-public-health-centres-across-india-says-study/</span></p><p class="srcl"><b>4.</b> Telangana Today, "Severe shortage of Rabies Immunoglobulin in Telangana, says study", 23 Aug 2025<br><span class="u">https://telanganatoday.com/severe-shortage-of-rabies-immunoglobulin-in-telangana-says-study</span></p><p class="srcl"><b>5.</b> The Hindu (PTI), "Over 37 lakh dog bite cases, 54 human rabies deaths in 2024", 22 Jul 2025<br><span class="u">https://www.thehindu.com/news/national/over-37-lakh-dog-bite-cases-54-human-rabies-deaths-in-2024-govt-tells-lok-sabha/article69842885.ece</span></p><p class="srcl"><b>6.</b> Sathishkumar K et al., Cancer incidence estimates for 2022 and projection for 2025, Indian J Med Res<br><span class="u">https://pubmed.ncbi.nlm.nih.gov/36510887/</span></p><p class="srcl"><b>7.</b> Sarvam AI API pricing and rate limits, read 28 Nov 2026<br><span class="u">https://www.sarvam.ai/api-pricing</span></p><p class="srcl"><b>8.</b> Vobiz docs, comparison page (price and number series), read 28 Nov 2026<br><span class="u">https://www.vobiz.ai/docs/compare/vobiz-vs-twilio</span></p><p class="srcl"><b>9.</b> NimbleBiz, "Is AI Calling TRAI Compliant? The Sept 2026 Rules Explained", 7 Oct 2026<br><span class="u">https://nimblebiz.ai/blog/trai-ai-outbound-calling-rules-september-2026</span></p><p class="srcl"><b>10.</b> TechCrunch, "Voice AI in India is hard: Wispr Flow is betting on it anyway", 9 May 2026<br><span class="u">https://techcrunch.com/2026/05/09/voice-ai-in-india-is-hard-wispr-flow-is-betting-on-it-anyway/</span></p><p class="srcl"><b>11.</b> Wispr Flow India page and language help article<br><span class="u">https://wisprflow.ai/india</span></p></div>
+<div class="card" style="margin-top:10px;padding:12px 16px"><h3 style="font-size:15px;margin-bottom:5px">Our assumptions (to validate in the pilot)</h3>
+<p style="font-size:12.8px;line-height:1.42">At least 50% of reported dog bites need RIG. 50% of new cancer cases receive chemotherapy, and 4 treatment cycles each
+may need a search. Telangana is 3% of national volume. A call has 60 seconds of talk and 1.5 billed minutes, with 450 spoken characters, 20,000 LLM
+input tokens and 500 output tokens. Price is ₹99 per successful hunt with a 60% success rate. Year-1 target is 5,000 hunts.
+Provider prices are before GST and may change.</p></div>
+</div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>18 / 18</span></div></section></body></html>

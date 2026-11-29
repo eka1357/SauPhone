@@ -6,7 +6,7 @@ Guide for coding agents (Antigravity, Gemini, Claude, Cursor) working on **Sau P
 
 Sau Phone ("Ek baar bolo, sau jagah phone"): a family member says once, by voice or Wispr Flow dictation, which medicine they need and where. An AI agent phones up to 8 nearby chemists **in parallel**, in each shop's language (Hindi, Telugu, English, code-mixed), discloses it is an AI in its first sentence, asks stock, quantity, price and a hold under the user's first name, reads the answer back, and stops the other calls the moment the need is covered. The user sees every call live and hears the result.
 
-Hackathon: Scaler x Wispr Flow "Build Out Loud". Round 2 statement arrives 27 Nov 2026, submission 29 Nov, finale 13 Dec. The calling engine is generic ("playbooks"), so it can be pointed at the Round 2 problem.
+Hackathon: Scaler x Wispr Flow, Round 2 "Build for Bharat". Submission by 30 Nov 2026 11:59 pm (public repo that starts with one command and no keys, a 3-minute video, a pitch deck PDF), shortlist 2 Dec, finale 13 Dec. The calling engine is generic ("playbooks"), so it can be pointed at other problems.
 
 ## 2. Read before you code
 

@@ -1,0 +1,42 @@
+name: Docker smoke
+
+# The submission gate: a fresh clone, no .env and no API keys, one command, and it works.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker:
+    name: docker compose up, then smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: No secrets are needed
+        run: |
+          test ! -f .env
+          test ! -f data/allowlist.csv
+
+      - name: Build and start (docker compose up --build)
+        run: docker compose up --build --detach --wait --wait-timeout 600
+
+      - name: Smoke test the running container
+        run: python3 scripts/smoke.py http://127.0.0.1:8000
+
+      - name: Container logs
+        if: always()
+        run: docker compose logs --no-color --tail 200
+
+      - name: Stop
+        if: always()
+        run: docker compose down --volumes

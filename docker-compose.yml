@@ -1,0 +1,16 @@
+# One command: docker compose up --build   (then open http://localhost:8000)
+#
+# No .env file and no API keys are needed. Change the port with PORT=8080 docker compose up --build.
+services:
+  sau-phone:
+    build:
+      context: .
+    image: sau-phone:demo
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      APP_MODE: demo
+      LIVE_DIAL_ENABLED: "false"
+      # 1.0 replays the demo in real time (about 25 seconds); 4 plays it four times faster.
+      DEMO_SPEED: ${DEMO_SPEED:-1.0}
+    restart: unless-stopped
