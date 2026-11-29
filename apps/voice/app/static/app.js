@@ -1106,8 +1106,8 @@ function resultTitle(hunt, best) {
   return "The search could not finish";
 }
 
-function fact(label, value) {
-  return h("div", {}, h("dt", {}, label), h("dd", {}, value));
+function fact(label, value, wide = false) {
+  return h("div", wide ? { class: "wide" } : {}, h("dt", {}, label), h("dd", {}, value));
 }
 
 function resultFacts(state, best) {
@@ -1117,7 +1117,7 @@ function resultFacts(state, best) {
     const result = best.result;
     const qty = result.hold_quantity || result.quantity_available;
     facts.push(fact("Shop", best.shop.name));
-    facts.push(fact("Where", best.shop.address || best.shop.area || ""));
+    facts.push(fact("Where", best.shop.address || best.shop.area || "", true));
     if (qty) facts.push(fact(result.hold_agreed ? "Held" : "In stock", quantityLabel(qty, result.unit)));
     if (result.price_inr) {
       facts.push(fact("Price", `${money(result.price_inr)} ${basis(result)}`.trim()));

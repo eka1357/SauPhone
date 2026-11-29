@@ -3,17 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark">
   <meta name="description" content="Say which medicine you need once. Sau Phone phones nearby chemists at the same time, in Hindi, Telugu or English, and tells you who has it.">
   <title>Sau Phone: say it once, we phone the shops</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171614'/%3E%3Cpath d='M9 8h5l2 5-3 2a11 11 0 0 0 4 4l2-3 5 2v5c0 1-1 2-2 2C14 25 7 18 7 10c0-1 1-2 2-2z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305060a'/%3E%3Cpath d='M9 8h5l2 5-3 2a11 11 0 0 0 4 4l2-3 5 2v5c0 1-1 2-2 2C14 25 7 18 7 10c0-1 1-2 2-2z' fill='%235ee7ff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <div class="shell">
-  <aside class="side" aria-label="Sau Phone">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="top">
     <div class="brand">
       <span class="logo" aria-hidden="true">
         <svg viewBox="0 0 32 32" width="28" height="28"><path d="M9 8h5l2 5-3 2a11 11 0 0 0 4 4l2-3 5 2v5c0 1-1 2-2 2C14 25 7 18 7 10c0-1 1-2 2-2z" fill="currentColor"/></svg>
@@ -21,40 +22,9 @@
       <span class="name">Sau Phone</span>
       <span class="name-hi" lang="hi">सौ फ़ोन</span>
     </div>
+    <span id="modeBadge" class="badge badge-demo" title="Simulated shops and calls">DEMO MODE</span>
+  </header>
 
-    <nav class="side-nav" aria-label="Sections">
-      <a class="side-link" href="#ask">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        New search
-      </a>
-      <a class="side-link" href="#examples">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        Examples
-      </a>
-      <a class="side-link" href="#safety">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-        Safety
-      </a>
-    </nav>
-
-    <div class="side-card">
-      <p class="side-card-title">How a search works</p>
-      <div class="progress" aria-hidden="true"><i></i></div>
-      <ol class="steps">
-        <li class="step step-ask"><span class="tick" aria-hidden="true"></span>Say it once</li>
-        <li class="step step-readback"><span class="tick" aria-hidden="true"></span>Check the read-back</li>
-        <li class="step step-hunt"><span class="tick" aria-hidden="true"></span>8 shops called at once</li>
-        <li class="step step-result"><span class="tick" aria-hidden="true"></span>Held under your name</li>
-      </ol>
-    </div>
-
-    <div class="side-foot">
-      <span id="modeBadge" class="badge badge-demo" title="Simulated shops and calls">DEMO MODE</span>
-      <p>Built for Bharat by team ARmy ANts</p>
-    </div>
-  </aside>
-
-  <div class="content">
   <div class="honesty" id="honesty" role="note">
     <strong>Demo mode.</strong> The shops, voices and calls below are simulated and replayed through
     the real search engine. No real phone is called. Nothing here is a real medicine stock.
@@ -65,46 +35,38 @@
     <div id="announcer" class="sr-only" aria-live="polite"></div>
 
     <!-- 1. Ask -->
-    <section id="ask" class="panel hero" aria-labelledby="askTitle">
-      <div class="hero-row">
-        <div class="banner">
-          <div class="banner-text">
-            <p class="eyebrow">Ek baar bolo, sau jagah phone.</p>
-            <h1 id="askTitle">Need a scarce medicine? <em>Say it once.</em></h1>
-            <p class="lead">Sau Phone phones the chemists near you at the same time, in Hindi, Telugu or English,
-              and tells you who has it, the price, and who will keep it for you.</p>
-          </div>
-          <div class="banner-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <section id="ask" class="hero" aria-labelledby="askTitle">
+      <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Voice-first. Built for Bharat.</p>
+      <h1 id="askTitle">Need a scarce medicine? <em>Say it once.</em></h1>
+      <p class="lead">Sau Phone phones the chemists near you at the same time, in Hindi, Telugu or English,
+        and tells you who has it, the price, and who will keep it for you.</p>
+
+      <div class="orb-wrap">
+        <button id="micBtn" class="mic" type="button" aria-pressed="false" aria-label="Speak your request">
+          <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path fill="currentColor" d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-3.1A8 8 0 0 0 20 11h-2z"/></svg>
+        </button>
+        <p id="micHint" class="hint">Tap and speak</p>
+      </div>
+
+      <div class="composer">
+        <div class="lang" role="radiogroup" aria-label="Language you will speak">
+          <button type="button" class="lang-btn" role="radio" aria-checked="true" data-lang="hi-IN" lang="hi">हिन्दी</button>
+          <button type="button" class="lang-btn" role="radio" aria-checked="false" data-lang="te-IN" lang="te">తెలుగు</button>
+          <button type="button" class="lang-btn" role="radio" aria-checked="false" data-lang="en-IN">English</button>
         </div>
-        <div class="stats" aria-label="At a glance">
-          <div class="stat"><b>8</b><span>shops called at once</span></div>
-          <div class="stat"><b>3</b><span>languages, mixed freely</span></div>
-          <div class="stat"><b>1</b><span>read-back before green</span></div>
+        <label class="sr-only" for="utterance">Your request</label>
+        <textarea id="utterance" rows="3" spellcheck="false" autocomplete="off"
+          placeholder="For example: Papa ke liye Cisplatin 50 mg injection chahiye, do vial, Ameerpet ke paas, kal subah tak. Naam Ravi."></textarea>
+        <div class="row">
+          <button id="understandBtn" class="btn primary" type="button">Understand my request</button>
+          <span class="hint">You can also type, or dictate here with Wispr Flow.</span>
         </div>
       </div>
 
-      <div class="ask-grid">
-        <div class="mic-col">
-          <button id="micBtn" class="mic" type="button" aria-pressed="false" aria-label="Speak your request">
-            <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-3.1A8 8 0 0 0 20 11h-2z"/></svg>
-          </button>
-          <p id="micHint" class="hint">Tap and speak</p>
-        </div>
-
-        <div class="input-col">
-          <div class="lang" role="radiogroup" aria-label="Language you will speak">
-            <button type="button" class="lang-btn" role="radio" aria-checked="true" data-lang="hi-IN" lang="hi">हिन्दी</button>
-            <button type="button" class="lang-btn" role="radio" aria-checked="false" data-lang="te-IN" lang="te">తెలుగు</button>
-            <button type="button" class="lang-btn" role="radio" aria-checked="false" data-lang="en-IN">English</button>
-          </div>
-          <label class="sr-only" for="utterance">Your request</label>
-          <textarea id="utterance" rows="3" spellcheck="false" autocomplete="off"
-            placeholder="For example: Papa ke liye Cisplatin 50 mg injection chahiye, do vial, Ameerpet ke paas, kal subah tak. Naam Ravi."></textarea>
-          <div class="row">
-            <button id="understandBtn" class="btn primary" type="button">Understand my request</button>
-            <span class="hint">You can also type, or dictate here with Wispr Flow.</span>
-          </div>
-        </div>
+      <div class="metrics" aria-label="At a glance">
+        <div class="metric"><b>8</b><span>shops called at once</span></div>
+        <div class="metric"><b>3</b><span>languages, mixed freely</span></div>
+        <div class="metric"><b>1</b><span>read-back before green</span></div>
       </div>
 
       <div class="samples" id="examples" aria-label="Try an example">
@@ -191,8 +153,6 @@
       Build for Bharat hackathon by team ARmy ANts.</p>
     <p class="muted">Voice in and out uses your browser (Chrome or Edge work best). With a Sarvam key the server can do it instead.</p>
   </footer>
-  </div>
-  </div>
 
   <script type="module" src="app.js"></script>
 </body>
