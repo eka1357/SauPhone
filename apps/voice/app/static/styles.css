@@ -77,13 +77,52 @@ a { color: var(--violet); }
 .skip:focus { left: 8px; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 10px; }
 
-/* Header ------------------------------------------------------------------------------------- */
-.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px max(16px, calc((100vw - 1200px) / 2)) 16px; }
-.brand { display: flex; align-items: center; gap: 12px; }
-.logo { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--ink); color: #fff; }
-.logo svg { width: 22px; height: 22px; }
-.name { font-family: var(--serif); font-size: 30px; line-height: 1; letter-spacing: -0.2px; }
-.name-hi { color: var(--faint); font-size: 15px; margin-top: 4px; }
+/* App shell: a quiet sidebar on the paper background, the work on a white canvas --------- */
+.shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
+.side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 26px; padding: 26px 16px 22px 22px; }
+.brand { display: flex; align-items: center; gap: 11px; padding: 0 4px; }
+.logo { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--ink); color: #fff; flex: none; }
+.logo svg { width: 20px; height: 20px; }
+.name { font-family: var(--serif); font-size: 29px; line-height: 1; letter-spacing: -0.2px; }
+.name-hi { color: var(--faint); font-size: 13.5px; margin-top: 5px; }
+.side-nav { display: grid; gap: 2px; }
+.side-link { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; color: var(--text); text-decoration: none; font-weight: 500; font-size: 15.5px; }
+.side-link svg { width: 20px; height: 20px; color: var(--muted); flex: none; }
+.side-link:hover { background: var(--surface-3); }
+.side-link:first-child { background: #ebe7df; font-weight: 600; }
+.side-card { margin-top: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px 16px 14px; box-shadow: var(--shadow-sm); }
+.side-card-title { font-weight: 600; font-size: 14.5px; }
+.progress { height: 5px; border-radius: 99px; background: var(--surface-3); margin: 10px 0 12px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 25%; border-radius: inherit; background: var(--green); transition: width 0.5s ease; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.step { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--faint); }
+.tick { position: relative; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line-2); flex: none; background: var(--surface); transition: background 0.3s, border-color 0.3s; }
+.tick::after { content: ""; position: absolute; left: 6px; top: 3px; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: 0; }
+.side-foot { display: grid; gap: 8px; justify-items: start; padding: 0 4px; }
+.side-foot p { color: var(--faint); font-size: 12.5px; }
+.content { margin: 12px 12px 12px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 28px; padding: 22px 28px 0; min-width: 0; box-shadow: var(--shadow-sm); }
+
+/* Progress card: the step that is on screen is dark, the ones behind it are ticked. */
+.shell:has(#ask:not([hidden])):not(:has(#readback:not([hidden]))) .step-ask,
+.shell:has(#readback:not([hidden])) .step-readback,
+.shell:has(#hunt:not([hidden])):not(:has(#result:not([hidden]))) .step-hunt,
+.shell:has(#result:not([hidden])) .step-result { color: var(--text); font-weight: 600; }
+.shell:has(#ask:not([hidden])):not(:has(#readback:not([hidden]))) .step-ask .tick,
+.shell:has(#readback:not([hidden])) .step-readback .tick,
+.shell:has(#hunt:not([hidden])):not(:has(#result:not([hidden]))) .step-hunt .tick { border-color: var(--ink); }
+.shell:has(#readback:not([hidden])) .step-ask,
+.shell:has(#hunt:not([hidden])) :is(.step-ask, .step-readback),
+.shell:has(#result:not([hidden])) .step-hunt { color: var(--muted); }
+.shell:has(#readback:not([hidden])) .step-ask .tick,
+.shell:has(#hunt:not([hidden])) :is(.step-ask, .step-readback) .tick,
+.shell:has(#result:not([hidden])) :is(.step-hunt, .step-result) .tick { background: var(--green); border-color: var(--green); }
+.shell:has(#readback:not([hidden])) .step-ask .tick::after,
+.shell:has(#hunt:not([hidden])) :is(.step-ask, .step-readback) .tick::after,
+.shell:has(#result:not([hidden])) :is(.step-hunt, .step-result) .tick::after { opacity: 1; }
+.shell:has(#readback:not([hidden])) .progress i { width: 50%; }
+.shell:has(#hunt:not([hidden])) .progress i { width: 75%; }
+.shell:has(#result:not([hidden])) .progress i { width: 100%; }
+
 .top-right { display: flex; align-items: center; gap: 14px; }
 .link { font-size: 14px; text-decoration: none; color: var(--muted); }
 .link:hover { color: var(--text); text-decoration: underline; }
@@ -91,16 +130,16 @@ a { color: var(--violet); }
 .badge-demo { color: var(--amber); border-color: var(--amber-line); background: var(--amber-bg); }
 .badge-live { color: var(--red); border-color: var(--red-line); background: var(--red-bg); }
 
-.honesty { margin: 0 max(16px, calc((100vw - 1200px) / 2)); padding: 11px 16px; border: 1px dashed var(--amber-line); background: var(--amber-bg); color: #6b4a07; border-radius: 14px; font-size: 14px; }
+.honesty { max-width: 1180px; margin: 0 auto; padding: 11px 16px; border: 1px dashed var(--amber-line); background: var(--amber-bg); color: #6b4a07; border-radius: 14px; font-size: 14px; }
 .honesty strong { color: var(--amber); }
 
-main { max-width: 1200px; margin: 20px auto 0; padding: 0 16px 48px; outline: none; }
+main { max-width: 1180px; margin: 18px auto 0; padding: 0 0 40px; outline: none; }
 
 .notice { margin-bottom: 14px; padding: 12px 16px; border-radius: 14px; background: var(--red-bg); border: 1px solid var(--red-line); color: #7a1a12; }
 .notice.soft { background: var(--amber-bg); border-color: var(--amber-line); color: #6b4a07; margin-top: 16px; }
 
 /* Panels ------------------------------------------------------------------------------------- */
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 28px; padding: 40px; box-shadow: var(--shadow); }
+.panel { background: var(--surface-2); border: 1px solid var(--line); border-radius: 24px; padding: 32px; }
 .eyebrow { text-transform: uppercase; letter-spacing: 1.6px; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
 h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 5.2vw, 62px); line-height: 1.02; letter-spacing: -0.6px; max-width: 17ch; }
 h1 em, h2 em { font-style: italic; }
@@ -145,6 +184,32 @@ textarea:focus, input[type="text"]:focus { border-color: var(--ink); outline: no
 .chip { background: var(--surface); border: 1px solid var(--line-2); color: var(--text); border-radius: 14px; padding: 9px 15px; cursor: pointer; font-size: 14.5px; font-weight: 600; text-align: left; transition: border-color 0.15s, background 0.15s; }
 .chip:hover { border-color: var(--ink); background: var(--surface-2); }
 .chip small { color: var(--muted); display: block; font-size: 12.5px; font-weight: 400; }
+
+
+/* Home: a dark banner and a card of three numbers, then the request box and the examples list. */
+.panel.hero { background: transparent; border: 0; padding: 0; }
+.hero-row { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: stretch; }
+.banner { position: relative; display: flex; justify-content: space-between; gap: 24px; overflow: hidden; border-radius: 24px; padding: 34px 34px 32px; color: #f6f3ec;
+  background: radial-gradient(120% 140% at 100% 0%, #3a2f22 0%, rgba(58, 47, 34, 0) 55%), radial-gradient(90% 120% at 85% 100%, #1f3a2c 0%, rgba(31, 58, 44, 0) 60%), #151412; }
+.banner .eyebrow { color: #b9b1a3; }
+.banner h1 { color: #fbf8f2; }
+.banner .lead { color: #d7d0c4; max-width: 46ch; }
+.banner-art { align-self: center; display: grid; grid-template-columns: repeat(2, 54px); gap: 8px; flex: none; }
+.banner-art i { height: 34px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06); }
+.banner-art i:nth-child(1) { background: rgba(98, 190, 140, 0.32); border-color: rgba(98, 190, 140, 0.6); }
+.banner-art i:nth-child(4), .banner-art i:nth-child(6) { background: rgba(160, 150, 255, 0.18); }
+.stats { display: grid; align-content: center; gap: 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 24px; padding: 24px 26px; }
+.stat { display: flex; align-items: center; gap: 14px; }
+.stat b { font-family: var(--serif); font-weight: 400; font-size: 46px; line-height: 1; min-width: 34px; }
+.stat span { color: var(--muted); font-size: 14.5px; line-height: 1.3; }
+.panel.hero .ask-grid { margin-top: 18px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 24px; padding: 28px 30px; }
+.panel.hero .samples { margin-top: 26px; padding-top: 0; border-top: 0; display: block; }
+.panel.hero .samples-label { display: block; margin: 0 0 10px 4px; }
+.panel.hero .chips { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: var(--surface); }
+.panel.hero .chip { display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: center; gap: 18px; width: 100%; border: 0; border-radius: 0; border-top: 1px solid var(--line); padding: 16px 20px; font-size: 15px; background: var(--surface); }
+.panel.hero .chip:first-child { border-top: 0; }
+.panel.hero .chip:hover { background: var(--surface-2); border-color: var(--line); }
+.panel.hero .chip small { font-size: 14.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Read-back ---------------------------------------------------------------------------------- */
 .readback { margin: 18px 0 0; padding: 18px 22px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 18px; font-size: 22px; line-height: 1.5; }
@@ -248,9 +313,18 @@ textarea:focus, input[type="text"]:focus { border-color: var(--ink); outline: no
 .extra { margin-top: 16px; color: var(--muted); font-size: 14px; display: grid; gap: 6px; }
 .extra b { color: var(--text); }
 
-.foot { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; color: var(--muted); font-size: 13px; display: grid; gap: 8px; border-top: 1px solid var(--line); }
+.foot { max-width: 1180px; margin: 0 auto; padding: 24px 4px 36px; color: var(--muted); font-size: 13px; display: grid; gap: 8px; border-top: 1px solid var(--line); }
 
 /* Responsive --------------------------------------------------------------------------------- */
+@media (max-width: 1180px) {
+  .shell { display: block; }
+  .side { position: static; height: auto; flex-direction: row; align-items: center; justify-content: space-between; padding: 16px 18px; }
+  .side-nav, .side-card, .side-foot p { display: none; }
+  .content { margin: 0 10px 10px; padding: 18px 18px 0; }
+  .hero-row { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .stat { flex-direction: column; align-items: flex-start; gap: 6px; }
+}
 @media (max-width: 1060px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) {
   /* On a phone the answer matters more than the eight tiles: show it first, keep two captions. */
@@ -266,8 +340,16 @@ textarea:focus, input[type="text"]:focus { border-color: var(--ink); outline: no
   .mic { width: 84px; height: 84px; }
   .tiles { grid-template-columns: 1fr; }
   .speed { margin-left: 0; }
-  .top { flex-wrap: wrap; padding-top: 16px; }
-  .name { font-size: 26px; }
+  .name { font-size: 25px; }
+  .content { margin: 0 6px 6px; padding: 14px 12px 0; border-radius: 22px; }
+  .banner { padding: 24px 22px; }
+  .banner-art { display: none; }
+  .stats { grid-template-columns: 1fr; gap: 10px; padding: 18px 20px; }
+  .stat { flex-direction: row; }
+  .stat b { font-size: 36px; }
+  .panel.hero .ask-grid { padding: 20px 18px; }
+  .panel.hero .chip { grid-template-columns: 1fr; gap: 4px; }
+  .panel.hero .chip small { white-space: normal; }
   .readback { font-size: 19px; padding: 14px 16px; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .facts dd { font-size: 22px; }

@@ -12,7 +12,8 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <header class="top">
+  <div class="shell">
+  <aside class="side" aria-label="Sau Phone">
     <div class="brand">
       <span class="logo" aria-hidden="true">
         <svg viewBox="0 0 32 32" width="28" height="28"><path d="M9 8h5l2 5-3 2a11 11 0 0 0 4 4l2-3 5 2v5c0 1-1 2-2 2C14 25 7 18 7 10c0-1 1-2 2-2z" fill="currentColor"/></svg>
@@ -20,11 +21,40 @@
       <span class="name">Sau Phone</span>
       <span class="name-hi" lang="hi">सौ फ़ोन</span>
     </div>
-    <div class="top-right">
-      <span id="modeBadge" class="badge badge-demo" title="Simulated shops and calls">DEMO MODE</span>
-    </div>
-  </header>
 
+    <nav class="side-nav" aria-label="Sections">
+      <a class="side-link" href="#ask">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        New search
+      </a>
+      <a class="side-link" href="#examples">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Examples
+      </a>
+      <a class="side-link" href="#safety">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        Safety
+      </a>
+    </nav>
+
+    <div class="side-card">
+      <p class="side-card-title">How a search works</p>
+      <div class="progress" aria-hidden="true"><i></i></div>
+      <ol class="steps">
+        <li class="step step-ask"><span class="tick" aria-hidden="true"></span>Say it once</li>
+        <li class="step step-readback"><span class="tick" aria-hidden="true"></span>Check the read-back</li>
+        <li class="step step-hunt"><span class="tick" aria-hidden="true"></span>8 shops called at once</li>
+        <li class="step step-result"><span class="tick" aria-hidden="true"></span>Held under your name</li>
+      </ol>
+    </div>
+
+    <div class="side-foot">
+      <span id="modeBadge" class="badge badge-demo" title="Simulated shops and calls">DEMO MODE</span>
+      <p>Built for Bharat by team ARmy ANts</p>
+    </div>
+  </aside>
+
+  <div class="content">
   <div class="honesty" id="honesty" role="note">
     <strong>Demo mode.</strong> The shops, voices and calls below are simulated and replayed through
     the real search engine. No real phone is called. Nothing here is a real medicine stock.
@@ -36,10 +66,22 @@
 
     <!-- 1. Ask -->
     <section id="ask" class="panel hero" aria-labelledby="askTitle">
-      <p class="eyebrow">Ek baar bolo, sau jagah phone.</p>
-      <h1 id="askTitle">Need a scarce medicine? <em>Say it once.</em></h1>
-      <p class="lead">Sau Phone phones the chemists near you at the same time, in Hindi, Telugu or English,
-        and tells you who has it, the price, and who will keep it for you.</p>
+      <div class="hero-row">
+        <div class="banner">
+          <div class="banner-text">
+            <p class="eyebrow">Ek baar bolo, sau jagah phone.</p>
+            <h1 id="askTitle">Need a scarce medicine? <em>Say it once.</em></h1>
+            <p class="lead">Sau Phone phones the chemists near you at the same time, in Hindi, Telugu or English,
+              and tells you who has it, the price, and who will keep it for you.</p>
+          </div>
+          <div class="banner-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="stats" aria-label="At a glance">
+          <div class="stat"><b>8</b><span>shops called at once</span></div>
+          <div class="stat"><b>3</b><span>languages, mixed freely</span></div>
+          <div class="stat"><b>1</b><span>read-back before green</span></div>
+        </div>
+      </div>
 
       <div class="ask-grid">
         <div class="mic-col">
@@ -65,7 +107,7 @@
         </div>
       </div>
 
-      <div class="samples" aria-label="Try an example">
+      <div class="samples" id="examples" aria-label="Try an example">
         <span class="samples-label">Try an example</span>
         <div id="sampleChips" class="chips"></div>
       </div>
@@ -143,12 +185,14 @@
     </section>
   </main>
 
-  <footer class="foot">
+  <footer class="foot" id="safety">
     <p>Sau Phone is an AI that says it is an AI on every call, gives shops only a first name, offers no medical advice
       and never shows a result as confirmed until the shop has said yes to a read-back. Built for the Scaler x Wispr Flow
       Build for Bharat hackathon by team ARmy ANts.</p>
     <p class="muted">Voice in and out uses your browser (Chrome or Edge work best). With a Sarvam key the server can do it instead.</p>
   </footer>
+  </div>
+  </div>
 
   <script type="module" src="app.js"></script>
 </body>
