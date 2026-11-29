@@ -724,7 +724,10 @@ function showHunt({ replay = false } = {}) {
   ui.cancelBtn.textContent = "Stop all calls";
   ui.againBtn.textContent = replay ? "Try your own search" : "Search again";
   ui.shareBtn.hidden = replay;
-  scrollTo(ui.hunt);
+  // The ask and read-back steps just closed, so the board starts at the top of the page. Jump there
+  // at once: a smooth scroll gets cut short when the tiles arrive a moment later, which left the
+  // board's title hidden above the screen.
+  window.scrollTo(0, 0);
 }
 
 async function startHunt() {
