@@ -151,7 +151,7 @@ Costs, rate limits and fallbacks for each are in the [pitch deck](docs/pitch-dec
 
 ## Team
 
-ARmy ANts, Hyderabad: Eka Vardhan.
+ARmy ANts, Hyderabad: Eka Vardhan,Sindhu Ja Sai.
 
 ## License
 
