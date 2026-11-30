@@ -20,7 +20,7 @@ cd SauPhone
 docker compose up --build
 ```
 
-Then open <http://localhost:8000>. Tap the first example ("Cisplatin 50 mg, found at Sai Medicals"), then **Yes, start calling the shops**. Eight shops light up, the captions stream in, and about half a minute later you get the result.
+Then open <http://127.0.0.1:8000>. Tap the first example ("Cisplatin 50 mg, found at Sai Medicals"), then **Yes, start calling the shops**. Eight shops light up, the captions stream in, and about half a minute later you get the result.
 
 The first build installs the Python packages (a few minutes). Later starts take seconds. If port 8000 is taken, run `PORT=8080 docker compose up --build` and open port 8080. Stop with Ctrl+C, then `docker compose down`.
 
@@ -34,9 +34,9 @@ Prefer no Docker? See [Run without Docker](#run-without-docker).
 4. **Early stop.** The moment the need is covered, the other calls are thanked and ended.
 5. **Result.** "Mil gaya. Sai Medicals, bus stop ke paas, do vial, 420 rupaye ek, kal subah 9 baje tak aapke naam pe." Shown and, if you like, spoken aloud.
 
-| Ask and read-back | The result |
+| Ask | The result |
 |---|---|
-| ![Ask in your own words and confirm the read-back](docs/img/01-ask-and-readback.png) | ![Held for you at Sai Medicals, with price, total and hold time](docs/img/03-result.png) |
+| ![Ask in your own words: speak, type or dictate with Wispr Flow](docs/img/01-ask.png) | ![Held for you at Sai Medicals, with price, total and hold time](docs/img/03-result.png) |
 
 Handy links while testing: `/?demo=found&speed=4` runs the whole found scenario by itself at 4x, `/?demo=not_found` runs the one where no shop has the medicine, and "Copy replay link" on a finished hunt gives a link that replays it (your name is cut to an initial).
 
@@ -99,7 +99,7 @@ uv sync --project apps/voice
 uv run --project apps/voice uvicorn app.main:create_app --factory --port 8000
 ```
 
-Open <http://localhost:8000>.
+Open <http://127.0.0.1:8000>.
 
 ## Tests and checks
 
@@ -130,6 +130,8 @@ Set `LIVE_ACCESS_CODE` in `.env` whenever the tunnel is running, and open the pa
 | Pipecat (open source) | Real-time voice pipeline framework | Installed, not run in demo mode. |
 | Browser speech APIs (Chrome, Edge) | Microphone input and spoken read-back in the demo | Free. The browser vendor's speech service hears the audio, so use typing if that matters. |
 | Wispr Flow | Optional dictation into the text box | Optional. |
+| GSAP 3 and SplitText (GreenSock, free standard license) | Page animation | Copied into `apps/voice/app/static/vendor/` and served by the app, so the page needs no CDN. |
+| Inter, Libre Baskerville, Noto Sans Devanagari, Noto Sans Telugu (SIL Open Font License) | Page type, including Hindi and Telugu | Bundled in `apps/voice/app/static/fonts/` with their license texts. |
 
 Costs, rate limits and fallbacks for each are in the [pitch deck](docs/pitch-deck/Sau-Phone-Pitch-Deck.pdf).
 
@@ -139,7 +141,7 @@ Costs, rate limits and fallbacks for each are in the [pitch deck](docs/pitch-dec
 |---|---|
 | `apps/voice/app/core/` | Hunt engine, orchestrator, verification rules, intake rules, dial guard |
 | `apps/voice/app/api/` | REST and SSE endpoints (`/api/intake/parse`, `/api/hunts`, `/api/hunts/{id}/events`, `/healthz`) |
-| `apps/voice/app/static/` | The web page: plain HTML, CSS and ES modules, no build step |
+| `apps/voice/app/static/` | The web page: plain HTML, CSS and ES modules, no build step (GSAP is vendored in `vendor/`) |
 | `apps/voice/app/workers/` | Call workers; `demo.py` replays the recorded shops |
 | `apps/voice/app/telephony/` | Vobiz provider (the only place a real call request exists) |
 | `playbooks/medicine_hunt/` | What the agent asks and says: config, prompts, fixed lines, intake lexicon |
@@ -153,7 +155,7 @@ Costs, rate limits and fallbacks for each are in the [pitch deck](docs/pitch-dec
 
 ## Team
 
-ARmy ANts, Hyderabad: Eka Vardhan,Sindhu Ja Sai.
+ARmy ANts, Hyderabad: Eka Vardhan, Sindhu Ja Sai.
 
 ## License
 

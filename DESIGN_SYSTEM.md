@@ -2,6 +2,8 @@
 
 Design language: **"Ripples"**. One voice goes out as ripples and comes back as answers. Calm, fast, honest, Indian without cliché. Read this before writing any UI. Tokens and presets defined here are the only values UI code may use.
 
+> **What shipped (30 Nov 2026).** The page uses a light editorial look: an off-white background with a faint dot grid, white cards, Libre Baskerville headings, Inter text, blue `#1A73E8` for Sau Phone's voice and green only for a shop that holds the medicine. Motion comes from GSAP and only moves and fades things. The principles below still hold; the exact values now live in `apps/voice/app/static/styles.css`.
+
 ---
 
 ## 1. Principles
