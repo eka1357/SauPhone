@@ -235,10 +235,12 @@ read-back (as far as we found).</td></tr>
 <div class="bar amber" style="margin-top:16px"><b>Honest by design:</b> in demo mode the shops, voices and stock are simulated and
 labelled on every screen. The engine in between is the real code.</div>
 </div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>5 / 18</span></div></section>
-<section class="slide "><div class="eyebrow">Solution · Trust</div><h1 class="title">Built so it cannot overreach: eight rules the code enforces</h1><div class="body" style="zoom:1.16">
+<section class="slide "><div class="eyebrow">Solution · Trust</div><h1 class="title">Built so it cannot overreach: eight rules the code enforces</h1><div class="body" style="zoom:1.04">
 <div class="grid g4 inv"><div class="card"><span class="tag green">INV-1</span><h3>Dial guard</h3><p>No real call without live mode, a consenting number, the 09:00 to 21:30 IST window and daily caps.</p></div><div class="card"><span class="tag green">INV-2</span><h3>AI disclosure first</h3><p>The first sentence of every call says it is an AI. Fixed text, never model output.</p></div><div class="card"><span class="tag green">INV-3</span><h3>No green without proof</h3><p>Confirmed only after the shop says yes to a read-back and the rule checks pass.</p></div><div class="card"><span class="tag green">INV-4</span><h3>Bounded</h3><p>Caps on parallel calls, call length and hunt length, plus a watchdog that ends overruns.</p></div><div class="card"><span class="tag green">INV-5</span><h3>Privacy</h3><p>Shops hear only a first name. Numbers are masked in logs. No call audio is recorded.</p></div><div class="card"><span class="tag green">INV-6</span><h3>No medical advice</h3><p>Never advises or substitutes. A shop's substitute is shown with "ask your doctor".</p></div><div class="card"><span class="tag green">INV-7</span><h3>Restricted medicines</h3><p>Hunts for controlled medicines are refused.</p></div><div class="card"><span class="tag green">INV-8</span><h3>Demo is honest</h3><p>Simulated shops and replays are always labelled and never shown as a live call.</p></div></div>
 <div class="bar" style="margin-top:18px">The rules are enforced in code, and the key ones have dedicated tests (dial guard, verification rules, log
 redaction, restricted-medicine refusal, demo labels). The worst failure for this product is a false "found", so green needs a verified read-back.</div>
+<div class="bar amber" style="margin-top:10px"><b>Consent:</b> tests and demos only call numbers whose owners agreed. At launch, real requests call public chemist
+numbers: the AI says what it is first, any shop can opt out for good, and calls are capped per shop and kept to shop hours.</div>
 </div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>6 / 18</span></div></section>
 <section class="slide "><div class="eyebrow">Solution · How it works</div><h1 class="title">One engine, plug-in call workers</h1><div class="body" style="zoom:1.2">
 <div class="flow">
@@ -287,22 +289,22 @@ redaction, restricted-medicine refusal, demo labels). The worst failure for this
 <div class="bar" style="margin-top:18px">Why Sarvam: models built for Indian languages, priced in rupees, with a streaming API that fits
 a phone call. Providers are swappable: Pipecat has a service for each speech provider, and the phone line sits behind a provider interface.</div>
 </div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>8 / 18</span></div></section>
-<section class="slide "><div class="eyebrow">Status</div><h1 class="title">Where we are on 29 November 2026: what works, what is next</h1><div class="body" style="zoom:1.04">
+<section class="slide "><div class="eyebrow">Status</div><h1 class="title">Where we are on 30 November 2026: what works, what is next</h1><div class="body" style="zoom:1">
 <div class="grid" style="grid-template-columns:1.45fr 1fr .9fr;gap:18px">
   <div class="card"><span class="tag green">BUILT AND VERIFIED</span>
     <ul class="l green tight" style="margin-top:12px">
-      <li>One command, no keys: <span class="cmd">docker compose up --build</span>, then open <span class="cmd">localhost:8000</span>.</li>
+      <li>One command, no keys: <span class="cmd">docker compose up --build</span>, then open <span class="cmd">127.0.0.1:8000</span>.</li>
       <li>Intake parser for Hindi, Telugu, English and mixed script, with read-back and follow-up questions.</li>
       <li>Hunt engine: up to 8 parallel calls, per-call states, early stop, time limits, cancel, replay and share links.</li>
       <li>Verifier: confirmed only after a read-back yes and rule checks.</li>
       <li>Real-call safety layer: consent allowlist, call window, caps, signed callbacks, masked logs.</li>
       <li>First real call (29 Nov, our own phone): a full Hindi conversation, AI disclosure first, answers saved as data, clean hang-up.</li>
-      <li>150+ automated tests. CI workflows for lint, types, tests and a fresh-clone Docker smoke test.</li>
+      <li>Hybrid live hunt (30 Nov): one real call to our own phone inside the 8-shop board, next to 7 labelled simulated shops.</li>
+      <li>190+ automated tests. CI workflows for lint, types, tests and a fresh-clone Docker smoke test.</li>
     </ul></div>
   <div class="card"><span class="tag amber">IN PROGRESS</span>
     <ul class="l amber tight" style="margin-top:12px">
-      <li>Wiring one live shop into the parallel hunt, next to the simulated ones.</li>
-      <li>Making the read-back confirmation reliable on real calls.</li>
+      <li>Making the read-back yes reliable on real calls. On 30 Nov the shop's yes was not recognised, so the call stayed "needs a check", not green.</li>
     </ul></div>
   <div class="card"><span class="tag slate">NOT YET</span>
     <ul class="l slate tight" style="margin-top:12px">
@@ -313,7 +315,7 @@ a phone call. Providers are swappable: Pipecat has a service for each speech pro
     </ul></div>
 </div>
 <div class="bar amber" style="margin-top:18px"><b>How to check the claims:</b> clone the repo, run <span class="cmd">docker compose up --build</span>, open
-<span class="cmd">localhost:8000</span>. The README says plainly what is real and what is simulated.</div>
+<span class="cmd">127.0.0.1:8000</span>. The README says plainly what is real and what is simulated.</div>
 </div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>9 / 18</span></div></section>
 <section class="slide "><div class="eyebrow">Addressable market</div><h1 class="title">Addressable market: bottom-up, with every assumption shown</h1><div class="body" style="zoom:1.2">
 <div class="grid" style="grid-template-columns:1.18fr 1fr;gap:26px">
@@ -490,7 +492,7 @@ We are not lawyers and will take legal advice before a public launch.</span></di
     <li>Real-call safety layer built and tested</li></ul></div>
   <div class="m"><div class="when">1 to 13 Dec 2026</div><h3 style="margin:0 0 6px;font-size:17px">Go live, supervised</h3>
     <ul class="l tight"><li>Sarvam conversation on a call to our own phone (done 29 Nov)</li><li>One consenting shop</li>
-    <li>A hybrid hunt: live shop plus simulated shops, clearly labelled</li><li>Finale demo (13 Dec)</li></ul></div>
+    <li>A hybrid hunt: live shop plus simulated shops, clearly labelled (first live run 30 Nov)</li><li>Finale demo (13 Dec)</li></ul></div>
   <div class="m"><div class="when">Jan to Mar 2027</div><h3 style="margin:0 0 6px;font-size:17px">Hyderabad pilot</h3>
     <ul class="l tight"><li>20 to 50 consenting chemists</li><li>2 to 3 partner desks</li><li>Legal review of TRAI and DPDP duties</li>
     <li>Measure time to first verified yes, hold rate, cost per hunt, complaints</li></ul></div>
@@ -525,11 +527,11 @@ We are not lawyers and will take legal advice before a public launch.</span></di
     </ul></div>
 </div>
 <div class="grid g3" style="margin-top:16px">
-  <div class="stat"><b>1 command</b><span>builds and starts the whole demo, then open localhost:8000</span></div>
+  <div class="stat"><b>1 command</b><span>builds and starts the whole demo, then open 127.0.0.1:8000</span></div>
   <div class="stat"><b>0 keys</b><span>no .env, no accounts, no phone line needed for the demo</span></div>
-  <div class="stat"><b>150+ tests</b><span>backend, API, event contract and page logic</span></div>
+  <div class="stat"><b>190+ tests</b><span>backend, API, event contract and page logic</span></div>
 </div>
-<div class="bar green" style="margin-top:16px"><b>Try it in 60 seconds:</b> clone the repository, run <span class="cmd">docker compose up --build</span>, open <span class="cmd">http://localhost:8000</span>, tap the first example and
+<div class="bar green" style="margin-top:16px"><b>Try it in 60 seconds:</b> clone the repository, run <span class="cmd">docker compose up --build</span>, open <span class="cmd">http://127.0.0.1:8000</span>, tap the first example and
 then "Yes, start calling the shops".</div>
 </div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>17 / 18</span></div></section>
 <section class="slide "><div class="eyebrow">Appendix</div><h1 class="title">Sources and assumptions</h1><div class="body" style="zoom:1.18">
