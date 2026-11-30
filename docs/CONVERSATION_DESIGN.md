@@ -110,9 +110,11 @@ The deterministic check looks at the first shop utterance after the agent's last
 
 | Language | Affirmative tokens | Negative or correction tokens |
 |---|---|---|
-| Hindi | हाँ, हां, हा, जी, जी हाँ, सही, सही है, ठीक, ठीक है, बिल्कुल, पक्का, रख देंगे, रख दिया, कर देंगे, haan, ha, ji, sahi, theek, bilkul, pakka | नहीं, नही, ना, गलत, ग़लत, ख़त्म, nahi, nahin, na, galat |
-| Telugu | అవును, సరే, అలాగే, ఓకే, ఉంచుతాను, avunu, sare, alage, ok | లేదు, కాదు, వద్దు, అయిపోయింది, ledu, kaadu, vaddu |
+| Hindi | हाँ, हां, हा, जी, जी हाँ, सही, सही है, ठीक, ठीक है, बिल्कुल, पक्का, रख देंगे, रख दिया, कर देंगे, हाँजी, हांजी, जीहाँ, जीहां, यस, येस, ओके, ओकै, करेक्ट, राइट, श्योर, डन, haan, ha, ji, sahi, theek, bilkul, pakka | नहीं, नही, ना, गलत, ग़लत, ख़त्म, नो, नॉट, रॉन्ग, nahi, nahin, na, galat |
+| Telugu | అవును, అవునండి, అవునండీ, సరే, అలాగే, ఓకే, ఉంచుతాను, ఎస్, యస్, యెస్, కరెక్ట్, రైట్, ష్యూర్, డన్, avunu, sare, alage, ok | లేదు, కాదు, వద్దు, అయిపోయింది, నో, నాట్, రాంగ్, ledu, kaadu, vaddu |
 | English | yes, yeah, yep, correct, right, okay, ok, sure, done | no, not, wrong, incorrect, can't, cannot, sold out |
+
+Sarvam speech-to-text writes English words in the script of the call's language, so "yes" on a Hindi call arrives as यस and "okay" as ओके (ఎస్ and ఓకే on a Telugu call). The lexicon carries those spellings. Before it did, the first live hybrid call (30 Nov 2026) stayed "needs a check" although the shop clearly said yes.
 
 Rules: affirmed = at least one affirmative token AND no negative token AND no number that differs from the read-back numbers. "Haan, par 430 ka hai" is a correction, not an affirmation.
 

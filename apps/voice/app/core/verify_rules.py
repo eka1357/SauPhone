@@ -47,6 +47,22 @@ AFFIRMATIVE: Final[frozenset[str]] = frozenset(
         "theek",
         "bilkul",
         "pakka",
+        # Sarvam speech-to-text writes English words in the call's script. On the first live hybrid
+        # call (30 Nov 2026) the shop's clear "yes" to the read-back came back as "यस", so these
+        # spellings are needed or a real yes never counts.
+        "यस",
+        "येस",
+        "ओके",
+        "ओकै",
+        "करेक्ट",
+        "राइट",
+        "श्योर",
+        "डन",
+        # "haan ji" and "ji haan" written as one word
+        "हाँजी",
+        "हांजी",
+        "जीहाँ",
+        "जीहां",
         # Telugu
         "అవును",
         "అవునండి",
@@ -60,6 +76,15 @@ AFFIRMATIVE: Final[frozenset[str]] = frozenset(
         "sare",
         "alage",
         "ok",
+        # English words in Telugu script
+        "ఎస్",
+        "యస్",
+        "యెస్",
+        "కరెక్ట్",
+        "రైట్",
+        "ష్యూర్",
+        "డన్",
+        "అవునండీ",
         # English
         "yes",
         "yeah",
@@ -86,6 +111,10 @@ NEGATIVE: Final[frozenset[str]] = frozenset(
         "nahin",
         "na",
         "galat",
+        # English words in Devanagari, so "यस... नो" is never read as a yes
+        "नो",
+        "नॉट",
+        "रॉन्ग",
         # Telugu
         "లేదు",
         "కాదు",
@@ -94,6 +123,10 @@ NEGATIVE: Final[frozenset[str]] = frozenset(
         "ledu",
         "kaadu",
         "vaddu",
+        # English words in Telugu script
+        "నో",
+        "నాట్",
+        "రాంగ్",
         # English
         "no",
         "not",
