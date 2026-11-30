@@ -3,43 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#140f3a">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F8F8F7">
   <meta name="description" content="Say which medicine you need once. Sau Phone phones nearby chemists at the same time, in Hindi, Telugu or English, and tells you who has it.">
   <title>Sau Phone: say it once, we phone the shops</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23140f3a'/%3E%3Cpath d='M9 8h5l2 5-3 2a11 11 0 0 0 4 4l2-3 5 2v5c0 1-1 2-2 2C14 25 7 18 7 10c0-1 1-2 2-2z' fill='%23a5f3fc'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231A1A19'/%3E%3Cpath d='M9 8h5l2 5-3 2a11 11 0 0 0 4 4l2-3 5 2v5c0 1-1 2-2 2C14 25 7 18 7 10c0-1 1-2 2-2z' fill='%23FFFFFF'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <!-- Colour spheres behind the glass. The glass panels blur and bend whatever floats behind them. -->
-  <div class="scene" aria-hidden="true">
-    <i class="ball b1"></i><i class="ball b2"></i><i class="ball b3"></i><i class="ball b4"></i><i class="ball b5"></i>
-  </div>
-  <!-- Liquid glass: a soft noise map that bends the background at the edges of the glass (Chrome and Edge). -->
-  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
-    <filter id="liquid" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="11" result="noise"/>
-      <feGaussianBlur in="noise" stdDeviation="2.5" result="soft"/>
-      <feDisplacementMap in="SourceGraphic" in2="soft" scale="58" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-  </svg>
+  <div class="dot-grid" aria-hidden="true"></div>
 
   <header class="top">
-    <div class="brand">
-      <span class="logo" aria-hidden="true">
-        <svg viewBox="0 0 32 32" width="28" height="28"><path d="M9 8h5l2 5-3 2a11 11 0 0 0 4 4l2-3 5 2v5c0 1-1 2-2 2C14 25 7 18 7 10c0-1 1-2 2-2z" fill="currentColor"/></svg>
-      </span>
-      <span class="name">Sau Phone</span>
-      <span class="name-hi" lang="hi">सौ फ़ोन</span>
+    <div class="top-inner">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="16" height="16"><path d="M9 8h5l2 5-3 2a11 11 0 0 0 4 4l2-3 5 2v5c0 1-1 2-2 2C14 25 7 18 7 10c0-1 1-2 2-2z" fill="currentColor"/></svg>
+        </span>
+        <span class="name">Sau Phone</span>
+        <span class="name-hi" lang="hi">सौ फ़ोन</span>
+      </div>
+      <span id="modeBadge" class="badge badge-demo" title="Simulated shops and calls">DEMO MODE</span>
     </div>
-    <span id="modeBadge" class="badge badge-demo" title="Simulated shops and calls">DEMO MODE</span>
   </header>
 
-  <div class="honesty" id="honesty" role="note">
-    <strong>Demo mode.</strong> The shops, voices and calls below are simulated and replayed through
-    the real search engine. No real phone is called. Nothing here is a real medicine stock.
+  <div class="honesty-wrap">
+    <div class="honesty" id="honesty" role="note">
+      <strong>Demo mode.</strong> The shops, voices and calls below are simulated and replayed through
+      the real search engine. No real phone is called. Nothing here is a real medicine stock.
+    </div>
   </div>
 
   <main id="main" tabindex="-1">
@@ -50,37 +43,110 @@
     <section id="ask" class="hero" aria-labelledby="askTitle">
       <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Voice-first. Built for Bharat.</p>
       <h1 id="askTitle">Need a scarce medicine? <em>Say it once.</em></h1>
-      <p class="lead">Sau Phone phones the chemists near you at the same time, in Hindi, Telugu or English,
-        and tells you who has it, the price, and who will keep it for you.</p>
+      <p class="lead">Sau Phone phones nearby chemists at the same time, in Hindi, Telugu or English,
+        and tells you who has it, the price, and who will hold it for you.</p>
 
-      <div class="orb-wrap">
-        <button id="micBtn" class="mic" type="button" aria-pressed="false" aria-label="Speak your request">
-          <span class="orb-swirl" aria-hidden="true"></span>
-          <span class="orb-glass" aria-hidden="true"></span>
-          <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path fill="currentColor" d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-3.1A8 8 0 0 0 20 11h-2z"/></svg>
-        </button>
-        <p id="micHint" class="hint">Tap and speak</p>
+      <!-- Animated Beam diagram: 1 voice radiating out to 8 chemists at once -->
+      <div class="beam-wrap">
+        <div class="beam-stage">
+          <svg class="beam-svg" viewBox="0 0 620 148" fill="none" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="beamL" x1="310" y1="74" x2="48" y2="74" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1A73E8" stop-opacity="0.1"/>
+                <stop offset="55%" stop-color="#1A73E8" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#60A5FA" stop-opacity="0.15"/>
+              </linearGradient>
+              <linearGradient id="beamR" x1="310" y1="74" x2="572" y2="74" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1A73E8" stop-opacity="0.1"/>
+                <stop offset="55%" stop-color="#1A73E8" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#60A5FA" stop-opacity="0.15"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Base hairline tracks from center mic (310,74) to 4 left and 4 right shop nodes -->
+            <g class="beam-tracks">
+              <path d="M 310 74 C 218 74, 178 20, 68 20"/>
+              <path d="M 310 74 C 212 74, 168 56, 46 56"/>
+              <path d="M 310 74 C 212 74, 168 92, 46 92"/>
+              <path d="M 310 74 C 218 74, 178 128, 68 128"/>
+              <path d="M 310 74 C 402 74, 442 20, 552 20"/>
+              <path d="M 310 74 C 408 74, 452 56, 574 56"/>
+              <path d="M 310 74 C 408 74, 452 92, 574 92"/>
+              <path d="M 310 74 C 402 74, 442 128, 552 128"/>
+            </g>
+
+            <!-- Pulsing Manus-blue beams traveling outward to all 8 shops -->
+            <g class="beam-pulses">
+              <path class="beam-pulse p1" stroke="url(#beamL)" pathLength="100" d="M 310 74 C 218 74, 178 20, 68 20"/>
+              <path class="beam-pulse p2" stroke="url(#beamL)" pathLength="100" d="M 310 74 C 212 74, 168 56, 46 56"/>
+              <path class="beam-pulse p3" stroke="url(#beamL)" pathLength="100" d="M 310 74 C 212 74, 168 92, 46 92"/>
+              <path class="beam-pulse p4" stroke="url(#beamL)" pathLength="100" d="M 310 74 C 218 74, 178 128, 68 128"/>
+              <path class="beam-pulse p5" stroke="url(#beamR)" pathLength="100" d="M 310 74 C 402 74, 442 20, 552 20"/>
+              <path class="beam-pulse p6" stroke="url(#beamR)" pathLength="100" d="M 310 74 C 408 74, 452 56, 574 56"/>
+              <path class="beam-pulse p7" stroke="url(#beamR)" pathLength="100" d="M 310 74 C 408 74, 452 92, 574 92"/>
+              <path class="beam-pulse p8" stroke="url(#beamR)" pathLength="100" d="M 310 74 C 402 74, 442 128, 552 128"/>
+            </g>
+
+            <!-- 8 chemist shop nodes -->
+            <g class="beam-nodes">
+              <g class="shop-node n1" transform="translate(68 20)">
+                <circle r="11" class="node-bg"/><circle r="3.2" class="node-core"/>
+              </g>
+              <g class="shop-node n2" transform="translate(46 56)">
+                <circle r="11" class="node-bg"/><circle r="3.2" class="node-core"/>
+              </g>
+              <g class="shop-node n3" transform="translate(46 92)">
+                <circle r="11" class="node-bg"/><circle r="3.2" class="node-core"/>
+              </g>
+              <g class="shop-node n4" transform="translate(68 128)">
+                <circle r="11" class="node-bg"/><circle r="3.2" class="node-core"/>
+              </g>
+              <g class="shop-node n5" transform="translate(552 20)">
+                <circle r="11" class="node-bg"/><circle r="3.2" class="node-core"/>
+              </g>
+              <g class="shop-node n6" transform="translate(574 56)">
+                <circle r="11" class="node-bg"/><circle r="3.2" class="node-core"/>
+              </g>
+              <g class="shop-node n7" transform="translate(574 92)">
+                <circle r="11" class="node-bg"/><circle r="3.2" class="node-core"/>
+              </g>
+              <g class="shop-node n8" transform="translate(552 128)">
+                <circle r="11" class="node-bg"/><circle r="3.2" class="node-core"/>
+              </g>
+            </g>
+          </svg>
+
+          <button id="micBtn" class="mic" type="button" aria-pressed="false" aria-label="Speak your request">
+            <span class="mic-ring r1" aria-hidden="true"></span>
+            <span class="mic-ring r2" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-3.1A8 8 0 0 0 20 11h-2z"/></svg>
+          </button>
+        </div>
+        <p id="micHint" class="hint mic-caption">Tap and speak</p>
       </div>
 
-      <div class="composer">
-        <div class="lang" role="radiogroup" aria-label="Language you will speak">
-          <button type="button" class="lang-btn" role="radio" aria-checked="true" data-lang="hi-IN" lang="hi">हिन्दी</button>
-          <button type="button" class="lang-btn" role="radio" aria-checked="false" data-lang="te-IN" lang="te">తెలుగు</button>
-          <button type="button" class="lang-btn" role="radio" aria-checked="false" data-lang="en-IN">English</button>
+      <div class="composer card">
+        <div class="composer-top">
+          <div class="lang" role="radiogroup" aria-label="Language you will speak">
+            <button type="button" class="lang-btn" role="radio" aria-checked="true" data-lang="hi-IN" lang="hi">हिन्दी</button>
+            <button type="button" class="lang-btn" role="radio" aria-checked="false" data-lang="te-IN" lang="te">తెలుగు</button>
+            <button type="button" class="lang-btn" role="radio" aria-checked="false" data-lang="en-IN">English</button>
+          </div>
+          <span class="composer-note">Dictate with Wispr Flow or type</span>
         </div>
         <label class="sr-only" for="utterance">Your request</label>
-        <textarea id="utterance" rows="3" spellcheck="false" autocomplete="off"
+        <textarea id="utterance" rows="2" spellcheck="false" autocomplete="off"
           placeholder="For example: Papa ke liye Cisplatin 50 mg injection chahiye, do vial, Ameerpet ke paas, kal subah tak. Naam Ravi."></textarea>
-        <div class="row">
-          <button id="understandBtn" class="btn primary" type="button">Understand my request</button>
-          <span class="hint">You can also type, or dictate here with Wispr Flow.</span>
+        <div class="row composer-foot">
+          <button id="understandBtn" class="btn primary shimmer" type="button">Understand my request</button>
+          <span class="hint">Press Enter to continue</span>
         </div>
       </div>
 
       <div class="metrics" aria-label="At a glance">
-        <div class="metric"><b>8</b><span>shops called at once</span></div>
-        <div class="metric"><b>3</b><span>languages, mixed freely</span></div>
-        <div class="metric"><b>1</b><span>read-back before green</span></div>
+        <div class="metric"><b data-count="8">8</b><span>shops called at once</span></div>
+        <div class="metric"><b data-count="3">3</b><span>languages, mixed freely</span></div>
+        <div class="metric"><b data-count="1">1</b><span>read-back before green</span></div>
       </div>
 
       <div class="samples" id="examples" aria-label="Try an example">
@@ -90,13 +156,13 @@
     </section>
 
     <!-- 2. Read-back -->
-    <section id="readback" class="panel" aria-labelledby="readbackTitle" hidden>
+    <section id="readback" class="panel card" aria-labelledby="readbackTitle" hidden>
       <p class="eyebrow">Step 2 of 3</p>
       <h2 id="readbackTitle">Is this right?</h2>
       <blockquote id="readbackText" class="readback"></blockquote>
       <p id="readbackSub" class="sub"></p>
-      <div class="row">
-        <button id="listenBtn" class="btn ghost" type="button">Listen</button>
+      <div class="row listen-row">
+        <button id="listenBtn" class="btn ghost small" type="button">Listen</button>
       </div>
       <dl id="fields" class="fields"></dl>
 
@@ -106,14 +172,14 @@
         <form id="clarifyForm" class="clarify-form" hidden>
           <label class="sr-only" for="clarifyInput">Your answer</label>
           <input id="clarifyInput" type="text" autocomplete="off" placeholder="Type your answer">
-          <button class="btn primary" type="submit">Answer</button>
+          <button class="btn primary shimmer" type="submit">Answer</button>
         </form>
       </div>
 
       <p id="demoLimit" class="notice soft" hidden></p>
 
       <div class="row actions">
-        <button id="startBtn" class="btn primary big" type="button">Yes, start calling the shops</button>
+        <button id="startBtn" class="btn primary shimmer big" type="button">Yes, start calling the shops</button>
         <button id="changeBtn" class="btn ghost" type="button">No, change something</button>
         <label class="speed">Playback
           <select id="speedSel" aria-label="Playback speed">
@@ -127,10 +193,10 @@
 
     <!-- 3. Hunt board -->
     <section id="hunt" class="hunt" aria-labelledby="huntTitle" hidden>
-      <div class="hunt-head">
+      <div class="hunt-head card">
         <div class="hunt-title">
           <span id="radar" class="radar" aria-hidden="true"></span>
-          <div>
+          <div class="hunt-copy">
             <h2 id="huntTitle">Calling nearby shops</h2>
             <p id="huntSub" class="sub"></p>
           </div>
@@ -145,15 +211,29 @@
 
       <div id="tiles" class="tiles"></div>
 
-      <section id="result" class="result" aria-labelledby="resultTitle" hidden>
-        <p class="eyebrow" id="resultEyebrow">Result</p>
-        <h2 id="resultTitle"></h2>
+      <section id="result" class="result card" aria-labelledby="resultTitle" hidden>
+        <div class="result-head">
+          <span class="result-mark" aria-hidden="true">
+            <svg class="check-draw" viewBox="0 0 36 36" width="36" height="36" fill="none">
+              <circle class="check-ring" cx="18" cy="18" r="15.5" pathLength="100"/>
+              <path class="check-tick" d="M11.5 18.5 L16 23 L25 13.5" pathLength="100"/>
+            </svg>
+            <svg class="neutral-mark" viewBox="0 0 36 36" width="36" height="36" fill="none">
+              <circle cx="18" cy="18" r="15.5" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M18 11.5v8.5M18 24.5h.01" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <div>
+            <p class="eyebrow" id="resultEyebrow">Result</p>
+            <h2 id="resultTitle"></h2>
+          </div>
+        </div>
         <blockquote id="resultText" class="readback"></blockquote>
         <p id="resultSub" class="sub"></p>
         <dl id="resultFacts" class="facts"></dl>
         <div id="resultExtra" class="extra"></div>
         <div class="row actions">
-          <button id="speakBtn" class="btn primary" type="button">Play the result</button>
+          <button id="speakBtn" class="btn primary shimmer" type="button">Play the result</button>
           <button id="againBtn" class="btn ghost" type="button">Search again</button>
           <button id="shareBtn" class="btn ghost" type="button">Copy replay link</button>
         </div>
@@ -168,6 +248,9 @@
     <p class="muted">Voice in and out uses your browser (Chrome or Edge work best). With a Sarvam key the server can do it instead.</p>
   </footer>
 
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="vendor/SplitText.min.js" defer></script>
   <script type="module" src="app.js"></script>
+  <script type="module" src="motion.js"></script>
 </body>
 </html>

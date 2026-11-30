@@ -14,7 +14,7 @@ from httpx import ASGITransport, AsyncClient
 from app.main import STATIC_DIR, create_app
 from app.settings import Settings
 
-ASSETS = ("app.js", "reducer.js", "speech.js", "styles.css")
+ASSETS = ("app.js", "motion.js", "reducer.js", "speech.js", "styles.css")
 ALLOWED_URLS = {"http://www.w3.org/2000/svg"}  # the SVG namespace inside the inline favicon
 
 
@@ -108,7 +108,7 @@ def test_no_em_dashes_in_user_facing_copy() -> None:
 
 def test_page_never_builds_html_from_strings() -> None:
     """Captions and names are shown as text nodes; innerHTML would turn them into markup."""
-    script = read("app.js") + read("speech.js") + read("reducer.js")
+    script = read("app.js") + read("motion.js") + read("speech.js") + read("reducer.js")
     assert "innerHTML" not in script
     assert "insertAdjacentHTML" not in script
     assert "document.write" not in script
