@@ -4,6 +4,8 @@
 
 Built by team **ARmy ANts** (Hyderabad) for the Scaler x Wispr Flow hackathon, Round 2: Build for Bharat.
 
+**Demo video (2.5 min): <https://youtu.be/JM8_YkjWP_A>.** It shows one real call to our own phone inside the parallel hunt, then the full keyless demo. Pitch deck: [PDF](docs/pitch-deck/Sau-Phone-Pitch-Deck.pdf).
+
 ![Sau Phone phones eight shops at the same time and shows every call live](docs/img/02-hunt.png)
 
 ## Why
