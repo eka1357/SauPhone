@@ -109,12 +109,25 @@ async def _run(
         await asyncio.wait_for(runner.run(), timeout=4.0)
     finally:
         driver.cancel()
+    # A failed step of the script must fail the test with its own error, not be swallowed by
+    # cancel() and surface later as a misleading end_reason after the 4 s timeout.
+    if driver.done() and not driver.cancelled() and driver.exception() is not None:
+        raise driver.exception()  # type: ignore[misc]
     return built, tts, llm
 
 
 async def _opening_finished(built: BuiltCallPipeline) -> None:
     await built.worker.queue_frame(BotStoppedSpeakingFrame())
     await asyncio.sleep(0.05)
+
+
+async def _spoken(tts: _Recorder, line: str, timeout: float = 2.0) -> None:
+    """Wait until `line` reached the TTS: the pipeline's hop latency varies (Windows timers)."""
+    for _ in range(int(timeout / 0.01)):
+        if tts.spoken() and tts.spoken()[-1] == line:
+            return
+        await asyncio.sleep(0.01)
+    raise AssertionError(f"not spoken within {timeout}s; last: {tts.spoken()[-1:]}")
 
 
 async def _shop_says(built: BuiltCallPipeline, text: str) -> None:
@@ -187,8 +200,7 @@ async def test_silence_twice_is_no_consent(monkeypatch: pytest.MonkeyPatch) -> N
 
     async def script(built: BuiltCallPipeline, tts: _Recorder) -> None:
         await _opening_finished(built)
-        await asyncio.sleep(0.15)
-        assert tts.spoken()[-1] == consent_repeat_for(ctx)
+        await _spoken(tts, consent_repeat_for(ctx))  # first silence: the question is asked again
         await _opening_finished(built)
 
     built, tts, llm = await _run(ctx, script)
