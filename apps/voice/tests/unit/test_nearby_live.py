@@ -480,3 +480,42 @@ async def test_automated_line_is_hung_up_without_do_not_call(tmp_path: Path) -> 
     assert run.calls[0].end_reason == "automated_line"
     assert not manager.nearby_dialer.store.is_do_not_call("+919848011111")
     await manager.shutdown()
+
+
+# ---------------------------------------------------------------------------------------------
+# INV-3: transcript evidence only for an affirmed read-back with matching numbers and a price
+
+
+def _captions(reply: str, readback: str = READBACK) -> list[dict[str, Any]]:
+    return [{"speaker": "agent", "text": readback}, {"speaker": "shop", "text": reply}]
+
+
+@pytest.mark.parametrize(
+    ("record_overrides", "reply", "proved"),
+    [
+        ({}, "yes, correct", True),
+        ({}, "అవును", True),
+        ({}, "no, it is 450", False),
+        ({}, "haan, par 450 ka hai", False),
+        ({}, "hmm", False),
+        ({"price_inr": 450}, "yes", False),  # the record does not match the read-back
+        ({"price_inr": None}, "yes", False),  # no price, no AVAILABLE
+        ({"in_stock": "no"}, "yes", False),
+    ],
+)
+def test_transcript_evidence_needs_an_affirmed_matching_readback(
+    record_overrides: dict[str, Any], reply: str, proved: bool
+) -> None:
+    from app.core.transcript_evidence import transcript_evidence
+    from app.core.verify_rules import decide
+
+    record = {**AVAILABLE_RECORD, **record_overrides}
+    captions = _captions(reply)
+    evidence = transcript_evidence(record, captions)
+    assert (evidence is not None) is proved
+    decision = decide(record, captions, evidence, verifier_provider="none")["decision"]
+    if proved:
+        assert decision == "available"
+    else:
+        assert decision != "available" or record.get("in_stock") == "no"
+        assert decision != "confirmed"
