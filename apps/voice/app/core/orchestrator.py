@@ -48,6 +48,14 @@ _NOTIFY_KEY = (9999,)
 _WATCHDOG_KEY = (9000,)
 
 
+def reported_quantity(result: Mapping[str, Any] | None) -> int:
+    """Units a shop said it has. In stock with no number said counts as one."""
+    value = (result or {}).get("quantity_available")
+    if isinstance(value, int) and not isinstance(value, bool) and value >= 1:
+        return value
+    return 1
+
+
 class HuntOrchestrator:
     """Runs one hunt: dial plan, call events, verification, early stop, summary."""
 
@@ -265,8 +273,10 @@ class HuntOrchestrator:
             and call.result is not None
             and self._stop_on_available
             and not run.terminal
+            and reported_quantity(call.result) >= run.requested_quantity
         ):
-            # Holds are off: one shop with the medicine in stock is enough. Stop the others.
+            # Holds are off: one shop with enough in stock covers the need. Stop the others.
+            # A shop with fewer units than asked is a partial lead: the other calls go on.
             run.status = HUNT_FOUND
             run.winner_call_id = call.id
             self._emit_hunt_updated(now)
@@ -329,7 +339,18 @@ class HuntOrchestrator:
             )
         available = [c for c in self._run.calls if c.status == CALL_AVAILABLE and c.result]
         if available:
-            return min(available, key=lambda c: int((c.result or {}).get("price_inr") or 10**9))
+            wanted = self._run.requested_quantity
+            by_id = {c.id: c for c in available}
+            if self._run.winner_call_id in by_id:
+                return by_id[self._run.winner_call_id]
+            # A shop that covers the whole need first, then the cheapest.
+            return min(
+                available,
+                key=lambda c: (
+                    reported_quantity(c.result) < wanted,
+                    int((c.result or {}).get("price_inr") or 10**9),
+                ),
+            )
         return None
 
     def _build_summary(self) -> dict[str, Any]:
@@ -366,6 +387,13 @@ class HuntOrchestrator:
                 spoken = self._renderer.available_reserve(shop, best.result, language)
             else:
                 spoken = self._renderer.available_no_hold(shop, language)
+            have = reported_quantity(best.result)
+            if have < run.requested_quantity:
+                suffix = self._renderer.available_partial_suffix(
+                    have, run.requested_quantity, language
+                )
+                spoken["text"] = f"{spoken['text']} {suffix}"
+                spoken["display"] = None
         else:
             referral = referrals[0]["name"] if referrals else None
             spoken = self._renderer.not_found(len(run.calls), referral, language)

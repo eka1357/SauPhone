@@ -826,3 +826,83 @@ async def test_near_labels_are_not_doubled(tmp_path: Path) -> None:
         run = manager.get(reply["hunt_id"], reply["view_token"])
         assert run.request["area"] == "Tirupati"
     await manager.shutdown()
+
+
+READBACK_ONE = "Cisplatin 50 mg, 1 vial available, 420 rupees each. Is that right?"
+PARTIAL_RECORD = {**AVAILABLE_RECORD, "quantity_available": 1, "readback_text": READBACK_ONE}
+READBACK_TWO = "Cisplatin 50 mg, 2 vials available, 380 rupees each. Is that right?"
+FULL_RECORD = {**AVAILABLE_RECORD, "price_inr": 380, "readback_text": READBACK_TWO}
+
+
+async def _start_hunt(http: AsyncClient, manager: HuntManager, provider: _FakeProvider) -> Any:
+    created = await http.post(
+        "/api/hunts", json=await _confirmed(http), headers={"X-Live-Code": CODE}
+    )
+    assert created.status_code == 201, created.text
+    hunt = created.json()
+    await _until(lambda: len(provider.placed) == 4)
+    return manager.get(hunt["hunt_id"], hunt["view_token"])
+
+
+async def _talk(call: Any, runner: Runner) -> None:
+    worker = get_live_worker(call.id)
+    assert worker is not None
+    await worker.on_media_start(_Ws(), START, run_live_call_fn=runner)
+    await _until(lambda: call.terminal)
+
+
+async def test_one_vial_does_not_stop_a_two_vial_hunt(tmp_path: Path) -> None:
+    """CODEXSU P0: holds off, a shop with 1 of 2 is a partial lead; the second shop has both."""
+    settings = _settings(tmp_path)
+    provider = _FakeProvider()
+    app = create_app(settings)
+    manager = _manager(settings, tmp_path, provider)
+    app.state.hunts = manager
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        run = await _start_hunt(http, manager, provider)
+        assert run.requested_quantity == 2
+        partial, full = run.calls[0], run.calls[1]
+
+        await _talk(partial, _scripted([("agent", READBACK_ONE), ("user", "అవును")], "done",
+                                       PARTIAL_RECORD))  # fmt: skip
+        assert partial.status == CALL_AVAILABLE
+        await asyncio.sleep(0.05)
+        assert not run.terminal and run.status != HUNT_FOUND
+        assert all(not call.terminal for call in run.calls[1:])  # nobody was stopped
+
+        await _talk(full, _scripted([("agent", READBACK_TWO), ("user", "అవును, సరే")], "done",
+                                    FULL_RECORD))  # fmt: skip
+        assert full.status == CALL_AVAILABLE
+        await _until(lambda: run.finished)
+        assert run.status == HUNT_FOUND
+        assert run.winner_call_id == full.id
+        assert {c.status for c in run.calls[2:]} == {CALL_STOPPED}
+        spoken = (run.summary or {})["spoken"]
+        assert "380" in spoken["text"] and "of 2" not in spoken["text"]
+    await manager.shutdown()
+
+
+async def test_only_a_partial_lead_says_how_many_of_how_many(tmp_path: Path) -> None:
+    settings = _settings(tmp_path)
+    provider = _FakeProvider()
+    app = create_app(settings)
+    manager = _manager(settings, tmp_path, provider)
+    app.state.hunts = manager
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        run = await _start_hunt(http, manager, provider)
+        partial = run.calls[0]
+        await _talk(partial, _scripted([("agent", READBACK_ONE), ("user", "అవును")], "done",
+                                       PARTIAL_RECORD))  # fmt: skip
+        for call in run.calls[1:]:
+            await _talk(call, _scripted([("user", "వద్దు")], "declined"))
+        await _until(lambda: run.finished)
+        assert run.status == HUNT_FOUND
+        assert run.winner_call_id == partial.id
+        spoken = (run.summary or {})["spoken"]
+        assert "Only 1 of 2 reported available there." in spoken["text"]
+    await manager.shutdown()
+
+
+def test_the_tile_says_1_of_2_reported_available() -> None:
+    script = (REPO_ROOT / "apps" / "voice" / "app" / "static" / "app.js").read_text("utf-8")
+    assert "`${have} of ${wanted} reported available`" in script

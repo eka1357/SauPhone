@@ -1442,6 +1442,12 @@ function captionNode(caption, call) {
   );
 }
 
+// Units a shop said it has; in stock with no number counts as one (as the server's rule).
+function reportedQuantity(result) {
+  const value = result && result.quantity_available;
+  return Number.isInteger(value) && value >= 1 ? value : 1;
+}
+
 function footLines(call, winner) {
   const result = call.result || {};
   const lines = [];
@@ -1454,14 +1460,18 @@ function footLines(call, winner) {
       lines.push(h("span", { class: "badge-ok" }, "Read back and confirmed by the shop"));
       break;
     }
-    case "available":
+    case "available": {
       lines.push(h("span", { class: "fact" }, `${quantityLabel(result.quantity_available, unit)} in stock${priceText(result)}`.trim()));
+      const wanted = (app.state && app.state.hunt && app.state.hunt.requested_quantity) || 1;
+      const have = reportedQuantity(result);
+      if (have < wanted) lines.push(h("span", { class: "badge-partial" }, `${have} of ${wanted} reported available`));
       if (call.shop.contact_phone) {
         lines.push(h("span", {}, "Call the shop to reserve: ", telLink(call.shop.contact_phone)));
       } else {
         lines.push(h("span", {}, "No hold agreed"));
       }
       break;
+    }
     case "no_stock":
       lines.push(h("span", {}, "No stock here"));
       if (result.restock_eta_text) lines.push(h("span", {}, `Restock: ${result.restock_eta_text}`));

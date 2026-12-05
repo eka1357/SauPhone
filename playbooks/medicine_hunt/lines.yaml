@@ -136,6 +136,13 @@ user:
     te-IN: "{shop} దగ్గర ఉంది, కానీ ఉంచలేదు. వెళ్ళే ముందు ఒకసారి ఫోన్ చేయండి."
     en-IN: "{shop} has it but would not hold it. Call them before you go."
     kn-IN: "{shop} ಹತ್ರ ಇದೆ, ಆದರೆ ಇಟ್ಟುಕೊಳ್ಳಲ್ಲ ಅಂದ್ರು. ಹೋಗೋ ಮುಂಚೆ ಒಂದು ಸಲ ಫೋನ್ ಮಾಡಿ."
+  # Holds off and the best shop has fewer units than asked for.
+  available_partial_suffix:
+    hi-IN: "वहाँ {requested} में से {available} ही बताए गए हैं।"
+    hi-Latn: "Wahan {requested} mein se {available} hi bataye gaye hain."
+    te-IN: "అక్కడ {requested} లో {available} మాత్రమే ఉన్నాయని చెప్పారు."
+    en-IN: "Only {available} of {requested} reported available there."
+    kn-IN: "ಅಲ್ಲಿ {requested} ರಲ್ಲಿ {available} ಮಾತ್ರ ಇದೆ ಅಂದ್ರು."
   # nearby-live with ALLOW_HOLDS=false: the AI never asks for a hold, the family calls to reserve.
   available_reserve:
     hi-IN: "{shop} के पास है, {price} रुपये एक। रखवाने के लिए दुकान को फ़ोन कीजिए।"

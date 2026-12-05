@@ -302,6 +302,13 @@ class Renderer:
             self.template("user", "found_partial_suffix", lang), {"remaining": remaining}
         )
 
+    def available_partial_suffix(self, available: int, requested: int, lang: str) -> str:
+        """Holds off, the best shop has fewer than asked: "Only 1 of 2 reported available"."""
+        return fill_template(
+            self.template("user", "available_partial_suffix", lang),
+            {"available": available, "requested": requested},
+        )
+
     def available_no_hold(self, shop: Mapping[str, Any], lang: str) -> dict[str, Any]:
         return self.spoken("user", "available_no_hold", lang, lambda _v: {"shop": shop["name"]})
 

@@ -1682,6 +1682,11 @@ textarea:focus {
   font-weight: 600;
 }
 
+.tile-foot .badge-partial {
+  color: var(--amber-text);
+  font-weight: 600;
+}
+
 .tile-foot .stop-note {
   color: var(--muted);
 }
