@@ -312,6 +312,26 @@ function isHybridLive() {
   return Boolean(app.config && app.config.hybrid_live);
 }
 
+/** CALL_BACKEND=sarvam: a hosted Sarvam agent talks to the shop; the transcript lands at the end. */
+function isSarvamBackend() {
+  return Boolean(app.config && app.config.call_backend === "sarvam" && app.config.live_mode !== "demo");
+}
+
+const SARVAM_NOTE = "Transcript appears when each call ends.";
+
+/** Pill text: "Dialing" and "Talking 0:42" for Sarvam calls, the usual labels otherwise. */
+function pillLabel(call) {
+  if (call.status === "no_answer" && CONSENT_LABEL[call.end_reason]) return CONSENT_LABEL[call.end_reason];
+  if (isSarvamBackend() && call.worker === "live") {
+    if (call.status === "ringing") return "Dialing";
+    if (call.status === "talking") {
+      const since = Date.parse(call.answered_at || "");
+      return Number.isFinite(since) ? `Talking ${formatClock(Math.max(0, (Date.now() - since) / 1000))}` : "Talking";
+    }
+  }
+  return CALL_LABEL[call.status] || call.status;
+}
+
 function isNearbyLive() {
   return Boolean(app.config && app.config.live_mode === "nearby");
 }
@@ -346,7 +366,11 @@ async function useMyLocation() {
         ui.locStatus.textContent =
           `${found.label}: ${found.callable} ${found.callable === 1 ? "pharmacy" : "pharmacies"} can be called, ` +
           `in ${LANG_NAME[found.language] || "the local language"}.`;
-        ui.honesty.replaceChildren(h("strong", {}, "Real calls. "), nearbyBanner(found.callable));
+        ui.honesty.replaceChildren(
+          h("strong", {}, "Real calls. "),
+          nearbyBanner(found.callable),
+          isSarvamBackend() ? ` ${SARVAM_NOTE}` : null,
+        );
         if (app.parsed) renderReadback(app.parsed);
       } catch (error) {
         ui.locStatus.textContent = problemText(error);
@@ -383,7 +407,11 @@ function renderConfig() {
     ui.modeBadge.className = "badge badge-live";
     ui.modeBadge.title = "Real calls to pharmacies near you, each asked for permission first";
     ui.honesty.classList.add("honesty-live");
-    ui.honesty.replaceChildren(h("strong", {}, "Real calls. "), nearbyBanner(8));
+    ui.honesty.replaceChildren(
+      h("strong", {}, "Real calls. "),
+      nearbyBanner(8),
+      isSarvamBackend() ? ` ${SARVAM_NOTE}` : null,
+    );
     ui.nearbyBox.hidden = false;
     renderSamples();
     if (!support.recognition) {
@@ -400,6 +428,7 @@ function renderConfig() {
     ui.honesty.replaceChildren(
       h("strong", {}, "Hybrid live mode. "),
       "7 shops are simulated and 1 is a real call to a volunteer who agreed to test calls. Nothing here is a real medicine stock.",
+      isSarvamBackend() ? ` ${SARVAM_NOTE}` : null,
     );
   }
   renderSamples();
@@ -1068,6 +1097,7 @@ function createTile(call) {
     holdText,
   );
   const foot = h("div", { class: "tile-foot" });
+  const pending = h("p", { class: "hint pending", hidden: true }, SARVAM_NOTE);
   const langChip = h("span", { class: "langchip", title: LANG_NAME[call.language] || "" });
   const root = h(
     "article",
@@ -1103,17 +1133,18 @@ function createTile(call) {
       pill,
     ),
     caps,
+    pending,
     hold,
     foot,
   );
-  return { root, pill, caps, hold, holdText, foot, langChip, seen: new Set(), footKey: "" };
+  return { root, pill, caps, pending, hold, holdText, foot, langChip, seen: new Set(), footKey: "" };
 }
 
 function updateTile(view, call, winner) {
   view.root.dataset.status = call.status;
   view.pill.className = `pill pill-${call.status}`;
-  view.pill.textContent =
-    (call.status === "no_answer" && CONSENT_LABEL[call.end_reason]) || CALL_LABEL[call.status] || call.status;
+  view.pill.textContent = pillLabel(call);
+  view.pending.hidden = !(isSarvamBackend() && call.worker === "live" && !CALL_TERMINAL.has(call.status) && !call.captions.length);
   view.langChip.textContent = LANG_SHORT[call.language] || "";
 
   for (const caption of call.captions) {
@@ -1395,6 +1426,7 @@ function tick() {
 
   for (const call of app.state.calls) {
     const view = tileViews.get(call.id);
+    if (view && call.status === "talking" && isSarvamBackend()) view.pill.textContent = pillLabel(call);
     if (!view || !call.line_wait || !call.line_wait_since) continue;
     const seconds = Math.max(0, Math.round((start + elapsed - Date.parse(call.line_wait_since)) / 1000));
     view.holdText.textContent = `The shop asked to wait, ${seconds} s`;

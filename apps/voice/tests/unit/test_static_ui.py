@@ -137,3 +137,12 @@ async def test_config_reports_the_active_mode(client: AsyncClient) -> None:
     cfg = (await client.get("/api/config")).json()
     assert cfg["live_mode"] == "demo"
     assert cfg["nearby_live"] is False
+
+
+def test_sarvam_backend_tiles_say_dialing_talking_and_when_the_transcript_comes() -> None:
+    """ADR-021: Sarvam calls report only at the end, and the page says so."""
+    script = read("app.js")
+    assert 'app.config.call_backend === "sarvam"' in script
+    assert '"Dialing"' in script and "`Talking ${formatClock(" in script
+    assert "Transcript appears when each call ends." in script
+    assert '"REAL CALL"' in script
