@@ -215,10 +215,16 @@ def alternative_shop(
 
 
 def declined(variables: Mapping[str, Any]) -> bool:
+    """The shop said no or asked not to be called again: the number goes on do-not-call."""
     return (
         coerce_bool(variables.get("consent_given")) is False
         or coerce_bool(variables.get("opted_out")) is True
     )
+
+
+def consented(variables: Mapping[str, Any]) -> bool:
+    """Only an explicit yes counts. Missing, blank or unclear consent is no consent."""
+    return coerce_bool(variables.get("consent_given")) is True and not declined(variables)
 
 
 def _norm(text: str) -> str:
@@ -452,7 +458,8 @@ class SarvamCallWorker:
         variables: Mapping[str, Any] = raw_vars if isinstance(raw_vars, Mapping) else {}
         refused = declined(variables)
         if refused:
-            self._record_outcome("declined")  # do-not-call, even after an early stop
+            # do-not-call, even after an early stop and even when the opt-out came late
+            self._record_outcome("declined")
         if self._hooks.is_terminal(self.call_id):
             return  # closed by early stop or the watchdog while the phone call went on
 
@@ -469,11 +476,11 @@ class SarvamCallWorker:
             captions.append({"speaker": speaker, "text": text})
             await self._hooks.caption(self.call_id, speaker, text, None)
 
-        if refused:
-            await self._hooks.end(self.call_id, "declined", status=CALL_NO_ANSWER)
-            return
-        if not variables:
-            await self._hooks.end(self.call_id, END_COMPLETED)
+        if not consented(variables):
+            # No explicit yes (refused, opted out, or consent missing or blank): no stock, price
+            # or hold field from this call is recorded or used, whatever else the agent filled in.
+            reason = "declined" if refused else "no_consent"
+            await self._hooks.end(self.call_id, reason, status=CALL_NO_ANSWER)
             return
         record = record_from_variables(
             variables,

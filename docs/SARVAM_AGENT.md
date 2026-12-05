@@ -53,8 +53,8 @@ The agent sets these during the call. Sarvam returns them as strings; `app/worke
 
 | Variable | Type | Used for |
 |---|---|---|
-| `consent_given` | bool | `false`: tile **Declined**, number goes on the do-not-call list |
-| `opted_out` | bool | `true`: same as declined |
+| `consent_given` | bool | Only an explicit `true` lets the call's answer count. `false`: tile **Declined**, number goes on the do-not-call list. Missing, blank or unclear: tile **No consent**. In both cases every stock, price and hold field is discarded (the transcript is still shown) |
+| `opted_out` | bool | `true`: same as declined, even after a yes (late opt-out): do-not-call, fields discarded |
 | `in_stock` | bool | `in_stock` yes / no / unknown |
 | `quantity_available` | int | Quantity checked against the read-back |
 | `price_inr` | int | Price checked against the read-back |

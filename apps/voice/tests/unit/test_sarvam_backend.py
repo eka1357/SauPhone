@@ -730,3 +730,86 @@ async def test_referral_reaches_the_tile_and_the_result(tmp_path: Path) -> None:
             assert run.summary is not None
             assert run.summary["referrals"] == [{"name": "Punjagutta", "from_call_id": first.id}]
     await manager.shutdown()
+
+
+@pytest.mark.parametrize(
+    ("consent", "opted_out", "end_reason", "do_not_call"),
+    [
+        (None, "false", "no_consent", False),  # the field is absent
+        ("", "false", "no_consent", False),  # blank
+        ("maybe", "false", "no_consent", False),  # unclear
+        ("true", "true", "declined", True),  # yes, then a late opt-out
+    ],
+)
+async def test_stock_fields_are_discarded_without_an_explicit_yes(
+    tmp_path: Path, consent: str | None, opted_out: str, end_reason: str, do_not_call: bool
+) -> None:
+    """CODEXSU P0: only an explicit consent_given=true lets the call's stock answer count."""
+    app, manager, _settings_obj, fake = await _start(tmp_path)
+    variables: dict[str, Any] = {**AVAILABLE_VARS, "opted_out": opted_out}
+    if consent is None:
+        del variables["consent_given"]
+    else:
+        variables["consent_given"] = consent
+    async with respx.mock(assert_all_called=False) as mock:
+        mock.post(OUTBOUND_URL).mock(side_effect=fake)
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+            hunt = (
+                await http.post(
+                    "/api/hunts", json=await _confirmed(http), headers={"X-Live-Code": CODE}
+                )
+            ).json()
+            run = manager.get(hunt["hunt_id"], hunt["view_token"])
+            await _until(lambda: len(fake.sent) == 4)
+            await _until(lambda: all(c.status == "ringing" for c in run.calls))
+            call = run.calls[0]
+            payload = _webhook(
+                fake.to(call.shop["contact_phone"]),
+                "connected",
+                final_agent_variables=variables,
+                interaction_transcript=HAPPY_TRANSCRIPT,
+            )
+            assert (await http.post("/sarvam/webhook", json=payload)).json() == {"status": "ok"}
+            await _until(lambda: call.terminal)
+            assert (call.status, call.end_reason) == (CALL_NO_ANSWER, end_reason)
+            assert call.record is None and call.result is None  # nothing from the call is used
+            assert run.status != "found"
+            store = manager.nearby_dialer.store
+            assert store.is_do_not_call(call.shop["contact_phone"]) is do_not_call
+    await manager.shutdown()
+
+
+async def test_an_explicit_yes_still_gives_an_available_result(tmp_path: Path) -> None:
+    app, manager, _settings_obj, fake = await _start(tmp_path)
+    async with respx.mock(assert_all_called=False) as mock:
+        mock.post(OUTBOUND_URL).mock(side_effect=fake)
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+            hunt = (
+                await http.post(
+                    "/api/hunts", json=await _confirmed(http), headers={"X-Live-Code": CODE}
+                )
+            ).json()
+            run = manager.get(hunt["hunt_id"], hunt["view_token"])
+            await _until(lambda: all(c.status == "ringing" for c in run.calls))
+            call = run.calls[0]
+            payload = _webhook(
+                fake.to(call.shop["contact_phone"]),
+                "connected",
+                final_agent_variables=AVAILABLE_VARS,
+                interaction_transcript=HAPPY_TRANSCRIPT,
+            )
+            assert (await http.post("/sarvam/webhook", json=payload)).json() == {"status": "ok"}
+            await _until(lambda: call.terminal)
+            assert call.status == CALL_AVAILABLE
+    await manager.shutdown()
+
+
+def test_consent_helpers_need_an_explicit_true() -> None:
+    from app.workers.sarvam import consented, declined
+
+    assert consented({"consent_given": "true"}) is True
+    assert consented({"consent_given": True, "opted_out": "false"}) is True
+    for missing in ({}, {"consent_given": ""}, {"consent_given": None}, {"consent_given": "?"}):
+        assert consented(missing) is False and declined(missing) is False
+    assert consented({"consent_given": "true", "opted_out": "true"}) is False
+    assert declined({"consent_given": "true", "opted_out": "true"}) is True
