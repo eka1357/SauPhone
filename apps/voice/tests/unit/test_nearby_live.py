@@ -1,4 +1,4 @@
-"""nearby-live hunts end to end with fakes: no network, no real phone (ADR-021).
+"""nearby-live hunts end to end with fakes: no network, no real phone (ADR-020).
 
 Covers: mode switch and precedence, access code, consent outcomes on tiles, the do-not-call list,
 one call per shop per day, hunts per day, the call window, holds off (AVAILABLE + early stop),

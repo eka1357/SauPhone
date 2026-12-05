@@ -44,7 +44,7 @@ class CallContext:
     seconds_left: int = 90
     form: str | None = "injection"
     playbook_id: str = "medicine_hunt"
-    # nearby-live (ADR-021): ask consent before any question; holds only when ALLOW_HOLDS=true.
+    # nearby-live (ADR-020): ask consent before any question; holds only when ALLOW_HOLDS=true.
     # The defaults are the demo and hybrid behaviour and must stay so.
     consent_required: bool = False
     allow_holds: bool = True

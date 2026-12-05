@@ -71,7 +71,7 @@ class HuntOrchestrator:
         self._max_ms = float(hunt_max_duration_s) * 1000.0
         self._lock = asyncio.Lock()
         self._finalized = False
-        # nearby-live (ADR-021). All three are off for demo and hybrid hunts.
+        # nearby-live (ADR-020). All three are off for demo and hybrid hunts.
         self._stop_on_available = stop_on_available
         self._use_transcript_evidence = use_transcript_evidence
         self._reserve_summary = reserve_summary

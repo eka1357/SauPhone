@@ -4,7 +4,7 @@ Demo hunts replay a scripted scenario through the same orchestrator, verificatio
 stop a live hunt uses (ARCHITECTURE.md section 5.4), so demo mode is also the main integration test.
 Hybrid live hunts (M1.2b) replace the simulated winner in the `found` scenario with one real call to
 the allowlisted shop named by `LIVE_SHOP_ID` when all INV-1 dial guard checks pass.
-nearby-live hunts (ADR-021, `LIVE_NEARBY=true`, takes precedence over `LIVE_SHOP_ID`) find real
+nearby-live hunts (ADR-020, `LIVE_NEARBY=true`, takes precedence over `LIVE_SHOP_ID`) find real
 pharmacies near the user and call up to 8 of them, each asked for consent first.
 """
 

@@ -71,7 +71,7 @@ agent:
     te-IN: "ధన్యవాదాలు అండి, మీరు చెప్పింది కుటుంబానికి చెప్తాం."
     en-IN: "Thank you, I'll pass this on to the family."
     kn-IN: "ಧನ್ಯವಾದ, ನೀವು ಹೇಳಿದ್ದನ್ನ ಕುಟುಂಬದವರಿಗೆ ಹೇಳ್ತೀವಿ."
-  # nearby-live only (ADR-021): consent is asked before any question and cannot be turned off.
+  # nearby-live only (ADR-020): consent is asked before any question and cannot be turned off.
   # consent_opening is the first sentence of every nearby call (INV-2) and is uninterruptible.
   consent_opening:
     hi-IN: "नमस्ते, मैं Sau Phone का AI असिस्टेंट हूँ, एक पेशेंट की फ़ैमिली के लिए कॉल कर रहा हूँ। क्या मैं एक दवाई के बारे में 30 सेकंड पूछ सकता हूँ?"

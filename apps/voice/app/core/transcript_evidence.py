@@ -1,4 +1,4 @@
-"""Evidence quotes taken verbatim from a live call transcript (nearby-live, ADR-021).
+"""Evidence quotes taken verbatim from a live call transcript (nearby-live, ADR-020).
 
 Live calls run without a separate verifier model. For nearby-live the orchestrator passes these
 quotes to `verify_rules.decide` in the verifier's place, with no opinion (`agrees` is None).

@@ -69,11 +69,13 @@ See `ARCHITECTURE.md` section 6. Fields: `in_stock`, `quantity_available`, `unit
 
 `decision` is one of `confirmed`, `available`, `no_stock`, `needs_check`. `verifier.provider` is `sarvam`, `gemini` or `none`; `agrees` is `null` when unavailable.
 
-### Shop (public view; never includes a phone number)
+### Shop (public view; never includes a phone number, except `contact_phone` in nearby-live)
 
 ```json
 { "id": "demo-sai-medicals", "name": "Sai Medicals", "area": "Ameerpet", "address": "Shop 4, near Ameerpet bus stop", "languages": ["hi-IN", "te-IN"], "is_demo": true, "lat": 17.4374, "lng": 78.4482 }
 ```
+
+nearby-live (ADR-020) adds `distance_m` (metres from the user) and `contact_phone` (the shop's own public number, E.164 `+91...`, so the family can call to reserve). `contact_phone` is never sent in `GET /api/share/{share_id}` and never logged.
 
 ### Statuses
 
@@ -118,6 +120,8 @@ See `ARCHITECTURE.md` section 6. Fields: `in_stock`, `quantity_available`, `unit
   "capabilities": { "server_stt": false, "server_tts": false, "parser": "rules" }
 }
 ```
+
+Added for the finale (ADR-020): `live_mode` (`"demo"`, `"hybrid"` or `"nearby"`; nearby wins over hybrid), `nearby_live` (bool) and `allow_holds` (bool).
 
 Extensions added with the keyless web page (28 Nov 2026): `sample_utterance` is a sentence to say or type, `medicine_id` and `request` say what the recording is about (the page compares them with what the person asked for and tells them how the replay differs), and `capabilities` says what the server can do without the browser's help.
 
@@ -214,6 +218,20 @@ Headers: `Idempotency-Key` (recommended, any 8 to 64 chars), `X-Live-Code` (live
 ```
 
 Errors: `400`, `403 live_code_invalid`, `409 idempotency_conflict` (same key, different body), `422 restricted_medicine`, `423 outside_call_window`, `429`, `503 live_unavailable`. Repeating the same key with the same body returns the original `201` body.
+
+nearby-live (`live_mode: "nearby"`): send `"mode": "live"`, the `X-Live-Code` header (required), and either `"location": { "lat": 13.63, "lng": 79.42 }` from the browser or a `request.area` to geocode. `scenario` and `include_simulated` are ignored. Extra errors: `404 location_not_found`, `404 no_shops_nearby` (nothing callable today), `429 rate_limited` (`NEARBY_MAX_HUNTS_PER_DAY`), `502 map_unavailable`.
+
+### `POST /api/nearby/locate`
+
+nearby-live only (otherwise `404`). Header `X-Live-Code` (required, `403 live_code_invalid`). Body `{ "location": { "lat": 13.63, "lng": 79.42 } }` or `{ "area": "near Tirupati bus stand" }`. Places no call. `200`:
+
+```json
+{ "label": "Near Tirupati", "city": "Tirupati", "state": "Andhra Pradesh", "language": "te-IN", "source": "google", "found": 5, "callable": 4, "shops": [ { "...": "Shop" } ] }
+```
+
+`callable` counts shops that pass the dial guard today (not on the do-not-call list, not called yet today). `shops` carries no phone numbers.
+
+Call `end_reason` values added for nearby-live consent (ADR-020), each with call status `no_answer`: `declined` (the shop said no; the number goes on the do-not-call list), `no_consent` (silence or an unclear reply twice), `automated_line` (an IVR or no human speech).
 
 ### `GET /api/hunts/{hunt_id}?token=...`
 

@@ -286,7 +286,7 @@ def parse_allowlist_csv(
 
 
 # ---------------------------------------------------------------------------------------------
-# nearby-live (ADR-021): real pharmacies found on the map, consent asked at the start of each call.
+# nearby-live (ADR-020): real pharmacies found on the map, consent asked at the start of each call.
 
 
 class NearbyDialSettingsProtocol(Protocol):

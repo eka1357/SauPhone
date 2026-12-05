@@ -81,7 +81,7 @@ A call worker is a plug-in. In demo mode it replays a recorded shop conversation
 
 | Rule | Where it is enforced and tested |
 |---|---|
-| **INV-1 Dial guard.** No real call unless the app is in live mode, live dialing is switched on, the number is on a consent allowlist, it is inside the call window and under the daily caps. | `app/core/dial_guard.py`, `tests/unit/test_dial_guard.py`, `tests/integration/test_no_unguarded_dial.py` |
+| **INV-1 Dial guard.** No real call unless the app is in live mode, live dialing is switched on, the number is on a consent allowlist (nearby-live: not on the do-not-call list, and consent is asked at the start of the call), it is inside the call window and under the daily caps. | `app/core/dial_guard.py`, `app/services/nearby.py`, `tests/unit/test_dial_guard.py`, `tests/unit/test_nearby_live.py`, `tests/integration/test_no_unguarded_dial.py` |
 | **INV-2 AI disclosure.** The first sentence of every call says it is an AI assistant. It is a fixed line, not model output. | `playbooks/medicine_hunt/lines.yaml` |
 | **INV-3 Never green without proof.** `confirmed` needs a shop yes to the read-back plus the rule checks. Otherwise the call is `needs_check`. | `app/core/verify_rules.py`, `tests/unit/test_hunt_engine.py`, `tests/js/reducer.test.mjs` |
 | **INV-4 Bounded.** Parallel calls, call length and hunt length are capped. | `app/core/orchestrator.py` |
@@ -122,6 +122,71 @@ GitHub Actions runs the same checks on every push (`.github/workflows/ci.yml`), 
 Off in the Docker image on purpose. The pieces that exist: the Vobiz provider (`app/telephony/vobiz_provider.py`), the dial guard, signed webhook callbacks (`app/api/vobiz_webhooks.py`), the live Pipecat and Sarvam conversation pipeline (`app/voice/pipeline.py`, wired to `WS /vobiz/media`), and `app/tools/dial_test.py` for one supervised test call to your own allowlisted number. Real calls need `APP_MODE=live`, `LIVE_DIAL_ENABLED=true`, Vobiz credentials, `SARVAM_API_KEY`, a Bulbul v4-flash voice for the call language (`SARVAM_TTS_VOICE_HI`, `SARVAM_TTS_VOICE_TE`, or `SARVAM_TTS_VOICE`), a public `PUBLIC_BASE_URL` and consenting numbers in `data/allowlist.csv` (gitignored; format in `data/allowlist.example.csv`). Read [SECURITY.md](SECURITY.md) and [docs/SETUP_ACCOUNTS.md](docs/SETUP_ACCOUNTS.md) first. The first real test call (29 Nov 2026, to our own phone) ran the whole conversation end to end. On 30 Nov the hybrid hunt ran live: set `LIVE_SHOP_ID` to an allowlisted volunteer and one tile becomes a real call to that number, labelled REAL CALL, while the other seven stay labelled simulations. Making the read-back yes reliable on real calls is the next step.
 
 Set `LIVE_ACCESS_CODE` in `.env` whenever the tunnel is running, and open the page with `?code=<LIVE_ACCESS_CODE>` so only your browser can start a live hunt.
+
+## Finale run book
+
+Three modes, one codebase. All three need nothing but a `.env` change and a restart. Never commit `.env`.
+
+**1. Demo (keyless, the default).** No `.env` at all, or `APP_MODE=demo`:
+
+```bash
+docker compose up --build        # open http://localhost:8000
+```
+
+**2. Hybrid (1 real call to our own allowlisted phone + 7 simulated tiles).** In `.env`:
+
+```bash
+APP_MODE=live
+LIVE_DIAL_ENABLED=true
+LIVE_NEARBY=false
+LIVE_SHOP_ID=vol-01               # a row in data/allowlist.csv (gitignored) with recorded consent
+LIVE_ACCESS_CODE=<long random code>
+PUBLIC_BASE_URL=https://<tunnel>.trycloudflare.com
+VOBIZ_AUTH_ID=... VOBIZ_AUTH_TOKEN=... VOBIZ_FROM_NUMBER=+91...
+SARVAM_API_KEY=... SARVAM_TTS_VOICE_HI=... SARVAM_TTS_VOICE_TE=...
+APP_SECRET=... ADMIN_TOKEN=...
+```
+
+**3. nearby-live (up to 8 real pharmacies near the user, each asked for permission first).** Same as hybrid, plus:
+
+```bash
+LIVE_NEARBY=true                  # takes precedence over LIVE_SHOP_ID
+GOOGLE_MAPS_API_KEY=...           # Places API (New). Empty: OpenStreetMap is used instead
+NEARBY_RADIUS_M=2000
+ALLOW_HOLDS=false                 # the AI never asks for a hold; the family calls the shop to reserve
+NEARBY_MAX_HUNTS_PER_DAY=5
+MAX_CONCURRENT_CALLS=8            # nearby-live never runs more than 8 at once; set 8 to call all together
+SARVAM_TTS_VOICE_KN=...           # optional: Karnataka shops are called in English without it
+```
+
+Steps on the day:
+
+1. Start a tunnel to the voice service: `cloudflared tunnel --url http://localhost:8000`. Copy the `https://<name>.trycloudflare.com` address into `PUBLIC_BASE_URL`. Vobiz calls back on this address, so it must match exactly.
+2. Restart the service after every `.env` change: `docker compose up --build` (or stop and start `pnpm dev:voice`).
+3. Check `GET /readyz` and `GET /api/config`: `live_mode` must say `nearby` (or `hybrid`), and `live_reasons` must be empty.
+4. Open the page with the access code: `https://<name>.trycloudflare.com/?code=<LIVE_ACCESS_CODE>`. Without the code, live hunts are refused (403).
+5. The badge reads `LIVE: NEARBY SHOPS`. Press **Use my location** (the browser asks first), or say or type the area ("near Tirupati bus stand").
+6. Keep the kill switch ready: `curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" $PUBLIC_BASE_URL/api/admin/kill` ends every call at once.
+7. Switch back to demo: set `APP_MODE=demo` (or delete `.env`), restart, and close the tunnel.
+
+Calls only go out between 09:00 and 21:30 IST. Do-not-call numbers, daily counts and the 24 h map cache live in `NEARBY_STATE_DIR` (default `data/runtime/`, gitignored) and survive restarts.
+
+## Consent and safety
+
+nearby-live phones real shops that never signed up, so consent is asked on every call and cannot be switched off:
+
+- **Fixed opening.** The first sentence is a fixed line from `playbooks/medicine_hunt/lines.yaml`: it says this is an AI assistant calling for a patient's family and asks for 30 seconds. The shop cannot talk over it, and nothing the shop says reaches the language model until a clear yes.
+- **No, busy, later or "don't call".** The agent says sorry and hangs up. The tile shows **Declined**, and the number goes on the persistent do-not-call list. It is never called again.
+- **Silence or an unclear reply twice.** The agent says goodbye. The tile shows **No consent**.
+- **An automated line** (no human speech within 8 seconds, or "press 1" menus). The call ends at once. The tile shows **Automated line**.
+- **Only after a clear yes** does the agent ask about stock, quantity and price. With `ALLOW_HOLDS=false` it never asks for a hold. The result is "Available at <shop>, <price>", with the shop's own public number and "Call the shop to reserve".
+- **Never green without proof (INV-3).** "Available" needs the shop's yes to a read-back whose numbers match what was recorded, plus a price. Anything less is "Needs a check".
+- **Limits, stored on disk.** At most 1 call per number per day, 09:00 to 21:30 IST only, at most 8 calls at once, `NEARBY_MAX_HUNTS_PER_DAY` searches a day (default 5), and `LIVE_ACCESS_CODE` is required. When one shop has the medicine, the other calls say goodbye and hang up.
+- **Privacy.** Shops hear only the first name. No call audio is stored. Transcripts stay in memory only and are deleted after 24 hours. Logs show only the last 4 digits of a phone number. Shared replays drop shop phone numbers.
+- **Which shops.** Pharmacies come from Google Places Nearby Search (or OpenStreetMap without a key). Toll-free numbers, landlines from another STD area and chain call-centre lines are skipped. Shops that are open now come first, then independent shops before chains, then the nearest.
+- **Language.** Telugu in Andhra Pradesh and Telangana, Kannada in Karnataka, Hindi elsewhere. English is always available. The agent switches if the shop replies in another language.
+
+Design notes: [docs/DECISIONS.md](docs/DECISIONS.md) ADR-020. Threats and rules: [SECURITY.md](SECURITY.md).
 
 ## Third-party dependencies
 

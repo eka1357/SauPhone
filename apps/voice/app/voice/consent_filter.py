@@ -1,4 +1,4 @@
-"""Holds a nearby-live call at the consent question until the shop clearly says yes (ADR-021).
+"""Holds a nearby-live call at the consent question until the shop clearly says yes (ADR-020).
 
 Sits between the user caption tap and the user aggregator. While consent is pending, the shop's
 words and turn frames never reach the LLM: each final transcript goes to the ConsentGate instead,

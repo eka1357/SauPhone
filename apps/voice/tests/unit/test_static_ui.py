@@ -115,7 +115,7 @@ def test_page_never_builds_html_from_strings() -> None:
 
 
 def test_nearby_live_page_is_honest_and_asks_before_using_location() -> None:
-    """ADR-021: the banner, REAL CALL label and consent outcomes; location only on a click."""
+    """ADR-020: the banner, REAL CALL label and consent outcomes; location only on a click."""
     script = read("app.js")
     html = read("index.html")
     assert "being called. Each one is asked for permission first." in script

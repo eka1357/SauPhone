@@ -78,7 +78,7 @@ class PublicConfigResponse(BaseModel):
     live_available: bool
     live_reasons: list[str]
     hybrid_live: bool = False
-    # nearby-live (ADR-021): real nearby pharmacies, consent asked on every call.
+    # nearby-live (ADR-020): real nearby pharmacies, consent asked on every call.
     nearby_live: bool = False
     allow_holds: bool = False
     # Which live mode the page should present: "demo", "hybrid" or "nearby".

@@ -67,6 +67,10 @@ Rules:
 - **Kill switch:** `POST /api/admin/kill` (Bearer `ADMIN_TOKEN`) ends every active call, cancels ringing ones and sets the runtime kill flag until restart. Rehearse it.
 - Vobiz is prepaid: keep the balance small (the trial has ₹25) and check the console's call logs after every session.
 
+### nearby-live (ADR-020)
+
+Real pharmacies near the user are not on the allowlist. `can_dial_nearby` in the same module replaces rule 2 with: the number is not on the persistent do-not-call list, is a valid Indian mobile or landline (no toll-free), and has not been called today. It keeps rules 1 and 4 and adds `LIVE_NEARBY=true`, at most 1 call per number per day, at most 8 concurrent calls and `NEARBY_MAX_HUNTS_PER_DAY` searches. `app/services/nearby.py` (`NearbyDialer`) runs it immediately before every dial and writes the call to `NEARBY_STATE_DIR/nearby_state.json` before the phone rings, so limits survive a restart. That file stores SHA-256 hashes of numbers plus the last 4 digits only. Consent is then asked on the call itself (README, "Consent and safety"); a no puts the number on the do-not-call list. `LIVE_ACCESS_CODE` is required in this mode.
+
 ## 5. Consent protocol for real people
 
 For volunteers (team, friends) and for the pre-finale chemist pilot:

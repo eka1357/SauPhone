@@ -1,4 +1,4 @@
-"""nearby-live hunts: real pharmacies near the user, called in parallel, consent first (ADR-021).
+"""nearby-live hunts: real pharmacies near the user, called in parallel, consent first (ADR-020).
 
 `NearbyDialer` is the one place nearby calls get permission to dial. Every worker awaits
 `pre_dial()` before Vobiz is asked to ring a phone. It waits for a free slot (never more than
