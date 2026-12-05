@@ -43,6 +43,10 @@ const ui = {
   clarifyForm: $("clarifyForm"),
   clarifyInput: $("clarifyInput"),
   demoLimit: $("demoLimit"),
+  nearbyPlan: $("nearbyPlan"),
+  morePlan: $("morePlan"),
+  moreBtn: $("moreBtn"),
+  lead: $("lead"),
   startBtn: $("startBtn"),
   changeBtn: $("changeBtn"),
   speedSel: $("speedSel"),
@@ -140,6 +144,20 @@ const EXTRA_SAMPLES = [
     label: "తెలుగులో",
     lang: "te-IN",
     text: "మా అమ్మ కోసం Cisplatin 50 mg ఇంజెక్షన్ కావాలి, రెండు వయల్స్, అమీర్‌పేట్ దగ్గర, రేపు ఉదయం లోపు. పేరు లక్ష్మి.",
+  },
+];
+
+// nearby-live samples name no place: the user's location (or the area they say) decides.
+const NEARBY_SAMPLES = [
+  {
+    label: "Hinglish",
+    lang: "hi-IN",
+    text: "Papa ke liye Cisplatin 50 mg injection chahiye, do vial, kal subah tak. Naam Ravi.",
+  },
+  {
+    label: "In English",
+    lang: "en-IN",
+    text: "I need rabies immunoglobulin, two vials, by tonight. My name is Anjali Reddy.",
   },
 ];
 
@@ -336,9 +354,26 @@ function isNearbyLive() {
   return Boolean(app.config && app.config.live_mode === "nearby");
 }
 
-function nearbyBanner(count) {
+/** Before a hunt: "will be called"; while it runs: "are being called". */
+function nearbyBanner(count, started = false) {
   const n = count || 8;
-  return `${n} real nearby ${n === 1 ? "pharmacy is" : "pharmacies are"} being called. Each one is asked for permission first.`;
+  const shops = `${n} real nearby ${n === 1 ? "pharmacy" : "pharmacies"}`;
+  const verb = started ? (n === 1 ? "is being called" : "are being called") : "will be called";
+  return `${shops} ${verb}. Each one is asked for permission first.`;
+}
+
+function setNearbyBanner(count, started = false) {
+  ui.honesty.replaceChildren(
+    h("strong", {}, "Real calls. "),
+    nearbyBanner(count, started),
+    isSarvamBackend() ? ` ${SARVAM_NOTE}` : null,
+  );
+}
+
+/** Example text names no real place: the detected area once known, else a placeholder. */
+function utterancePlaceholder() {
+  const where = app.location && app.location.city ? app.location.city : "<your area>";
+  return `For example: Papa ke liye Cisplatin 50 mg injection chahiye, do vial, ${where} ke paas, kal subah tak. Naam Ravi.`;
 }
 
 function distanceText(metres) {
@@ -362,15 +397,12 @@ async function useMyLocation() {
           headers: app.liveCode ? { "X-Live-Code": app.liveCode } : {},
           body: { location: coords },
         });
-        app.location = { ...coords, label: found.label, callable: found.callable };
+        app.location = { ...coords, label: found.label, city: found.city, callable: found.callable };
         ui.locStatus.textContent =
           `${found.label}: ${found.callable} ${found.callable === 1 ? "pharmacy" : "pharmacies"} can be called, ` +
           `in ${LANG_NAME[found.language] || "the local language"}.`;
-        ui.honesty.replaceChildren(
-          h("strong", {}, "Real calls. "),
-          nearbyBanner(found.callable),
-          isSarvamBackend() ? ` ${SARVAM_NOTE}` : null,
-        );
+        setNearbyBanner(found.callable);
+        ui.utterance.placeholder = utterancePlaceholder();
         if (app.parsed) renderReadback(app.parsed);
       } catch (error) {
         ui.locStatus.textContent = problemText(error);
@@ -407,11 +439,15 @@ function renderConfig() {
     ui.modeBadge.className = "badge badge-live";
     ui.modeBadge.title = "Real calls to pharmacies near you, each asked for permission first";
     ui.honesty.classList.add("honesty-live");
-    ui.honesty.replaceChildren(
-      h("strong", {}, "Real calls. "),
-      nearbyBanner(8),
-      isSarvamBackend() ? ` ${SARVAM_NOTE}` : null,
-    );
+    setNearbyBanner(8);
+    if (!app.config.allow_holds) {
+      ui.lead.textContent =
+        "Sau Phone phones nearby chemists at the same time, in Hindi, Telugu or English, " +
+        "and tells you who has it and the price.";
+    }
+    ui.utterance.placeholder = utterancePlaceholder();
+    ui.clarifyInput.placeholder = "For example: the area or a landmark near you";
+    ui.startBtn.textContent = "Yes, find the shops to call";
     ui.nearbyBox.hidden = false;
     renderSamples();
     if (!support.recognition) {
@@ -441,12 +477,16 @@ function renderConfig() {
 function renderSamples() {
   ui.chips.replaceChildren();
   const items = [];
-  for (const scenario of app.config.demo_scenarios) {
-    if (scenario.sample_utterance) {
-      items.push({ label: scenario.title, lang: "hi-IN", text: scenario.sample_utterance });
+  if (isNearbyLive()) {
+    items.push(...NEARBY_SAMPLES);
+  } else {
+    for (const scenario of app.config.demo_scenarios) {
+      if (scenario.sample_utterance) {
+        items.push({ label: scenario.title, lang: "hi-IN", text: scenario.sample_utterance });
+      }
     }
+    items.push(...EXTRA_SAMPLES);
   }
-  items.push(...EXTRA_SAMPLES);
   for (const item of items) {
     ui.chips.append(
       h(
@@ -660,7 +700,7 @@ function renderClarify(result) {
     ui.clarifyInput.value = "";
     ui.clarifyInput.placeholder =
       clarify.field === "area"
-        ? "For example: Ameerpet"
+        ? "For example: the area or a landmark near you"
         : clarify.field === "requester_first_name"
           ? "First name only"
           : "Type your answer";
@@ -683,9 +723,12 @@ function renderDemoLimit(result) {
     ui.speedSel.value = "1";
     ui.speedSel.disabled = true;
     ui.demoLimit.hidden = waiting;
+    ui.nearbyPlan.hidden = true; // the request changed: look the shops up again before calling
+    ui.nearbyPlan.replaceChildren();
     const where = app.location ? app.location.label : request.area || "the area you named";
     ui.demoLimit.textContent =
-      `Real calls: up to 8 pharmacies near ${where} will be called. Each is asked for permission first. ` +
+      `Real calls: up to 8 pharmacies near ${where} will be called after you confirm the list. ` +
+      "Each is asked for permission first. " +
       (app.config.allow_holds
         ? "The AI asks the shop to keep it aside under your first name."
         : "The AI does not ask for a hold: you get the shop's number to call and reserve.");
@@ -860,44 +903,169 @@ function showHunt({ replay = false } = {}) {
   window.scrollTo(0, 0);
 }
 
-async function startNearbyHunt() {
-  if (ui.startBtn.disabled || !app.request) return;
+/** What to search near: my location wins; a typed or spoken area only when it is the user's own. */
+function nearbyQuery(prefer = null) {
+  const area = app.request && app.request.area ? String(app.request.area).trim() : "";
+  const query = {};
+  if (app.location) query.location = { lat: app.location.lat, lng: app.location.lng };
+  if (area && !(app.location && area === app.location.label)) query.area = area;
+  if (prefer) query.prefer = prefer;
+  return query;
+}
+
+/** Step 1 of a nearby hunt: find the shops and show them. Nothing is dialled here. */
+async function findNearbyShops(container, query) {
+  clearNotice();
+  container.hidden = false;
+  container.replaceChildren(h("p", { class: "hint" }, "Looking up pharmacies nearby..."));
+  try {
+    const found = await api("/api/nearby/locate", {
+      method: "POST",
+      headers: app.liveCode ? { "X-Live-Code": app.liveCode } : {},
+      body: query,
+    });
+    if (found.status === "choose_location") {
+      renderPlaceChoice(container, query, found);
+      return null;
+    }
+    app.lastQuery = { ...query, prefer: found.basis };
+    renderPlan(container, found);
+    return found;
+  } catch (error) {
+    container.replaceChildren(h("p", { class: "notice" }, problemText(error)));
+    return null;
+  }
+}
+
+/** My location and the named area are different places: show both and let the user pick. */
+function renderPlaceChoice(container, query, found) {
+  const named = found.named.text || found.named.label;
+  container.replaceChildren(
+    h(
+      "p",
+      { class: "notice soft" },
+      `Your location is ${found.gps.label}, but the request says "${named}" (${found.named.label}), ` +
+        `${found.distance_km} km away. Where should we look?`,
+    ),
+    h(
+      "div",
+      { class: "row actions" },
+      h(
+        "button",
+        { class: "btn primary", type: "button", onclick: () => findNearbyShops(container, { ...query, prefer: "gps" }) },
+        `Near my location (${found.gps.label})`,
+      ),
+      h(
+        "button",
+        { class: "btn ghost", type: "button", onclick: () => findNearbyShops(container, { ...query, prefer: "area" }) },
+        `Near ${found.named.label}`,
+      ),
+    ),
+  );
+  announce("Your location and the area you named are different places. Choose where to look.");
+}
+
+/** Step 2: the list and the one button that places the calls. */
+function renderPlan(container, found) {
+  if (!found.callable || !found.plan_id) {
+    container.replaceChildren(
+      h("p", { class: "notice soft" }, `No more pharmacies near ${found.label} can be called today.`),
+    );
+    return;
+  }
+  const n = found.callable;
+  const items = found.shops.map((shop) =>
+    h(
+      "li",
+      {},
+      h("b", {}, shop.name),
+      h(
+        "span",
+        { class: "plan-meta" },
+        [shop.area, distanceText(shop.distance_m), shop.phone_last4 ? `phone ending ${shop.phone_last4}` : ""]
+          .filter(Boolean)
+          .join(" · "),
+      ),
+    ),
+  );
+  const callBtn = h(
+    "button",
+    { class: "btn primary shimmer big", type: "button" },
+    n === 1 ? "Call this 1 shop" : `Call these ${n} shops`,
+  );
+  callBtn.addEventListener("click", () => startNearbyHunt(found.plan_id, n, callBtn));
+  container.replaceChildren(
+    h(
+      "p",
+      { class: "hint" },
+      `${n} ${n === 1 ? "pharmacy" : "pharmacies"} near ${found.label}. Nothing is called until you press the button.`,
+    ),
+    h("ol", { class: "plan-list" }, ...items),
+    callBtn,
+  );
+  announce(`${n} pharmacies found near ${found.label}. Press Call these ${n} shops to start.`);
+}
+
+/** Step 3: dial exactly the confirmed list. */
+async function startNearbyHunt(planId, count, button) {
+  if (!app.request || button.disabled) return;
   stopListening();
   stopSpeaking();
   clearNotice();
-  ui.startBtn.disabled = true;
+  button.disabled = true;
   app.speed = 1;
   const headers = { "Idempotency-Key": uid() };
   if (app.liveCode) headers["X-Live-Code"] = app.liveCode;
-  const request = { ...app.request };
-  if (app.location && !request.area) request.area = app.location.label;
   try {
     const created = await api("/api/hunts", {
       method: "POST",
       headers,
-      body: {
-        playbook: "medicine_hunt",
-        mode: "live",
-        request,
-        ...(app.location ? { location: { lat: app.location.lat, lng: app.location.lng } } : {}),
-      },
+      body: { playbook: "medicine_hunt", mode: "live", request: { ...app.request }, nearby_plan_id: planId },
     });
     app.hunt = { id: created.hunt_id, token: created.view_token, shareId: created.share_id };
     resetBoard();
     showHunt();
+    ui.moreBtn.hidden = true;
+    ui.morePlan.hidden = true;
+    ui.morePlan.replaceChildren();
+    setNearbyBanner(count, true);
     app.clock = { at: Date.now(), real: performance.now() };
     startTicker();
     openStream(created.stream_url);
     announce("Calling nearby pharmacies now. Each one is asked for permission first.");
   } catch (error) {
     showNotice(problemText(error));
-    ui.startBtn.disabled = false;
+    button.disabled = false;
+  }
+}
+
+/** After a nearby hunt: offer more shops only if some nearby were not called today. */
+async function offerMoreShops() {
+  if (!isNearbyLive() || app.replay || !app.lastQuery) return;
+  try {
+    const found = await api("/api/nearby/locate", {
+      method: "POST",
+      headers: app.liveCode ? { "X-Live-Code": app.liveCode } : {},
+      body: app.lastQuery,
+    });
+    if (found.status !== "ready" || !found.callable || !found.plan_id) return;
+    ui.moreBtn.hidden = false;
+    ui.moreBtn.onclick = () => {
+      ui.moreBtn.hidden = true;
+      renderPlan(ui.morePlan, found);
+      ui.morePlan.hidden = false;
+    };
+  } catch {
+    // Outside calling hours or the map is down: no offer, the result stands.
   }
 }
 
 async function startHunt() {
   if (isNearbyLive()) {
-    await startNearbyHunt();
+    if (ui.startBtn.disabled || !app.request) return;
+    stopListening();
+    stopSpeaking();
+    await findNearbyShops(ui.nearbyPlan, nearbyQuery());
     return;
   }
   const scenario = scenarioFor(app.request);
@@ -1055,7 +1223,9 @@ function renderHead(state) {
   const note = app.replay
     ? "Replay of a recorded demo search."
     : hunt.mode === "live"
-      ? "Hybrid live search: 7 simulated shops and 1 real call."
+      ? isNearbyLive()
+        ? `Live search: ${calls.length} real nearby ${calls.length === 1 ? "pharmacy" : "pharmacies"}, each asked for permission first.`
+        : "Hybrid live search: 7 simulated shops and 1 real call."
       : `Recorded demo, played at ${app.speed}x.`;
   ui.huntSub.textContent = `${requestLine(hunt.request)}. ${note}`;
   if (done) ui.cancelBtn.hidden = true;
@@ -1287,6 +1457,7 @@ function renderResult(state) {
 
   if (!app.announced.has("result")) {
     app.announced.add("result");
+    offerMoreShops();
     announce(spoken ? spoken.display || spoken.text : resultTitle(hunt, best));
     if (app.usedVoice && spoken && !app.spokeResult) {
       app.spokeResult = true;
@@ -1376,7 +1547,7 @@ function resultExtra(state) {
       lines.push(h("p", {}, h("b", {}, `${call.shop.name} offered ${substitute}. `), "Ask your doctor before using any substitute."));
     }
   }
-  if (hunt.status === "exhausted" && summary.spoken) {
+  if (hunt.status === "exhausted" && summary.spoken && !isNearbyLive()) {
     lines.push(h("p", {}, "This demo does not call a second batch of shops."));
   }
   if (notify && notify.status === "sent") {
@@ -1495,8 +1666,11 @@ function searchAgain() {
   ui.hunt.hidden = true;
   ui.readback.hidden = true;
   ui.ask.hidden = false;
-  ui.utterance.placeholder =
-    "For example: Papa ke liye Cisplatin 50 mg injection chahiye, do vial, Ameerpet ke paas, kal subah tak. Naam Ravi.";
+  ui.moreBtn.hidden = true;
+  ui.morePlan.hidden = true;
+  ui.morePlan.replaceChildren();
+  if (isNearbyLive()) setNearbyBanner(app.location ? app.location.callable : 8);
+  ui.utterance.placeholder = utterancePlaceholder();
   ui.utterance.focus();
   scrollTo(ui.ask);
 }

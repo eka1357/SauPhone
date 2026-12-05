@@ -118,7 +118,8 @@ def test_nearby_live_page_is_honest_and_asks_before_using_location() -> None:
     """ADR-020: the banner, REAL CALL label and consent outcomes; location only on a click."""
     script = read("app.js")
     html = read("index.html")
-    assert "being called. Each one is asked for permission first." in script
+    assert "${shops} ${verb}. Each one is asked for permission first." in script
+    assert '"will be called"' in script and '"are being called"' in script
     assert "LIVE: NEARBY SHOPS" in script
     assert '"REAL CALL"' in script
     for label in ('"Declined"', '"No consent"', '"Automated line"'):
@@ -146,3 +147,30 @@ def test_sarvam_backend_tiles_say_dialing_talking_and_when_the_transcript_comes(
     assert '"Dialing"' in script and "`Talking ${formatClock(" in script
     assert "Transcript appears when each call ends." in script
     assert '"REAL CALL"' in script
+
+
+def test_nearby_page_confirms_the_shop_list_before_any_call() -> None:
+    """Nothing is dialled until "Call these N shops"; the hunt sends the confirmed plan."""
+    script = read("app.js")
+    assert "/api/nearby/locate" in script and "nearby_plan_id: planId" in script
+    assert "`Call these ${n} shops`" in script
+    assert "Nothing is called until you press the button." in script
+    assert "phone ending ${shop.phone_last4}" in script
+    # My location against a different named place: both shown, the user picks.
+    assert 'found.status === "choose_location"' in script
+    assert 'prefer: "gps"' in script and 'prefer: "area"' in script
+    # More shops only when the server still has uncalled ones today.
+    assert "Call more shops nearby?" in read("index.html")
+    assert "found.callable" in script and "offerMoreShops" in script
+
+
+def test_nearby_copy_is_honest_and_names_no_real_place() -> None:
+    script = read("app.js")
+    page = read("index.html")
+    assert "Live search: ${calls.length} real nearby" in script
+    assert '"will be called"' in script  # before the hunt
+    assert "and tells you who has it and the price." in script  # ALLOW_HOLDS=false headline
+    assert "Ameerpet" not in page and "Tirupati" not in page
+    nearby_samples = script.split("const NEARBY_SAMPLES")[1].split("];")[0]
+    assert " near " not in nearby_samples and "ke paas" not in nearby_samples
+    assert "<your area>" in script

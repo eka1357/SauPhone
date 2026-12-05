@@ -2038,3 +2038,30 @@ textarea:focus {
     border-width: 1.5px;
   }
 }
+
+/* nearby-live: the shop list the user confirms before any call */
+.nearby-plan {
+  margin: 16px 0 0;
+}
+
+.plan-list {
+  margin: 8px 0 16px;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.plan-list li {
+  padding: 10px 14px;
+  background: var(--surface);
+  box-shadow: 0 -1px 0 0 var(--line);
+}
+
+.plan-list .plan-meta {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
