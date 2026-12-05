@@ -1,0 +1,482 @@
+"""nearby-live hunts end to end with fakes: no network, no real phone (ADR-021).
+
+Covers: mode switch and precedence, access code, consent outcomes on tiles, the do-not-call list,
+one call per shop per day, hunts per day, the call window, holds off (AVAILABLE + early stop),
+holds on, concurrency, schema validity of every event, and share redaction.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from collections.abc import Awaitable, Callable
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo
+
+import jsonschema
+import pytest
+from httpx import ASGITransport, AsyncClient
+
+from app.core.states import CALL_AVAILABLE, CALL_NO_ANSWER, CALL_STOPPED, HUNT_FOUND
+from app.main import create_app
+from app.services.hunts import HuntManager
+from app.services.nearby_store import NearbyStore
+from app.services.shop_finder import (
+    NearbySearch,
+    RawPlace,
+    ResolvedLocation,
+    ShopFinder,
+    select_shops,
+)
+from app.settings import REPO_ROOT, Settings
+from app.voice.pipeline import CallMetricsReport
+from app.workers.live import clear_live_workers, get_live_worker
+
+IST = ZoneInfo("Asia/Kolkata")
+OPEN = datetime(2026, 12, 5, 11, 0, tzinfo=IST)
+CLOSED = datetime(2026, 12, 5, 22, 0, tzinfo=IST)
+CODE = "finale-code"
+TIRUPATI = (13.6288, 79.4192)
+
+PLACES = [
+    RawPlace("a", "Lakshmi Medicals - Best prices", "Gandhi Road, Tirupati, Andhra Pradesh 517501",
+             13.6298, 79.4192, ("+91 98480 11111",), True, "google"),
+    RawPlace("b", "Sri Venkateswara Medicals", "Tilak Road, Tirupati, Andhra Pradesh 517501",
+             13.6308, 79.4192, ("0877 222 3344",), True, "google"),
+    RawPlace("c", "Balaji Chemist", "Car Street, Tirupati, Andhra Pradesh 517501",
+             13.6318, 79.4192, ("+91 99000 22222",), True, "google"),
+    RawPlace("d", "Far Away Pharma", "Ahmedabad", 13.6328, 79.4192, ("079 2658 1234",), True,
+             "google"),
+    RawPlace("e", "Apollo Pharmacy", "Bazaar Street, Tirupati, Andhra Pradesh 517501",
+             13.6338, 79.4192, ("+91 97000 33333",), True, "google"),
+]  # fmt: skip
+NUMBERS = {"+919848011111", "+918772223344", "+919900022222", "+919700033333"}
+
+
+class _StubFinder(ShopFinder):
+    def __init__(self, tmp_path: Path) -> None:
+        super().__init__(api_key="", radius_m=2000, cache_path=tmp_path / "cache.json")
+        self.searches = 0
+
+    async def search(
+        self, *, lat: float | None = None, lng: float | None = None, query: str | None = None
+    ) -> NearbySearch:
+        del lat, lng, query
+        self.searches += 1
+        location = ResolvedLocation(
+            lat=TIRUPATI[0],
+            lng=TIRUPATI[1],
+            label="Near Tirupati",
+            city="Tirupati",
+            state="Andhra Pradesh",
+            std_code="0877",
+            language="te-IN",
+        )
+        shops = select_shops(
+            PLACES, origin_lat=TIRUPATI[0], origin_lng=TIRUPATI[1], local_std="0877",
+            city="Tirupati",
+        )  # fmt: skip
+        return NearbySearch(location=location, shops=shops, found_places=len(PLACES))
+
+
+class _FakeProvider:
+    def __init__(self) -> None:
+        self.placed: list[tuple[str, str]] = []
+        self.cancelled: list[str] = []
+        self.hung_up: list[str] = []
+
+    async def place_call(self, call_id: str, to_e164: str) -> str:
+        self.placed.append((call_id, to_e164))
+        return f"vobiz-{call_id}"
+
+    async def cancel_call(self, call_uuid: str) -> None:
+        self.cancelled.append(call_uuid)
+
+    async def hangup_call(self, call_uuid: str) -> None:
+        self.hung_up.append(call_uuid)
+
+
+class _Ws:
+    async def close(self, code: int = 1000, reason: str = "") -> None:
+        del code, reason
+
+
+START = {"stream_id": "s-1", "call_id": "vobiz-x", "encoding": "audio/x-mulaw"}
+
+
+def _settings(tmp_path: Path, **overrides: Any) -> Settings:
+    base: dict[str, Any] = {
+        "_env_file": None,
+        "app_mode": "live",
+        "live_dial_enabled": True,
+        "live_nearby": True,
+        "live_shop_id": "vol-01",  # must be ignored: nearby-live takes precedence
+        "live_access_code": CODE,
+        "app_secret": "secret",
+        "public_base_url": "https://nearby-test.trycloudflare.com",
+        "vobiz_auth_id": "MA_TEST",
+        "vobiz_auth_token": "token",
+        "vobiz_from_number": "+918064264631",
+        "sarvam_api_key": "fake",
+        "sarvam_tts_voice": "en_voice",
+        "sarvam_tts_voice_hi": "hi_voice",
+        "sarvam_tts_voice_te": "te_voice",
+        "allowlist_path": str(tmp_path / "missing_allowlist.csv"),
+        "database_url": f"sqlite+aiosqlite:///{(tmp_path / 'n.db').as_posix()}",
+        "nearby_state_dir": str(tmp_path / "runtime"),
+        "demo_start_delay_s": 0.01,
+        "dial_interval_ms": 0,
+        "max_concurrent_calls": 8,
+        "call_ring_timeout_s": 5,
+        "call_max_duration_s": 30,
+    }
+    base.update(overrides)
+    return Settings(**base)
+
+
+def _manager(
+    settings: Settings, tmp_path: Path, provider: _FakeProvider, now: datetime = OPEN
+) -> HuntManager:
+    app_playbook = create_app(settings).state.playbook
+    return HuntManager(
+        settings,
+        app_playbook,
+        provider_factory=lambda _s: provider,  # type: ignore[arg-type,return-value]
+        now_fn=lambda: now,
+        shop_finder=_StubFinder(tmp_path),
+        nearby_store=NearbyStore(settings.nearby_state_path, now=lambda: now),
+    )
+
+
+def _request() -> dict[str, Any]:
+    return {
+        "medicine": {"query": "cisplatin 50 mg", "medicine_id": "cisplatin",
+                     "display": "Cisplatin", "strength": "50 mg", "form": "injection"},
+        "quantity": 2,
+        "unit": "vial",
+        "needed_by": {"text": "aaj", "at": None},
+        "requester_first_name": "Ananya",
+        "language": "en-IN",
+    }  # fmt: skip
+
+
+def _body(**extra: Any) -> dict[str, Any]:
+    return {
+        "playbook": "medicine_hunt",
+        "mode": "live",
+        "request": _request(),
+        "location": {"lat": TIRUPATI[0], "lng": TIRUPATI[1]},
+        **extra,
+    }
+
+
+async def _until(check: Callable[[], bool], timeout: float = 3.0) -> None:
+    for _ in range(int(timeout / 0.02)):
+        if check():
+            return
+        await asyncio.sleep(0.02)
+    raise AssertionError("condition not met in time")
+
+
+Runner = Callable[..., Awaitable[CallMetricsReport]]
+
+
+def _scripted(
+    lines: list[tuple[str, str]], end_reason: str, record: dict[str, Any] | None = None
+) -> Runner:
+    async def _run(ws: Any, **kwargs: Any) -> CallMetricsReport:
+        del ws
+        for speaker, text in lines:
+            await kwargs["on_caption"](speaker, text)
+        if record is not None:
+            await kwargs["on_record"](record)
+        return CallMetricsReport(call_id=kwargs["call_id"], end_reason=end_reason)
+
+    return _run
+
+
+READBACK = "Cisplatin 50 mg, 2 vials available, 420 rupees each. Is that right?"
+AVAILABLE_RECORD = {
+    "in_stock": "yes",
+    "quantity_available": 2,
+    "unit": "vial",
+    "price_inr": 420,
+    "price_basis": "per_unit",
+    "hold_agreed": "no",
+    "hold_quantity": 0,
+    "readback_text": READBACK,
+    "readback_confirmed": True,
+}
+
+
+@pytest.fixture(autouse=True)
+def _clean_workers() -> None:
+    clear_live_workers()
+
+
+async def test_config_shows_nearby_mode_and_precedence_over_live_shop_id(tmp_path: Path) -> None:
+    settings = _settings(tmp_path)
+    app = create_app(settings)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        cfg = (await http.get("/api/config")).json()
+    assert cfg["live_mode"] == "nearby"
+    assert cfg["nearby_live"] is True
+    assert cfg["hybrid_live"] is False
+    assert cfg["allow_holds"] is False
+    assert settings.live_reasons(allowlist_count=0) == []
+
+
+def test_settings_require_access_code_in_nearby_mode(tmp_path: Path) -> None:
+    settings = _settings(tmp_path, live_access_code="")
+    assert "LIVE_ACCESS_CODE is missing" in settings.live_reasons(allowlist_count=0)
+    with pytest.raises(Exception, match="LIVE_ACCESS_CODE"):
+        settings.validate_startup(allowlist_count=0)
+    demo = Settings(_env_file=None, live_nearby=True)  # type: ignore[call-arg]
+    assert demo.nearby_live_enabled is False
+
+
+async def test_access_code_required(tmp_path: Path) -> None:
+    settings = _settings(tmp_path)
+    app = create_app(settings)
+    app.state.hunts = _manager(settings, tmp_path, _FakeProvider())
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        missing = await http.post("/api/hunts", json=_body())
+        wrong = await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": "nope"})
+        locate = await http.post("/api/nearby/locate", json={"area": "Tirupati"})
+    assert missing.status_code == wrong.status_code == locate.status_code == 403
+    assert missing.json()["code"] == "live_code_invalid"
+
+
+async def test_locate_preview_lists_callable_shops(tmp_path: Path) -> None:
+    settings = _settings(tmp_path)
+    app = create_app(settings)
+    app.state.hunts = _manager(settings, tmp_path, _FakeProvider())
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        resp = await http.post(
+            "/api/nearby/locate", json={"area": "Tirupati"}, headers={"X-Live-Code": CODE}
+        )
+    assert resp.status_code == 200, resp.text
+    data = resp.json()
+    assert data["label"] == "Near Tirupati"
+    assert data["language"] == "te-IN"
+    assert data["callable"] == 4  # the Ahmedabad 079 landline is dropped
+    assert data["shops"][0]["name"] == "Lakshmi Medicals"
+    assert "phone" not in json.dumps(data)
+
+
+async def test_nearby_hunt_consent_decline_available_early_stop_and_schema(
+    tmp_path: Path,
+) -> None:
+    settings = _settings(tmp_path)
+    provider = _FakeProvider()
+    app = create_app(settings)
+    manager = _manager(settings, tmp_path, provider)
+    app.state.hunts = manager
+    schema = json.loads((REPO_ROOT / "packages" / "contracts" / "events.schema.json").read_text())
+    validator = jsonschema.Draft202012Validator(schema)
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        created = await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+        assert created.status_code == 201, created.text
+        hunt = created.json()
+        run = manager.get(hunt["hunt_id"], hunt["view_token"])
+        await _until(lambda: len(provider.placed) == 4)
+
+        # Every tile is a real call: cleaned name, short address, distance, the shop's number.
+        assert len(run.calls) == 4
+        assert {number for _, number in provider.placed} == NUMBERS
+        first = run.calls[0]
+        assert first.worker == "live" and first.language == "te-IN"
+        assert first.shop["name"] == "Lakshmi Medicals"
+        assert first.shop["is_demo"] is False
+        assert first.shop["distance_m"] > 0
+        assert first.shop["contact_phone"] == "+919848011111"
+        assert run.calls[-1].shop["name"] == "Apollo Pharmacy"  # chains after independents
+
+        declined, available, talking = run.calls[0], run.calls[1], run.calls[2]
+
+        worker = get_live_worker(declined.id)
+        assert worker is not None
+        assert worker.context is not None and worker.context.consent_required
+        assert worker.context.allow_holds is False
+        await worker.on_media_start(
+            _Ws(), START, run_live_call_fn=_scripted([("user", "వద్దు")], "declined")
+        )
+        await _until(lambda: declined.terminal)
+        assert declined.status == CALL_NO_ANSWER and declined.end_reason == "declined"
+        assert manager.nearby_dialer.store.is_do_not_call("+919848011111")
+
+        # A third call is mid-conversation when the second shop confirms availability.
+        talking_worker = get_live_worker(talking.id)
+        assert talking_worker is not None
+
+        async def _until_stopped(ws: Any, **kwargs: Any) -> CallMetricsReport:
+            del ws
+            await kwargs["stop_event"].wait()
+            return CallMetricsReport(call_id=kwargs["call_id"], end_reason="early_stop")
+
+        talking_task = asyncio.create_task(
+            talking_worker.on_media_start(_Ws(), START, run_live_call_fn=_until_stopped)
+        )
+        await _until(lambda: talking.status == "talking")
+
+        available_worker = get_live_worker(available.id)
+        assert available_worker is not None
+        await available_worker.on_media_start(
+            _Ws(),
+            START,
+            run_live_call_fn=_scripted(
+                [("agent", READBACK), ("user", "అవును, సరే")], "done", AVAILABLE_RECORD
+            ),
+        )
+        await _until(lambda: available.terminal)
+        assert available.status == CALL_AVAILABLE
+        assert available.verification is not None
+        assert available.verification["verifier"]["provider"] == "none"
+        await talking_task
+        await _until(lambda: run.finished)
+
+        assert run.status == HUNT_FOUND
+        assert run.winner_call_id == available.id
+        assert talking.status == CALL_STOPPED and talking.end_reason == "early_stop"
+        assert run.calls[3].status == CALL_STOPPED  # the queued chain was stopped too
+        spoken = (run.summary or {})["spoken"]
+        assert "420" in spoken["text"]
+        assert "Sri Venkateswara Medicals" in spoken["text"]
+
+        validator.validate(run.snapshot_event(OPEN))
+        for event in run.events:
+            validator.validate(event)
+
+        shared = await http.get(f"/api/share/{hunt['share_id']}")
+        assert shared.status_code == 200
+        assert "contact_phone" not in shared.text
+        assert "+91" not in shared.text
+
+    await manager.shutdown()
+
+
+async def test_do_not_call_and_one_call_per_shop_survive_a_restart(tmp_path: Path) -> None:
+    settings = _settings(tmp_path)
+    provider = _FakeProvider()
+    manager = _manager(settings, tmp_path, provider)
+    app = create_app(settings)
+    app.state.hunts = manager
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        created = await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+        assert created.status_code == 201
+        await _until(lambda: len(provider.placed) == 4)
+    await manager.shutdown()
+
+    # Restart: a new manager and store over the same data/runtime directory.
+    restarted = _manager(settings, tmp_path, _FakeProvider())
+    app.state.hunts = restarted
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        again = await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+    assert again.status_code == 404
+    assert again.json()["code"] == "no_shops_nearby"
+    store = restarted.nearby_dialer.store
+    assert store.calls_today() == 4 and store.hunts_today() == 1
+
+
+async def test_hunts_per_day_cap_and_call_window(tmp_path: Path) -> None:
+    settings = _settings(tmp_path, nearby_max_hunts_per_day=1)
+    provider = _FakeProvider()
+    app = create_app(settings)
+    manager = _manager(settings, tmp_path, provider)
+    app.state.hunts = manager
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        first = await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+        second = await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+    assert first.status_code == 201
+    assert second.status_code == 429
+    await manager.shutdown()
+
+    late_settings = _settings(tmp_path / "late")
+    late_app = create_app(late_settings)
+    late_app.state.hunts = _manager(late_settings, tmp_path, _FakeProvider(), now=CLOSED)
+    async with AsyncClient(transport=ASGITransport(app=late_app), base_url="http://t") as http:
+        late = await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+    assert late.status_code == 423
+
+
+async def test_concurrency_never_exceeds_max_concurrent_calls(tmp_path: Path) -> None:
+    settings = _settings(tmp_path, max_concurrent_calls=2)
+    provider = _FakeProvider()
+    app = create_app(settings)
+    manager = _manager(settings, tmp_path, provider)
+    app.state.hunts = manager
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        created = (
+            await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+        ).json()
+    run = manager.get(created["hunt_id"], created["view_token"])
+    await _until(lambda: len(provider.placed) == 2)
+    await asyncio.sleep(0.4)
+    assert len(provider.placed) == 2
+    assert manager.nearby_dialer.active_calls == 2
+
+    first = get_live_worker(run.calls[0].id)
+    assert first is not None
+    await first.on_media_start(_Ws(), START, run_live_call_fn=_scripted([], "no_consent"))
+    await _until(lambda: len(provider.placed) == 3)
+    await _until(lambda: run.calls[0].terminal)
+    assert run.calls[0].end_reason == "no_consent"
+    assert not manager.nearby_dialer.store.is_do_not_call(provider.placed[0][1])
+    await manager.shutdown()
+
+
+async def test_holds_on_keeps_the_hold_flow(tmp_path: Path) -> None:
+    settings = _settings(tmp_path, allow_holds=True)
+    provider = _FakeProvider()
+    app = create_app(settings)
+    manager = _manager(settings, tmp_path, provider)
+    app.state.hunts = manager
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        created = (
+            await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+        ).json()
+    run = manager.get(created["hunt_id"], created["view_token"])
+    await _until(lambda: len(provider.placed) == 4)
+    worker = get_live_worker(run.calls[1].id)
+    assert worker is not None and worker.context is not None
+    assert worker.context.allow_holds is True and worker.context.consent_required is True
+
+    # Holds on: availability without a hold does not stop the hunt early.
+    await worker.on_media_start(
+        _Ws(),
+        START,
+        run_live_call_fn=_scripted(
+            [("agent", READBACK), ("user", "అవును")], "done", AVAILABLE_RECORD
+        ),
+    )
+    await _until(lambda: run.calls[1].terminal)
+    assert run.calls[1].status == CALL_AVAILABLE
+    assert not run.terminal
+    await manager.shutdown()
+
+
+async def test_automated_line_is_hung_up_without_do_not_call(tmp_path: Path) -> None:
+    settings = _settings(tmp_path)
+    provider = _FakeProvider()
+    app = create_app(settings)
+    manager = _manager(settings, tmp_path, provider)
+    app.state.hunts = manager
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        created = (
+            await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+        ).json()
+    run = manager.get(created["hunt_id"], created["view_token"])
+    await _until(lambda: len(provider.placed) == 4)
+    worker = get_live_worker(run.calls[0].id)
+    assert worker is not None
+    await worker.on_media_start(
+        _Ws(), START, run_live_call_fn=_scripted([("user", "Press 1")], "automated_line")
+    )
+    await _until(lambda: run.calls[0].terminal)
+    assert run.calls[0].status == CALL_NO_ANSWER
+    assert run.calls[0].end_reason == "automated_line"
+    assert not manager.nearby_dialer.store.is_do_not_call("+919848011111")
+    await manager.shutdown()

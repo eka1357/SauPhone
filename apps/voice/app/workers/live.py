@@ -8,14 +8,15 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-from collections.abc import Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
 from loguru import logger
 
-from app.core.dial_guard import DialCounters, ShopRecord, can_dial
+from app.core.dial_guard import DialCounters, DialDecision, ShopRecord, can_dial
 from app.core.render import localize_needed_by
 from app.core.states import (
     CALL_FAILED,
@@ -64,7 +65,12 @@ _PIPELINE_REASON_TO_CONTRACT: dict[str, str] = {
     "busy": "busy",
     "failed": END_ERROR,
     "error": END_ERROR,
+    # nearby-live consent outcomes (app/core/consent.py)
+    "declined": "declined",
+    "no_consent": "no_consent",
+    "automated_line": "automated_line",
 }
+CONSENT_END_REASONS = frozenset({"declined", "no_consent", "automated_line"})
 
 _ERROR_CAUSE_TOKENS = (
     "UNALLOCATED",
@@ -228,6 +234,10 @@ class LiveCallWorker:
         ring_wait_grace_s: float = _RING_WAIT_GRACE_S,
         media_wait_grace_s: float = _MEDIA_WAIT_GRACE_S,
         playbook_id: str = "medicine_hunt",
+        consent_required: bool = False,
+        allow_holds: bool = True,
+        pre_dial: Callable[[], Awaitable[DialDecision]] | None = None,
+        on_outcome: Callable[[str], None] | None = None,
     ) -> None:
         self.call_id = call_id
         self._shop = shop
@@ -245,6 +255,12 @@ class LiveCallWorker:
         self._ring_wait_grace_s = ring_wait_grace_s
         self._media_wait_grace_s = media_wait_grace_s
         self._playbook_id = playbook_id
+        # nearby-live: consent first, holds per ALLOW_HOLDS, and the nearby dial guard in pre_dial
+        # (it also paces dials and records the call in the persistent limits before dialing).
+        self._consent_required = consent_required
+        self._allow_holds = allow_holds
+        self._pre_dial = pre_dial
+        self._on_outcome = on_outcome
 
         self._ctx: CallContext | None = None
         self._vobiz_call_uuid: str = ""
@@ -408,12 +424,21 @@ class LiveCallWorker:
             seconds_left=self._settings.call_max_duration_s,
             playbook_id=self._playbook_id,
         )
+        if self._consent_required or not self._allow_holds:
+            self._ctx = replace(
+                self._ctx,
+                consent_required=self._consent_required,
+                allow_holds=self._allow_holds,
+            )
         register_call_context(self.call_id, self._ctx)
         register_live_worker(self.call_id, self)
 
         try:
-            now_ist = self._now_fn().astimezone(ZoneInfo(self._settings.tz_name))
-            decision = can_dial(self._shop, now_ist, self._dial_counters, self._settings)
+            if self._pre_dial is not None:
+                decision = await self._pre_dial()
+            else:
+                now_ist = self._now_fn().astimezone(ZoneInfo(self._settings.tz_name))
+                decision = can_dial(self._shop, now_ist, self._dial_counters, self._settings)
             if not decision.allowed:
                 logger.warning(
                     "LiveCallWorker refused by dial_guard (call_id={}, reason={})",
@@ -515,6 +540,16 @@ class LiveCallWorker:
 
         report = self._report
         raw_reason = report.end_reason if report is not None else "completed"
+        if self._on_outcome is not None:
+            try:
+                self._on_outcome(raw_reason)
+            except Exception as exc:  # the do-not-call write must never break the hunt
+                logger.error(
+                    "outcome callback failed (call_id={}, err={})", self.call_id, type(exc).__name__
+                )
+        if raw_reason in CONSENT_END_REASONS:
+            await self._hooks.end(self.call_id, raw_reason, status=CALL_NO_ANSWER)
+            return
         if raw_reason in ("early_stop", "cancelled") or (
             self._interrupt.is_set() and raw_reason not in ("done", "no_stock", "completed")
         ):

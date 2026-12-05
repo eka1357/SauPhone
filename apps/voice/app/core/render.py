@@ -270,6 +270,15 @@ class Renderer:
     def available_no_hold(self, shop: Mapping[str, Any], lang: str) -> dict[str, Any]:
         return self.spoken("user", "available_no_hold", lang, lambda _v: {"shop": shop["name"]})
 
+    def available_reserve(
+        self, shop: Mapping[str, Any], result: Mapping[str, Any], lang: str
+    ) -> dict[str, Any]:
+        """nearby-live, holds off: "Available at <shop>, <price> each. Call the shop to reserve"."""
+        price = result.get("price_inr", "")
+        return self.spoken(
+            "user", "available_reserve", lang, lambda _v: {"shop": shop["name"], "price": price}
+        )
+
     def not_found(self, shops_called: int, referral: str | None, lang: str) -> dict[str, Any]:
         def variables(variant: str) -> dict[str, Any]:
             sentence = ""

@@ -37,6 +37,7 @@ from app.core.states import (
     HUNT_EXHAUSTED,
     HUNT_FOUND,
 )
+from app.core.transcript_evidence import transcript_evidence
 from app.core.verify_rules import build_call_result, decide
 from app.workers.base import CallWorker
 
@@ -58,6 +59,9 @@ class HuntOrchestrator:
         playbook: Playbook,
         verifier_provider: str,
         hunt_max_duration_s: int,
+        stop_on_available: bool = False,
+        use_transcript_evidence: bool = False,
+        reserve_summary: bool = False,
     ) -> None:
         self._run = run
         self._clock = clock
@@ -67,6 +71,10 @@ class HuntOrchestrator:
         self._max_ms = float(hunt_max_duration_s) * 1000.0
         self._lock = asyncio.Lock()
         self._finalized = False
+        # nearby-live (ADR-021). All three are off for demo and hybrid hunts.
+        self._stop_on_available = stop_on_available
+        self._use_transcript_evidence = use_transcript_evidence
+        self._reserve_summary = reserve_summary
 
     # -- lifecycle -------------------------------------------------------------------------
 
@@ -195,6 +203,8 @@ class HuntOrchestrator:
                 call.status = status
             else:
                 stopped = status == CALL_STOPPED
+                if verifier is None and self._use_transcript_evidence and not stopped:
+                    verifier = transcript_evidence(call.record, call.captions)
                 verification = decide(
                     call.record,
                     call.captions,
@@ -250,6 +260,17 @@ class HuntOrchestrator:
                     self._stop_remaining(END_EARLY_STOP, now)
                 else:
                     self._emit_hunt_updated(now)
+        elif (
+            call.status == CALL_AVAILABLE
+            and call.result is not None
+            and self._stop_on_available
+            and not run.terminal
+        ):
+            # Holds are off: one shop with the medicine in stock is enough. Stop the others.
+            run.status = HUNT_FOUND
+            run.winner_call_id = call.id
+            self._emit_hunt_updated(now)
+            self._stop_remaining(END_EARLY_STOP, now)
         if all(item.terminal for item in run.calls):
             self._finish(now)
 
@@ -341,7 +362,10 @@ class HuntOrchestrator:
                 spoken["display"] = None
         elif best is not None and best.result is not None:
             shop = self._playbook.shops.get(str(best.shop["id"]), best.shop)
-            spoken = self._renderer.available_no_hold(shop, language)
+            if self._reserve_summary:
+                spoken = self._renderer.available_reserve(shop, best.result, language)
+            else:
+                spoken = self._renderer.available_no_hold(shop, language)
         else:
             referral = referrals[0]["name"] if referrals else None
             spoken = self._renderer.not_found(len(run.calls), referral, language)

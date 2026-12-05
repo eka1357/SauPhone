@@ -78,6 +78,11 @@ class PublicConfigResponse(BaseModel):
     live_available: bool
     live_reasons: list[str]
     hybrid_live: bool = False
+    # nearby-live (ADR-021): real nearby pharmacies, consent asked on every call.
+    nearby_live: bool = False
+    allow_holds: bool = False
+    # Which live mode the page should present: "demo", "hybrid" or "nearby".
+    live_mode: str = "demo"
     limits: LimitsConfig
     call_window: CallWindowConfig
     languages: list[str]
@@ -198,15 +203,22 @@ async def api_config(request: Request) -> PublicConfigResponse:
     playbooks, demo_scenarios, languages = load_playbook_metadata(settings.playbooks_dir)
     window_open = settings.is_call_window_open()
     manager = getattr(request.app.state, "hunts", None)
+    nearby = settings.nearby_live_enabled and not reasons and manager is not None
     hybrid_shop, _ = (
-        manager.evaluate_hybrid_live() if manager is not None else (None, "unavailable")
+        manager.evaluate_hybrid_live()
+        if manager is not None and not settings.nearby_live_enabled
+        else (None, "unavailable")
     )
+    live_mode = "nearby" if nearby else ("hybrid" if hybrid_shop is not None else "demo")
 
     return PublicConfigResponse(
         mode=settings.app_mode,
         live_available=len(reasons) == 0,
         live_reasons=reasons,
         hybrid_live=hybrid_shop is not None,
+        nearby_live=nearby,
+        allow_holds=settings.allow_holds,
+        live_mode=live_mode,
         limits=LimitsConfig(
             max_parallel_calls=settings.max_parallel_calls,
             call_max_duration_s=settings.call_max_duration_s,

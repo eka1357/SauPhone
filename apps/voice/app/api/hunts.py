@@ -12,7 +12,7 @@ from sse_starlette.sse import EventSourceResponse
 
 from app.api.errors import ApiError
 from app.core.hunt import HuntRun
-from app.services.hunts import CreateHuntBody, HuntManager
+from app.services.hunts import CreateHuntBody, HuntManager, NearbyLocateBody
 
 router = APIRouter(tags=["hunts"])
 
@@ -48,6 +48,18 @@ async def create_hunt(
         idempotency_key=idempotency_key,
         live_code=live_code,
     )
+
+
+@router.post("/api/nearby/locate")
+async def nearby_locate(
+    body: NearbyLocateBody,
+    request: Request,
+    live_code: Annotated[str | None, Header(alias="X-Live-Code")] = None,
+) -> dict[str, Any]:
+    """nearby-live: resolve the location and preview which pharmacies would be called."""
+    if body.location is None and not (body.area or "").strip():
+        raise ApiError(400, "invalid_request", "Location required", "Send location or area.")
+    return await manager_of(request).locate(body, live_code=live_code)
 
 
 @router.get("/api/hunts/{hunt_id}")

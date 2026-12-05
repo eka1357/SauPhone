@@ -4,6 +4,8 @@ Demo hunts replay a scripted scenario through the same orchestrator, verificatio
 stop a live hunt uses (ARCHITECTURE.md section 5.4), so demo mode is also the main integration test.
 Hybrid live hunts (M1.2b) replace the simulated winner in the `found` scenario with one real call to
 the allowlisted shop named by `LIVE_SHOP_ID` when all INV-1 dial guard checks pass.
+nearby-live hunts (ADR-021, `LIVE_NEARBY=true`, takes precedence over `LIVE_SHOP_ID`) find real
+pharmacies near the user and call up to 8 of them, each asked for consent first.
 """
 
 from __future__ import annotations
@@ -32,6 +34,14 @@ from app.core.orchestrator import HuntOrchestrator
 from app.core.playbook import Playbook
 from app.core.render import Renderer
 from app.services.allowlist import load_allowlist_file
+from app.services.nearby import NearbyDialer, build_nearby_run, call_language, pick_shops
+from app.services.nearby_store import NearbyStore
+from app.services.shop_finder import (
+    LocationNotFound,
+    NearbySearch,
+    ShopFinder,
+    ShopSearchFailed,
+)
 from app.settings import Settings
 from app.telephony.vobiz_provider import VobizProvider
 from app.workers.base import CallWorker
@@ -46,6 +56,7 @@ HYBRID_SCENARIO_ID = "found"
 HYBRID_REPLACED_SHOP_ID = "demo-sai-medicals"
 HYBRID_NO_ANSWER_AT_MS = 22000
 _VALID_LANGUAGES = frozenset({"hi-IN", "te-IN", "en-IN"})
+NEARBY_MAX_SHOPS = 8
 
 
 def _script_ends_in_stock(scripted: Mapping[str, Any]) -> bool:
@@ -69,6 +80,21 @@ def _hybrid_no_answer_steps(dial_at_ms: int) -> list[dict[str, Any]]:
     ]
 
 
+class NearbyLocationBody(BaseModel):
+    """Browser geolocation, sent only after the user pressed "Use my location"."""
+
+    # Roughly India's bounding box: nearby-live only calls Indian numbers anyway.
+    lat: float = Field(ge=6.0, le=37.5)
+    lng: float = Field(ge=68.0, le=97.5)
+
+
+class NearbyLocateBody(BaseModel):
+    """`POST /api/nearby/locate` body: coordinates or the area the user typed or said."""
+
+    location: NearbyLocationBody | None = None
+    area: str | None = Field(default=None, max_length=120)
+
+
 class CreateHuntBody(BaseModel):
     """`POST /api/hunts` body."""
 
@@ -80,6 +106,8 @@ class CreateHuntBody(BaseModel):
     callback_phone: str | None = None
     # Demo only: playback speed multiplier (the web UI offers 1x and 2x).
     speed: float | None = Field(default=None, ge=0.25, le=8.0)
+    # nearby-live only: where to search (else request.area is geocoded).
+    location: NearbyLocationBody | None = None
 
 
 def _new_id() -> str:
@@ -352,6 +380,8 @@ class HuntManager:
         *,
         provider_factory: Callable[[Settings], VobizProvider] | None = None,
         now_fn: Callable[[], datetime] | None = None,
+        shop_finder: ShopFinder | None = None,
+        nearby_store: NearbyStore | None = None,
     ) -> None:
         self._settings = settings
         self._playbook = playbook
@@ -366,6 +396,218 @@ class HuntManager:
         self._live_shop_calls_today: dict[str, int] = {}
         self._active_live_calls: int = 0
         self._kill_switch_active: bool = False
+        self._shop_finder = shop_finder
+        self._nearby_store = nearby_store
+        self._nearby_dialer: NearbyDialer | None = None
+
+    # -- nearby-live -----------------------------------------------------------------------
+
+    @property
+    def nearby_dialer(self) -> NearbyDialer:
+        """Created on first use so demo and hybrid never touch data/runtime."""
+        if self._nearby_dialer is None:
+            store = self._nearby_store or NearbyStore(
+                self._settings.nearby_state_path, tz_name=self._settings.tz_name
+            )
+            self._nearby_dialer = NearbyDialer(
+                self._settings,
+                store,
+                now_fn=self._now_fn,
+                kill_switch=lambda: self._kill_switch_active,
+            )
+        return self._nearby_dialer
+
+    @property
+    def shop_finder(self) -> ShopFinder:
+        if self._shop_finder is None:
+            self._shop_finder = ShopFinder(
+                api_key=self._settings.google_maps_api_key,
+                radius_m=self._settings.nearby_radius_m,
+                cache_path=self._settings.nearby_state_path / "places_cache.json",
+            )
+        return self._shop_finder
+
+    def _require_live_code(self, live_code: str | None) -> None:
+        expected = self._settings.live_access_code.strip()
+        if not expected or not live_code or not secrets.compare_digest(live_code.strip(), expected):
+            raise ApiError(
+                403,
+                "live_code_invalid",
+                "Live access code required",
+                "Provide a valid X-Live-Code header to start a live hunt.",
+            )
+
+    async def _search_nearby(
+        self, location: NearbyLocationBody | None, area: str | None
+    ) -> NearbySearch:
+        try:
+            if location is not None:
+                return await self.shop_finder.search(lat=location.lat, lng=location.lng)
+            return await self.shop_finder.search(query=area or "")
+        except LocationNotFound as exc:
+            raise ApiError(
+                404,
+                "location_not_found",
+                "Place not found",
+                "Try a nearby landmark, area or city, or press Use my location.",
+            ) from exc
+        except ShopSearchFailed as exc:
+            raise ApiError(
+                502,
+                "map_unavailable",
+                "Could not look up nearby pharmacies",
+                "The map service did not answer. Please try again in a minute.",
+            ) from exc
+
+    async def locate(self, body: NearbyLocateBody, *, live_code: str | None) -> dict[str, Any]:
+        """Preview for the page: where we would search and how many shops could be called."""
+        if not self._settings.nearby_live_enabled:
+            raise ApiError(404, "not_found", "nearby-live is off", "Set LIVE_NEARBY=true.")
+        self._require_live_code(live_code)
+        found = await self._search_nearby(body.location, body.area)
+        limit = min(NEARBY_MAX_SHOPS, self._settings.max_parallel_calls)
+        picked = pick_shops(found.shops, self.nearby_dialer, limit=limit)
+        language = call_language(self._settings, found.location.language)
+        return {
+            "label": found.location.label,
+            "city": found.location.city,
+            "state": found.location.state,
+            "language": language,
+            "source": self.shop_finder.source,
+            "found": found.found_places,
+            "callable": len(picked),
+            "shops": [
+                {
+                    "name": shop.name,
+                    "area": shop.area,
+                    "distance_m": shop.distance_m,
+                    "open_now": shop.open_now,
+                }
+                for shop in picked
+            ],
+        }
+
+    async def _create_nearby_live(
+        self,
+        body: CreateHuntBody,
+        *,
+        client_ip: str,
+        idempotency_key: str | None,
+        body_hash: str,
+        live_code: str | None,
+    ) -> dict[str, Any]:
+        self._require_live_code(live_code)
+        settings = self._settings
+        missing = [
+            name
+            for name, ok in (
+                ("sarvam_key_missing", settings.has_sarvam_key),
+                ("vobiz_keys_missing", settings.has_vobiz_keys),
+                ("app_secret_missing", bool(settings.app_secret.strip())),
+                ("public_base_url_missing", bool(settings.public_base_url.strip())),
+            )
+            if not ok
+        ]
+        if missing or self._kill_switch_active:
+            raise ApiError(
+                503,
+                "live_unavailable",
+                "Live calling is unavailable",
+                "nearby-live needs Sarvam and Vobiz credentials, APP_SECRET and PUBLIC_BASE_URL. "
+                "Try the demo instead.",
+            )
+        if not settings.is_call_window_open(self._now_fn()):
+            raise ApiError(
+                423,
+                "outside_call_window",
+                "Outside calling hours",
+                f"Shops are called only between {settings.call_window_start} "
+                f"and {settings.call_window_end} ({settings.tz_name}).",
+            )
+        dialer = self.nearby_dialer
+        if dialer.store.hunts_today() >= settings.nearby_max_hunts_per_day:
+            raise ApiError(
+                429,
+                "rate_limited",
+                "Live calling limit reached",
+                f"nearby-live allows {settings.nearby_max_hunts_per_day} searches a day.",
+                headers={"Retry-After": "3600"},
+            )
+        self._check_limits(client_ip)
+        self._purge_expired_live()
+
+        area = (body.request or {}).get("area")
+        found = await self._search_nearby(body.location, area if isinstance(area, str) else None)
+        limit = min(NEARBY_MAX_SHOPS, settings.max_parallel_calls)
+        shops = pick_shops(found.shops, dialer, limit=limit)
+        if not shops:
+            raise ApiError(
+                404,
+                "no_shops_nearby",
+                "No pharmacies to call nearby",
+                "No nearby pharmacy with a phone number can be called today. "
+                "Try a wider area or another place.",
+            )
+
+        fallback = self._playbook.scenarios[HYBRID_SCENARIO_ID]["request"]
+        request = _normalize_hunt_request(body.request, fallback=fallback)
+        if not (isinstance(area, str) and area.strip()):
+            request["area"] = found.location.label[:120]
+        dialer.store.record_hunt()
+
+        clock = RealClock(speed=1.0)
+        token = secrets.token_urlsafe(32)
+        share_id = secrets.token_urlsafe(9)
+        provider = self._provider_factory(settings) if self._provider_factory is not None else None
+        run, orchestrator, workers = build_nearby_run(
+            self._playbook,
+            shops=shops,
+            location=found.location,
+            request=request,
+            settings=settings,
+            clock=clock,
+            dialer=dialer,
+            now_fn=self._now_fn,
+            new_id=_new_id,
+            provider=provider,
+            view_token_hash=_digest(token),
+            share_id=share_id,
+            client_ip_hash=_digest(client_ip),
+        )
+        self._store(_Entry(run, orchestrator))
+        self._shares[share_id] = run.id
+        run.tasks.append(asyncio.create_task(self._launch(run, orchestrator, workers, clock)))
+
+        response = {
+            "hunt_id": run.id,
+            "view_token": token,
+            "share_id": share_id,
+            "status": run.status,
+            "stream_url": f"/api/hunts/{run.id}/events?token={token}",
+        }
+        if idempotency_key:
+            self._idempotency[idempotency_key] = (body_hash, response)
+        logger.info(
+            "hunt {} created (mode=live, nearby=true, shops={}, language={}, source={})",
+            run.id,
+            len(shops),
+            run.calls[0].language,
+            self.shop_finder.source,
+        )
+        return response
+
+    def _purge_expired_live(self) -> None:
+        """Live transcripts stay in memory for the hunt and its replay only: 24 hours."""
+        now = self._now_fn()
+        for hunt_id, entry in list(self._entries.items()):
+            run = entry.run
+            if (
+                run.mode == "live"
+                and run.finished
+                and (now - run.created_at).total_seconds() > (DAY_SECONDS)
+            ):
+                del self._entries[hunt_id]
+                self._shares.pop(run.share_id, None)
 
     def _roll_live_day(self, now_ist: datetime) -> None:
         day_key = now_ist.date().isoformat()
@@ -451,6 +693,14 @@ class HuntManager:
 
         self._check_restricted_medicine(body.request)
 
+        if body.mode == "live" and self._settings.nearby_live_enabled:
+            return await self._create_nearby_live(
+                body,
+                client_ip=client_ip,
+                idempotency_key=idempotency_key,
+                body_hash=body_hash,
+                live_code=live_code,
+            )
         if body.mode == "live":
             return await self._create_hybrid_live(
                 body,
@@ -728,6 +978,7 @@ class HuntManager:
         await self._entries[run.id].orchestrator.cancel()
 
     def share(self, share_id: str) -> dict[str, Any]:
+        self._purge_expired_live()
         hunt_id = self._shares.get(share_id)
         entry = self._entries.get(hunt_id or "")
         initial = entry.run.initial_snapshot if entry is not None else None
@@ -741,6 +992,8 @@ class HuntManager:
             data = event.get("data", {})
             if isinstance(data.get("hunt"), dict):
                 _redact_name(data["hunt"]["request"])
+        _drop_contact_phones(snapshot)
+        _drop_contact_phones(events)
         return {"snapshot": snapshot, "events": events, "recorded_at": iso(run.created_at)}
 
     def now(self) -> datetime:
@@ -754,6 +1007,17 @@ class HuntManager:
             *(task for e in self._entries.values() for task in e.run.tasks),
             return_exceptions=True,
         )
+
+
+def _drop_contact_phones(value: Any) -> None:
+    """Shared replays never carry a shop's number."""
+    if isinstance(value, dict):
+        value.pop("contact_phone", None)
+        for item in value.values():
+            _drop_contact_phones(item)
+    elif isinstance(value, list):
+        for item in value:
+            _drop_contact_phones(item)
 
 
 def _redact_name(request: dict[str, Any]) -> None:
