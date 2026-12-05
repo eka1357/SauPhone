@@ -63,6 +63,9 @@ The agent sets these during the call. Sarvam returns them as strings; `app/worke
 | `readback_text` | string | The agent's read-back sentence |
 | `readback_confirmed` | bool | The agent's own view; never enough on its own |
 | `hold_until_text` | string, optional | Kept when holds are on |
+| `alternative_shop` | string, optional | Another shop or area the shop suggested ("Punjagutta"). Shown on the tile and under "Shops suggested trying" |
+
+When `alternative_shop` is empty, the shop's own turns are read for a suggestion ("At Punjagutta, madam", "Try Apollo Pharmacy on Tilak Road", "You will get it at Medplus Ameerpet"), only for capitalised names and only when the shop did not say it has the medicine.
 
 ## Webhook handling
 

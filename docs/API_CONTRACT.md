@@ -219,17 +219,23 @@ Headers: `Idempotency-Key` (recommended, any 8 to 64 chars), `X-Live-Code` (live
 
 Errors: `400`, `403 live_code_invalid`, `409 idempotency_conflict` (same key, different body), `422 restricted_medicine`, `423 outside_call_window`, `429`, `503 live_unavailable`. Repeating the same key with the same body returns the original `201` body.
 
-nearby-live (`live_mode: "nearby"`): send `"mode": "live"`, the `X-Live-Code` header (required), and either `"location": { "lat": 13.63, "lng": 79.42 }` from the browser or a `request.area` to geocode. `scenario` and `include_simulated` are ignored. Extra errors: `404 location_not_found`, `404 no_shops_nearby` (nothing callable today), `429 rate_limited` (`NEARBY_MAX_HUNTS_PER_DAY`), `502 map_unavailable`.
+nearby-live (`live_mode: "nearby"`): send `"mode": "live"`, the `X-Live-Code` header (required) and `"nearby_plan_id"` from `POST /api/nearby/locate`, sent only when the user pressed "Call these N shops". Nothing is dialled without it. The plan fixes the place and the shops; each shop is re-checked before its call, so a number called since the list was shown is skipped. `location`, `scenario` and `include_simulated` are ignored. Extra errors: `409 confirmation_required` (no `nearby_plan_id`), `409 confirmation_expired` (unknown, used or older than 15 minutes: look up again), `404 no_shops_nearby` (every shop on the list was called today), `429 rate_limited` (`NEARBY_MAX_HUNTS_PER_DAY`).
 
 ### `POST /api/nearby/locate`
 
-nearby-live only (otherwise `404`). Header `X-Live-Code` (required, `403 live_code_invalid`). Body `{ "location": { "lat": 13.63, "lng": 79.42 } }` or `{ "area": "near Tirupati bus stand" }`. Places no call. `200`:
+nearby-live only (otherwise `404`). Header `X-Live-Code` (required, `403 live_code_invalid`). Body: `location` (browser coordinates, after "Use my location"), `area` (what the user typed or said) or both, and optionally `prefer` (`"gps"` or `"area"`). Places no call. The user's location wins over a named area. If both are given and are more than max(5 km, 2 x `NEARBY_RADIUS_M`) apart, nothing is searched and the reply asks the page to let the user choose; send the choice back as `prefer`:
 
 ```json
-{ "label": "Near Tirupati", "city": "Tirupati", "state": "Andhra Pradesh", "language": "te-IN", "source": "google", "found": 5, "callable": 4, "shops": [ { "...": "Shop" } ] }
+{ "status": "choose_location", "gps": { "label": "Near Tirupati", "city": "Tirupati", "state": "Andhra Pradesh" }, "named": { "label": "Ameerpet, Hyderabad", "city": "Hyderabad", "state": "Telangana", "text": "Ameerpet" }, "distance_km": 491.2 }
 ```
 
-`callable` counts shops that pass the dial guard today (not on the do-not-call list, not called yet today). `shops` carries no phone numbers.
+Otherwise `200` with the list the user confirms:
+
+```json
+{ "status": "ready", "plan_id": "k3...", "basis": "gps", "label": "Near Tirupati", "city": "Tirupati", "state": "Andhra Pradesh", "language": "te-IN", "source": "google", "found": 5, "callable": 4, "shops": [ { "name": "Lakshmi Medicals", "area": "Gandhi Road", "distance_m": 110, "open_now": true, "phone_last4": "1111" } ] }
+```
+
+`callable` counts shops that pass the dial guard today (not on the do-not-call list, not called yet today), so a second lookup after a hunt offers only shops not called today ("Call more shops nearby?"); with none, `plan_id` is `null`. Shops carry the last 4 digits of the number only. A plan is used once and expires after 15 minutes. Errors: `400 location_missing`, `404 location_not_found`, `423 outside_call_window`, `502 map_unavailable`.
 
 Call `end_reason` values added for nearby-live consent (ADR-020), each with call status `no_answer`: `declined` (the shop said no; the number goes on the do-not-call list), `no_consent` (silence or an unclear reply twice), `automated_line` (an IVR or no human speech).
 

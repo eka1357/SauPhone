@@ -165,9 +165,10 @@ Steps on the day:
 2. Restart the service after every `.env` change: `docker compose up --build` (or stop and start `pnpm dev:voice`).
 3. Check `GET /readyz` and `GET /api/config`: `live_mode` must say `nearby` (or `hybrid`), and `live_reasons` must be empty.
 4. Open the page with the access code: `https://<name>.trycloudflare.com/?code=<LIVE_ACCESS_CODE>`. Without the code, live hunts are refused (403).
-5. The badge reads `LIVE: NEARBY SHOPS`. Press **Use my location** (the browser asks first), or say or type the area ("near Tirupati bus stand").
-6. Keep the kill switch ready: `curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" $PUBLIC_BASE_URL/api/admin/kill` ends every call at once.
-7. Switch back to demo: set `APP_MODE=demo` (or delete `.env`), restart, and close the tunnel.
+5. The badge reads `LIVE: NEARBY SHOPS`. Press **Use my location** (the browser asks first), or say or type the area. Your location wins over an area named in the request; if they are different places, the page shows both and asks which to use.
+6. After "Yes, find the shops to call", the page lists the shops (name, area, distance, last 4 digits of the number). Nothing is dialled until you press **Call these N shops**. Afterwards, **Call more shops nearby?** appears only if nearby shops remain that were not called today.
+7. Keep the kill switch ready: `curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" $PUBLIC_BASE_URL/api/admin/kill` ends every call at once.
+8. Switch back to demo: set `APP_MODE=demo` (or delete `.env`), restart, and close the tunnel.
 
 **Call backend: Vobiz (default) or Sarvam Voice Agents.** Hybrid and nearby-live can place their real calls through the hosted Sarvam agent "Sau Phone shop caller" instead of our own Vobiz pipeline ([docs/SARVAM_AGENT.md](docs/SARVAM_AGENT.md), ADR-021). In `.env`:
 
