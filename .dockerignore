@@ -7,6 +7,9 @@
 !.env.example
 data/allowlist.csv
 data/*.private.*
+# Runtime state written by the service (map caches, do-not-call list, daily counters).
+data/runtime
+data/runtime/**
 **/.venv
 **/node_modules
 **/__pycache__

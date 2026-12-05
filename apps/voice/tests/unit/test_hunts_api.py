@@ -207,8 +207,47 @@ async def test_share_replay_is_redacted_and_in_order(client: AsyncClient) -> Non
     replay = response.json()
     assert replay["snapshot"]["hunt"]["request"]["requester_first_name"] == "R."
     assert "view_token" not in json.dumps(replay)
-    assert [e["seq"] for e in replay["events"]] == list(range(1, 86))
+    seqs = [e["seq"] for e in replay["events"]]
+    assert seqs == sorted(set(seqs)) and seqs[0] == 1 and seqs[-1] == 85  # in order
     assert (await client.get("/api/share/unknown")).status_code == 404
+
+
+async def test_share_replay_carries_summary_fields_only_never_what_was_said(
+    client: AsyncClient,
+) -> None:
+    """CODEXSU privacy: spoken names can survive in captions, so a replay has no caption text,
+    no evidence quotes and no free-text result fields; statuses, numbers and decisions stay."""
+    created = await start(client)
+    await stream_all(client, created)
+    private = (
+        await client.get(
+            f"/api/hunts/{created['hunt_id']}", params={"token": created["view_token"]}
+        )
+    ).json()
+    said = [c["text"] for call in private["calls"] for c in call["captions"]]
+    assert said, "the demo hunt should have captions to hide"
+    replay = (await client.get(f"/api/share/{created['share_id']}")).json()
+    text = json.dumps(replay, ensure_ascii=False)
+    assert all(t not in text for t in said)
+    assert "Ravi" not in text  # the first name, spoken in the read-back captions
+    assert not [e for e in replay["events"] if e["type"] == "call.caption"]
+    calls = replay["snapshot"]["calls"]
+    results = [e["data"] for e in replay["events"] if e["type"] == "call.result"]
+    assert results and all(call["captions"] == [] for call in calls)
+    for data in results:
+        assert data["verification"]["evidence"] == []
+        for field in ("hold_until_text", "alternative_shop", "substitute_offered",
+                      "restock_eta_text", "notes"):  # fmt: skip
+            assert data["result"][field] is None
+    confirmed = [d for d in results if d["status"] == "confirmed"]
+    assert confirmed and confirmed[0]["result"]["price_inr"] == 420  # numbers are kept
+    assert confirmed[0]["verification"]["decision"] == "confirmed"
+
+
+def test_docker_build_context_excludes_runtime_state() -> None:
+    root = Path(__file__).resolve().parents[4]
+    ignored = (root / ".dockerignore").read_text(encoding="utf-8").splitlines()
+    assert "data/runtime" in ignored and "data/allowlist.csv" in ignored
 
 
 async def test_per_ip_daily_limit_returns_429_with_retry_after(tmp_path: Path) -> None:

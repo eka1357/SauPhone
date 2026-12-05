@@ -1451,6 +1451,8 @@ function captionNode(caption, call) {
 }
 
 const PROOF_STATUSES = new Set(["confirmed", "available", "needs_check"]);
+// Shared replays carry statuses and numbers only, never the words said on a call.
+const NOT_SHARED = "Not shared in replays";
 
 /** The agent's read-back and the shop's answer to it (the next turn, if it is the shop's), as
  * the server's check reads them; verifier quotes only when the captions do not have it. */
@@ -1515,8 +1517,8 @@ function proofPanel(call) {
     h(
       "dl",
       {},
-      row("Read back", readback ? h("q", { lang }, readback) : "No read-back was heard"),
-      row("Shop replied", reply ? h("q", { lang }, reply) : "No clear reply"),
+      row("Read back", readback ? h("q", { lang }, readback) : app.replay ? NOT_SHARED : "No read-back was heard"),
+      row("Shop replied", reply ? h("q", { lang }, reply) : app.replay ? NOT_SHARED : "No clear reply"),
       row("Time", clockTime(replyCaption && replyCaption.at) || clockTime(call.ended_at) || "Not known"),
       row("Quantity", qty ? quantityLabel(qty, result.unit) : "Not said"),
       row("Price per unit", unitPrice(result)),

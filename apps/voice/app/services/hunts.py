@@ -19,7 +19,7 @@ import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, Literal
+from typing import Any, Final, Literal
 from zoneinfo import ZoneInfo
 
 from loguru import logger
@@ -1138,6 +1138,7 @@ class HuntManager:
                 _redact_name(data["hunt"]["request"])
         _drop_contact_phones(snapshot)
         _drop_contact_phones(events)
+        snapshot, events = public_replay(snapshot, events)
         return {"snapshot": snapshot, "events": events, "recorded_at": iso(run.created_at)}
 
     def now(self) -> datetime:
@@ -1151,6 +1152,75 @@ class HuntManager:
             *(task for e in self._entries.values() for task in e.run.tasks),
             return_exceptions=True,
         )
+
+
+# A public replay shares approved summary fields only: statuses, numbers and the decision. Words
+# said on a call (captions, quotes, free-text notes) and the user's own phrases never leave.
+_RESULT_TEXT_FIELDS: Final = (
+    "hold_until_text",
+    "alternative_shop",
+    "substitute_offered",
+    "restock_eta_text",
+    "notes",
+)
+
+
+def _public_result(result: Any) -> None:
+    if isinstance(result, dict):
+        for field in _RESULT_TEXT_FIELDS:
+            if field in result:
+                result[field] = None
+
+
+def _public_verification(verification: Any) -> None:
+    if isinstance(verification, dict):
+        verification["evidence"] = []
+
+
+def _public_call(call: dict[str, Any]) -> None:
+    call["captions"] = []
+    _public_result(call.get("result"))
+    _public_verification(call.get("verification"))
+
+
+def _public_hunt(hunt: dict[str, Any]) -> None:
+    request = hunt.get("request")
+    if isinstance(request, dict) and isinstance(request.get("needed_by"), dict):
+        request["needed_by"]["text"] = None
+    summary = hunt.get("summary")
+    if isinstance(summary, dict):
+        summary["spoken"] = None
+
+
+def public_replay(
+    snapshot: dict[str, Any], events: list[dict[str, Any]]
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Strip a shared replay down to approved summary fields (no caption text, no quotes)."""
+    if isinstance(snapshot.get("hunt"), dict):
+        _public_hunt(snapshot["hunt"])
+    for call in snapshot.get("calls", []):
+        if isinstance(call, dict):
+            _public_call(call)
+    kept: list[dict[str, Any]] = []
+    for event in events:
+        kind = event.get("type")
+        data = event.get("data")
+        if kind == "call.caption" or not isinstance(data, dict):
+            continue  # what was said on a call is not shared
+        if isinstance(data.get("hunt"), dict):
+            _public_hunt(data["hunt"])
+        for call in data.get("calls", []) if isinstance(data.get("calls"), list) else []:
+            if isinstance(call, dict):
+                _public_call(call)
+        if kind == "call.result":
+            _public_result(data.get("result"))
+            _public_verification(data.get("verification"))
+        if kind == "hunt.updated" and isinstance(data.get("summary"), dict):
+            data["summary"]["spoken"] = None
+        if kind == "notify.updated":
+            data["message"] = None
+        kept.append(event)
+    return snapshot, kept
 
 
 def _drop_contact_phones(value: Any) -> None:

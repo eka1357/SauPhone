@@ -300,7 +300,7 @@ Server-Sent Events, see section 4. Optional `after=<seq>` when `Last-Event-ID` i
 { "snapshot": { "...": "redacted HuntSnapshot at start" }, "events": [ { "...": "redacted envelopes in order" } ], "recorded_at": "2026-11-26T09:00:00Z" }
 ```
 
-Redaction: `requester_first_name` becomes its initial ("R."), `callback_phone` removed, `needed_by.text` kept, no tokens. `404` if unknown.
+Approved summary fields only (`public_replay` in `app/services/hunts.py`): statuses, timings, numbers (quantity, price, hold quantity), the decision and its reasons, shop public views and referral shop names. Removed: every `call.caption` event (so `seq` can skip), caption lists, verification `evidence` quotes, free-text result fields (`hold_until_text`, `alternative_shop`, `substitute_offered`, `restock_eta_text`, `notes` become `null`), `needed_by.text`, the summary's `spoken` text and the notify `message`, `contact_phone`, `callback_phone` and tokens. `requester_first_name` becomes its initial ("R."). The page shows "Not shared in replays" where a quote would be. `404` if unknown.
 
 ### `GET /api/shops?scenario=found`
 
