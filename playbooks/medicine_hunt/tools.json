@@ -44,7 +44,7 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "language": { "type": "string", "enum": ["hi-IN", "te-IN", "en-IN"] }
+          "language": { "type": "string", "enum": ["hi-IN", "te-IN", "en-IN", "kn-IN"] }
         },
         "required": ["language"]
       }

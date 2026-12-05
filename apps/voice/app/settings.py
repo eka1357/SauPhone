@@ -69,6 +69,7 @@ class Settings(BaseSettings):
     sarvam_tts_voice: str = "simran_en_customer"
     sarvam_tts_voice_hi: str = ""
     sarvam_tts_voice_te: str = ""
+    sarvam_tts_voice_kn: str = ""
     sarvam_tts_pace: float = Field(default=1.0, gt=0)
     sarvam_translate_model: str = "sarvam-translate:v1"
     sarvam_mock: bool = False
@@ -127,6 +128,11 @@ class Settings(BaseSettings):
         voice_map = {
             "hi-IN": ("SARVAM_TTS_VOICE_HI", self.sarvam_tts_voice_hi, "aparna_hi_customer"),
             "te-IN": ("SARVAM_TTS_VOICE_TE", self.sarvam_tts_voice_te, "kavitha_te_conversation"),
+            "kn-IN": (
+                "SARVAM_TTS_VOICE_KN",
+                self.sarvam_tts_voice_kn,
+                "a Kannada persona from the Sarvam console",
+            ),
             "en-IN": ("SARVAM_TTS_VOICE", self.sarvam_tts_voice, "simran_en_customer"),
         }
         entry = voice_map.get(language)

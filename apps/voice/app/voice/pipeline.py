@@ -87,6 +87,7 @@ def _language_enum(language: str) -> Any:
         "hi-IN": Language.HI_IN,
         "te-IN": Language.TE_IN,
         "en-IN": Language.EN_IN,
+        "kn-IN": Language.KN_IN,
     }
     if language not in mapping:
         raise ValueError(f"Unsupported language for Sarvam Pipecat services: {language!r}")

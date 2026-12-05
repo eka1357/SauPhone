@@ -18,7 +18,7 @@ from pipecat.services.llm_service import FunctionCallParams
 from app.settings import REPO_ROOT
 from app.voice.context import CallContext, load_voice_playbook
 
-_VALID_LANGUAGES = frozenset({"hi-IN", "te-IN", "en-IN"})
+_VALID_LANGUAGES = frozenset({"hi-IN", "te-IN", "en-IN", "kn-IN"})
 _VALID_END_REASONS = frozenset(
     {"done", "no_stock", "refused", "wrong_number", "unclear", "timeout"}
 )

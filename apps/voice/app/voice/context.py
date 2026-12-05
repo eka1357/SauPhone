@@ -19,6 +19,7 @@ _LANGUAGE_NAMES: dict[str, str] = {
     "hi-IN": "Hindi",
     "te-IN": "Telugu",
     "en-IN": "English",
+    "kn-IN": "Kannada",
 }
 
 _MAX_KEYTERMS = 50

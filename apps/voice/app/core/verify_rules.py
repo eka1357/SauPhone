@@ -85,6 +85,17 @@ AFFIRMATIVE: Final[frozenset[str]] = frozenset(
         "ష్యూర్",
         "డన్",
         "అవునండీ",
+        # Kannada (the shop's own words and English words in Kannada script)
+        "ಹೌದು",
+        "ಹೌದು ಸರ್",
+        "ಸರಿ",
+        "ಆಯ್ತು",
+        "ಓಕೆ",
+        "ಯೆಸ್",
+        "ಇದೆ",
+        "houdu",
+        "sari",
+        "aaytu",
         # English
         "yes",
         "yeah",
@@ -127,6 +138,12 @@ NEGATIVE: Final[frozenset[str]] = frozenset(
         "నో",
         "నాట్",
         "రాంగ్",
+        # Kannada
+        "ಇಲ್ಲ",
+        "ಬೇಡ",
+        "ನೋ",
+        "illa",
+        "beda",
         # English
         "no",
         "not",

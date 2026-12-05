@@ -1,8 +1,9 @@
-"""Number extraction from Hindi, Telugu and English speech transcripts.
+"""Number extraction from Hindi, Telugu, Kannada and English speech transcripts.
 
 Used by the deterministic verification rules (`verify_rules.py`) and the keyless intake parser.
-Covers digits, number words (Devanagari, romanised Hindi, Telugu script, English), Indian fractions
-("sawa sau", "dhai sau", "saadhe chaar sau"), thousands, lakhs and the shorthand "four thirty".
+Covers digits, number words (Devanagari, romanised Hindi, Telugu and Kannada script, English),
+Indian fractions ("sawa sau", "dhai sau", "saadhe chaar sau"), thousands, lakhs and the shorthand
+"four thirty".
 
 `parse_numbers` never returns phone numbers (digit strings of 7 or more digits) and ignores the
 "each" in "chaar sau bees ka ek".
@@ -232,6 +233,37 @@ _TELUGU: dict[str, int] = {
     "తొంభై": 90,
 }
 
+_KANNADA: dict[str, int] = {
+    "ಸೊನ್ನೆ": 0,
+    "ಒಂದು": 1,
+    "ಎರಡು": 2,
+    "ಮೂರು": 3,
+    "ನಾಲ್ಕು": 4,
+    "ಐದು": 5,
+    "ಆರು": 6,
+    "ಏಳು": 7,
+    "ಎಂಟು": 8,
+    "ಒಂಬತ್ತು": 9,
+    "ಹತ್ತು": 10,
+    "ಹನ್ನೊಂದು": 11,
+    "ಹನ್ನೆರಡು": 12,
+    "ಹದಿಮೂರು": 13,
+    "ಹದಿನಾಲ್ಕು": 14,
+    "ಹದಿನೈದು": 15,
+    "ಹದಿನಾರು": 16,
+    "ಹದಿನೇಳು": 17,
+    "ಹದಿನೆಂಟು": 18,
+    "ಹತ್ತೊಂಬತ್ತು": 19,
+    "ಇಪ್ಪತ್ತು": 20,
+    "ಮೂವತ್ತು": 30,
+    "ನಲವತ್ತು": 40,
+    "ಐವತ್ತು": 50,
+    "ಅರವತ್ತು": 60,
+    "ಎಪ್ಪತ್ತು": 70,
+    "ಎಂಬತ್ತು": 80,
+    "ತೊಂಬತ್ತು": 90,
+}
+
 _ENGLISH: dict[str, int] = {
     "zero": 0,
     "one": 1,
@@ -263,9 +295,31 @@ _ENGLISH: dict[str, int] = {
     "ninety": 90,
 }
 
-_HUNDRED = {"सौ", "सो", "sau", "so", "hundred", "hundreds", "వంద", "వందల", "వందలు"}
-_THOUSAND = {"हज़ार", "हजार", "hazaar", "hazar", "thousand", "వెయ్యి", "వేల", "వేలు"}
-_LAKH = {"लाख", "lakh", "lakhs", "లక్ష", "లక్షల"}
+_HUNDRED = {
+    "सौ",
+    "सो",
+    "sau",
+    "so",
+    "hundred",
+    "hundreds",
+    "వంద",
+    "వందల",
+    "వందలు",
+    "ನೂರು",
+    "ನೂರ",
+}
+_THOUSAND = {
+    "हज़ार",
+    "हजार",
+    "hazaar",
+    "hazar",
+    "thousand",
+    "వెయ్యి",
+    "వేల",
+    "వేలు",
+    "ಸಾವಿರ",
+}
+_LAKH = {"लाख", "lakh", "lakhs", "లక్ష", "లక్షల", "ಲಕ್ಷ"}
 
 _FRACTION_FIXED = {
     "सवा": 1.25,
@@ -283,18 +337,19 @@ _FRACTION_PLUS_HALF = {"साढ़े", "साढे", "saadhe", "sadhe", "sa
 _FRACTION_MINUS_QUARTER = {"पौने", "paune", "pone"}
 
 # "ek" directly after these words means "each" ("chaar sau bees ka ek"), not the number one.
-_EACH_PREFIX = {"का", "की", "के", "ka", "ki", "ke", "కి", "ఒక్కొక్కటి"}
+_EACH_PREFIX = {"का", "की", "के", "ka", "ki", "ke", "కి", "ఒక్కొక్కటి", "ಒಂದಕ್ಕೆ"}
 
 _JOINERS = {"and", "aur", "और"}
+_ONE_WORDS = {"ek", "एक", "ఒక", "ఒకటి", "ಒಂದು"}
 
 _DIGIT_TRANSLATION = str.maketrans(
-    "०१२३४५६७८९౦౧౨౩౪౫౬౭౮౯",
-    "01234567890123456789",
+    "०१२३४५६७८९౦౧౨౩౪౫౬౭౮౯೦೧೨೩೪೫೬೭೮೯",
+    "012345678901234567890123456789",
 )
 
-# Word characters: Latin letters, Devanagari block, Telugu block, ZWJ/ZWNJ. Combining marks are
-# inside the Indic blocks, which `\w` would otherwise split on.
-_TOKEN_RE = re.compile(r"\d+(?:\.\d+)?|[A-Za-zऀ-ॣ०-ॿఀ-౿‌‍]+")
+# Word characters: Latin letters, Devanagari, Telugu and Kannada blocks, ZWJ/ZWNJ. Combining
+# marks are inside the Indic blocks, which `\w` would otherwise split on.
+_TOKEN_RE = re.compile(r"\d+(?:\.\d+)?|[A-Za-zऀ-ॣ०-ॿఀ-౿ಀ-೿‌‍]+")
 TOKEN_RE = _TOKEN_RE  # public alias for other core modules (intake parser)
 _THOUSANDS_COMMA_RE = re.compile(r"(?<=\d),(?=\d{2,3}(?!\d))")
 _PHONE_DIGITS = 7
@@ -307,6 +362,7 @@ def _build_atoms() -> dict[str, int]:
     atoms.update(_HINDI_VARIANTS)
     atoms.update(_HINDI_ROMAN)
     atoms.update(_TELUGU)
+    atoms.update(_KANNADA)
     atoms.update(_ENGLISH)
     return atoms
 
@@ -444,7 +500,7 @@ def parse_numbers(text: str, lang: str | None = None) -> list[int]:
         if _is_digits(token) and ("." in token or len(token) >= _PHONE_DIGITS):
             index += 1
             continue
-        if token in ("ek", "एक", "ఒక", "ఒకటి") and index > 0 and tokens[index - 1] in _EACH_PREFIX:
+        if token in _ONE_WORDS and index > 0 and tokens[index - 1] in _EACH_PREFIX:
             index += 1
             continue
         parsed = _parse_run(tokens, index)
@@ -499,6 +555,18 @@ _SMALL_WORDS: dict[str, dict[int, str]] = {
         8: "ఎనిమిది",
         9: "తొమ్మిది",
         10: "పది",
+    },
+    "kn-IN": {
+        1: "ಒಂದು",
+        2: "ಎರಡು",
+        3: "ಮೂರು",
+        4: "ನಾಲ್ಕು",
+        5: "ಐದು",
+        6: "ಆರು",
+        7: "ಏಳು",
+        8: "ಎಂಟು",
+        9: "ಒಂಬತ್ತು",
+        10: "ಹತ್ತು",
     },
     "en-IN": {
         1: "one",

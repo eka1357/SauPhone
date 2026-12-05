@@ -97,6 +97,18 @@ _CONCEPT_WORDS: Final[dict[str, dict[str, str]]] = {
         "baje": "గంటల",
         "tak": "",
     },
+    "kn-IN": {
+        "tomorrow": "ನಾಳೆ",
+        "today": "ಇವತ್ತು",
+        "dayafter": "ನಾಡಿದ್ದು",
+        "morning": "ಬೆಳಿಗ್ಗೆ",
+        "afternoon": "ಮಧ್ಯಾಹ್ನ",
+        "evening": "ಸಂಜೆ",
+        "night": "ರಾತ್ರಿ",
+        "tonight": "ಇವತ್ತು ರಾತ್ರಿ",
+        "baje": "ಗಂಟೆ",
+        "tak": "",
+    },
     "en-IN": {
         "tomorrow": "tomorrow",
         "today": "today",

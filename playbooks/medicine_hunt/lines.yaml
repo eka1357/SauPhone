@@ -1,6 +1,6 @@
 # Fixed lines for the medicine_hunt playbook.
 # Agent lines are spoken on phone calls (TTS). User lines are spoken or shown to the person searching.
-# Rules: gender-neutral Hindi; Devanagari for Hindi speech, Telugu script for Telugu speech;
+# Rules: gender-neutral Hindi; Devanagari for Hindi speech, Telugu script for Telugu speech, Kannada script for Kannada speech;
 # medicine names, mg, ml, IU stay in Latin script. No em dashes. Placeholders in {braces}.
 # Every line needs native-speaker review before the finale (docs/CONVERSATION_DESIGN.md section 11).
 version: 1
@@ -10,54 +10,67 @@ agent:
     hi-IN: "नमस्ते जी। मैं Sau Phone का AI असिस्टेंट हूँ, एक पेशेंट की फ़ैमिली की तरफ़ से फ़ोन किया है। क्या आपके पास {medicine} है? {quantity_words} {unit} चाहिए।"
     te-IN: "నమస్కారం అండి. నేను Sau Phone నుండి AI అసిస్టెంట్‌ని, ఒక పేషెంట్ కుటుంబం తరఫున ఫోన్ చేస్తున్నాను. మీ దగ్గర {medicine} ఉందా? {quantity_words} {unit} కావాలి."
     en-IN: "Hello! I'm an AI assistant from Sau Phone, calling on behalf of a patient's family. Do you have {medicine}? We need {quantity_words} {unit}."
+    kn-IN: "ನಮಸ್ಕಾರ. ನಾನು Sau Phone ನ AI ಅಸಿಸ್ಟೆಂಟ್, ಒಬ್ಬ ಪೇಷೆಂಟ್ ಕುಟುಂಬದ ಪರವಾಗಿ ಫೋನ್ ಮಾಡಿದ್ದೀನಿ. ನಿಮ್ಮ ಹತ್ರ {medicine} ಇದೆಯಾ? {quantity_words} {unit} ಬೇಕು."
   robot_answer:
     hi-IN: "हाँ जी, मैं AI असिस्टेंट हूँ। पेशेंट की फ़ैमिली ने स्टॉक पूछने के लिए कहा है।"
     te-IN: "అవునండి, నేను AI అసిస్టెంట్‌ని. పేషెంట్ కుటుంబం స్టాక్ అడగమని చెప్పారు."
     en-IN: "Yes, I'm an AI assistant. The patient's family asked me to check the stock."
+    kn-IN: "ಹೌದು, ನಾನು AI ಅಸಿಸ್ಟೆಂಟ್. ಪೇಷೆಂಟ್ ಕುಟುಂಬದವರು ಸ್ಟಾಕ್ ಕೇಳೋಕೆ ಹೇಳಿದ್ದಾರೆ."
   line_wait_ack:
     hi-IN: "जी ज़रूर, मैं लाइन पर हूँ।"
     te-IN: "సరే అండి, లైన్‌లోనే ఉంటాను."
     en-IN: "Sure, I'm on the line."
+    kn-IN: "ಸರಿ, ಲೈನ್‌ನಲ್ಲೇ ಇದ್ದೀನಿ."
   line_wait_check:
     hi-IN: "हेलो जी, क्या आप लाइन पर हैं?"
     te-IN: "హలో అండి, లైన్‌లో ఉన్నారా?"
     en-IN: "Hello, are you still there?"
+    kn-IN: "ಹಲೋ, ಲೈನ್‌ನಲ್ಲಿ ಇದ್ದೀರಾ?"
   medical_deflect:
     hi-IN: "माफ़ कीजिए, इसके बारे में डॉक्टर ही सही बता पाएँगे। मैंने सिर्फ़ स्टॉक पूछने के लिए फ़ोन किया है।"
     te-IN: "క్షమించండి, దాని గురించి డాక్టర్ గారే సరిగ్గా చెప్పగలరు. నేను స్టాక్ గురించి మాత్రమే అడగడానికి ఫోన్ చేశాను."
     en-IN: "Sorry, only the doctor can advise on that. I'm only calling about stock."
+    kn-IN: "ಕ್ಷಮಿಸಿ, ಅದರ ಬಗ್ಗೆ ಡಾಕ್ಟರ್ ಮಾತ್ರ ಸರಿಯಾಗಿ ಹೇಳಬಹುದು. ನಾನು ಸ್ಟಾಕ್ ಬಗ್ಗೆ ಮಾತ್ರ ಕೇಳೋಕೆ ಫೋನ್ ಮಾಡಿದ್ದೀನಿ."
   personal_decline:
     hi-IN: "माफ़ कीजिए, बस इतना बता सकते हैं कि नाम {first_name} है।"
     te-IN: "క్షమించండి, పేరు {first_name} అని మాత్రమే చెప్పగలం."
     en-IN: "Sorry, I can only share that the name is {first_name}."
+    kn-IN: "ಕ್ಷಮಿಸಿ, ಹೆಸರು {first_name} ಅಂತ ಮಾತ್ರ ಹೇಳಬಹುದು."
   substitute_note:
     hi-IN: "ठीक है जी, यह बात फ़ैमिली को बताई जाएगी।"
     te-IN: "సరే అండి, ఈ విషయం కుటుంబానికి చెప్తాం."
     en-IN: "Okay, I'll pass that on to the family."
+    kn-IN: "ಸರಿ, ಈ ವಿಷಯ ಕುಟುಂಬದವರಿಗೆ ಹೇಳ್ತೀವಿ."
   referral_ask:
     hi-IN: "कोई और दुकान बता सकते हैं जहाँ मिल सकती है?"
     te-IN: "ఇంకెక్కడ దొరకవచ్చో చెప్పగలరా?"
     en-IN: "Could you suggest another shop that might have it?"
+    kn-IN: "ಬೇರೆ ಯಾವ ಅಂಗಡಿಯಲ್ಲಿ ಸಿಗಬಹುದು ಅಂತ ಹೇಳ್ತೀರಾ?"
   early_stop:
     hi-IN: "धन्यवाद जी, हमें मिल गया। आपका समय लेने के लिए माफ़ी।"
     te-IN: "ధన్యవాదాలు అండి, మాకు దొరికింది. మీ సమయం తీసుకున్నందుకు క్షమించండి."
     en-IN: "Thank you so much, we've found it elsewhere. Sorry for taking your time."
+    kn-IN: "ಧನ್ಯವಾದ, ನಮಗೆ ಬೇರೆ ಕಡೆ ಸಿಕ್ಕಿದೆ. ನಿಮ್ಮ ಸಮಯ ತೊಗೊಂಡಿದ್ದಕ್ಕೆ ಕ್ಷಮಿಸಿ."
   goodbye:
     hi-IN: "बहुत धन्यवाद जी। नमस्ते।"
     te-IN: "చాలా ధన్యవాదాలు అండి."
     en-IN: "Thank you very much. Goodbye."
+    kn-IN: "ತುಂಬಾ ಧನ್ಯವಾದ."
   unclear:
     hi-IN: "माफ़ कीजिए, आवाज़ साफ़ नहीं आ रही। एक बार फिर से बोलेंगे?"
     te-IN: "క్షమించండి, వాయిస్ సరిగ్గా వినిపించడం లేదు. ఒక్కసారి మళ్ళీ చెప్పగలరా?"
     en-IN: "Sorry, the line isn't clear. Could you say that once more?"
+    kn-IN: "ಕ್ಷಮಿಸಿ, ಧ್ವನಿ ಸರಿಯಾಗಿ ಕೇಳಿಸ್ತಿಲ್ಲ. ಇನ್ನೊಂದು ಸಲ ಹೇಳ್ತೀರಾ?"
   wrong_number:
     hi-IN: "माफ़ कीजिए, ग़लत नंबर लग गया। धन्यवाद।"
     te-IN: "క్షమించండి, తప్పు నంబర్ కలిసింది. ధన్యవాదాలు."
     en-IN: "Sorry, I think I have the wrong number. Thank you."
+    kn-IN: "ಕ್ಷಮಿಸಿ, ತಪ್ಪು ನಂಬರ್‌ಗೆ ಫೋನ್ ಆಗಿದೆ. ಧನ್ಯವಾದ."
   wrap_up:
     hi-IN: "धन्यवाद जी, आपने जो बताया वो फ़ैमिली को बता देंगे।"
     te-IN: "ధన్యవాదాలు అండి, మీరు చెప్పింది కుటుంబానికి చెప్తాం."
     en-IN: "Thank you, I'll pass this on to the family."
+    kn-IN: "ಧನ್ಯವಾದ, ನೀವು ಹೇಳಿದ್ದನ್ನ ಕುಟುಂಬದವರಿಗೆ ಹೇಳ್ತೀವಿ."
 
 # Which fixed line end_call speaks for each reason. Early stop is system-initiated and uses agent.early_stop.
 end_call_lines:
@@ -75,71 +88,85 @@ user:
     hi-Latn: "{medicine}, {quantity_words} {unit}, {area} ke paas, {needed_by}, {name} ke naam pe. Sahi hai?"
     te-IN: "{medicine}, {quantity_words} {unit}, {area} దగ్గర, {needed_by} లోపు, {name} గారి పేరు మీద. సరేనా?"
     en-IN: "{medicine}, {quantity_words} {unit}, near {area}, by {needed_by}, under the name {name}. Is that right?"
+    kn-IN: "{medicine}, {quantity_words} {unit}, {area} ಹತ್ತಿರ, {needed_by} ಒಳಗೆ, {name} ಅವರ ಹೆಸರಲ್ಲಿ. ಸರಿನಾ?"
   calling_now:
     hi-IN: "आस-पास की {n} दुकानों को फ़ोन किया जा रहा है।"
     hi-Latn: "Aas-paas ki {n} dukaanon ko phone kiya ja raha hai."
     te-IN: "దగ్గరలోని {n} షాపులకు ఫోన్ చేస్తున్నాం."
     en-IN: "Calling {n} shops near you."
+    kn-IN: "ಹತ್ತಿರದ {n} ಅಂಗಡಿಗಳಿಗೆ ಫೋನ್ ಮಾಡ್ತಾ ಇದ್ದೀವಿ."
   found:
     hi-IN: "मिल गया। {shop}, {landmark}, {quantity_words} {unit}, {price} रुपये एक, {held_until} तक आपके नाम पे।"
     hi-Latn: "Mil gaya. {shop}, {landmark}, {quantity_words} {unit}, {price} rupaye ek, {held_until} tak aapke naam pe."
     te-IN: "దొరికింది. {shop}, {landmark}, {quantity_words} {unit}, ఒక్కొక్కటి {price} రూపాయలు, {held_until} వరకు మీ పేరు మీద ఉంచారు."
     en-IN: "Found it. {shop}, {landmark}, {quantity_words} {unit}, {price} rupees each, held in your name until {held_until}."
+    kn-IN: "ಸಿಕ್ಕಿತು. {shop}, {landmark}, {quantity_words} {unit}, ಒಂದಕ್ಕೆ {price} ರೂಪಾಯಿ, {held_until} ವರೆಗೆ ನಿಮ್ಮ ಹೆಸರಲ್ಲಿ ಇಟ್ಟಿದ್ದಾರೆ."
   found_partial_suffix:
     hi-IN: "बाक़ी {remaining} के लिए और दुकानें देखी जा रही हैं।"
     hi-Latn: "Baaki {remaining} ke liye aur dukaanein dekhi ja rahi hain."
     te-IN: "మిగతా {remaining} కోసం ఇంకా షాపులు చూస్తున్నాం."
     en-IN: "Still looking for the remaining {remaining}."
+    kn-IN: "ಉಳಿದ {remaining} ಕ್ಕೆ ಇನ್ನೂ ಅಂಗಡಿಗಳನ್ನ ನೋಡ್ತಾ ಇದ್ದೀವಿ."
   available_no_hold:
     hi-IN: "{shop} के पास है, पर उन्होंने रखा नहीं। जाने से पहले एक बार फ़ोन कर लीजिए।"
     hi-Latn: "{shop} ke paas hai, par unhone rakha nahi. Jaane se pehle ek baar phone kar lijiye."
     te-IN: "{shop} దగ్గర ఉంది, కానీ ఉంచలేదు. వెళ్ళే ముందు ఒకసారి ఫోన్ చేయండి."
     en-IN: "{shop} has it but would not hold it. Call them before you go."
+    kn-IN: "{shop} ಹತ್ರ ಇದೆ, ಆದರೆ ಇಟ್ಟುಕೊಳ್ಳಲ್ಲ ಅಂದ್ರು. ಹೋಗೋ ಮುಂಚೆ ಒಂದು ಸಲ ಫೋನ್ ಮಾಡಿ."
   not_found:
     hi-IN: "{n} दुकानों में नहीं मिला। {referral_sentence} अगली {n} दुकानों को कॉल करूँ?"
     hi-Latn: "{n} dukaanon mein nahi mila. {referral_sentence} Agli {n} dukaanon ko call karoon?"
     te-IN: "{n} షాపుల్లో దొరకలేదు. {referral_sentence} ఇంకో {n} షాపులకు కాల్ చేయాలా?"
     en-IN: "Not found in {n} shops. {referral_sentence} Shall I call the next {n}?"
+    kn-IN: "{n} ಅಂಗಡಿಗಳಲ್ಲಿ ಸಿಗಲಿಲ್ಲ. {referral_sentence} ಇನ್ನೂ {n} ಅಂಗಡಿಗಳಿಗೆ ಕಾಲ್ ಮಾಡ್ಲಾ?"
   referral_sentence:
     hi-IN: "एक दुकान ने {referral_name} बताया।"
     hi-Latn: "Ek dukaan ne {referral_name} bataya."
     te-IN: "ఒక షాపు వాళ్ళు {referral_name} చెప్పారు."
     en-IN: "One shop suggested {referral_name}."
+    kn-IN: "ಒಂದು ಅಂಗಡಿಯವರು {referral_name} ಅಂತ ಹೇಳಿದ್ರು."
   unclear_audio:
     hi-IN: "आवाज़ साफ़ नहीं आई। फ़ोन मुँह के पास लाकर दोबारा बोलिए।"
     hi-Latn: "Awaaz saaf nahi aayi. Phone munh ke paas laakar dobara boliye."
     te-IN: "వాయిస్ స్పష్టంగా రాలేదు. ఫోన్ దగ్గర పెట్టుకుని మళ్ళీ చెప్పండి."
     en-IN: "I couldn't hear that clearly. Hold the phone closer and try again."
+    kn-IN: "ಧ್ವನಿ ಸರಿಯಾಗಿ ಕೇಳಿಸಲಿಲ್ಲ. ಫೋನ್ ಹತ್ತಿರ ಇಟ್ಟುಕೊಂಡು ಇನ್ನೊಂದು ಸಲ ಹೇಳಿ."
   restricted:
     hi-IN: "यह दवा हम नहीं ढूँढ सकते। अस्पताल की फ़ार्मेसी से पूछिए।"
     hi-Latn: "Yeh dawai hum nahi dhoondh sakte. Hospital ki pharmacy se poochiye."
     te-IN: "ఈ మందు మేము వెతకలేము. హాస్పిటల్ ఫార్మసీలో అడగండి."
     en-IN: "We can't search for this medicine. Please ask the hospital pharmacy."
+    kn-IN: "ಈ ಔಷಧಿಯನ್ನ ನಾವು ಹುಡುಕೋಕೆ ಆಗಲ್ಲ. ಆಸ್ಪತ್ರೆಯ ಫಾರ್ಮಸಿಯಲ್ಲಿ ಕೇಳಿ."
   ask_area:
     hi-IN: "किस एरिया के पास चाहिए?"
     hi-Latn: "Kis area ke paas chahiye?"
     te-IN: "ఏ ఏరియా దగ్గర కావాలి?"
     en-IN: "Near which area?"
+    kn-IN: "ಯಾವ ಏರಿಯಾ ಹತ್ತಿರ ಬೇಕು?"
   ask_name:
     hi-IN: "किस नाम पे रखवाना है?"
     hi-Latn: "Kis naam pe rakhwaana hai?"
     te-IN: "ఎవరి పేరు మీద ఉంచమని చెప్పాలి?"
     en-IN: "Whose first name should they keep it under?"
+    kn-IN: "ಯಾರ ಹೆಸರಲ್ಲಿ ಇಡೋಕೆ ಹೇಳಬೇಕು?"
   ask_strength:
     hi-IN: "कितने mg वाली? {options}"
     hi-Latn: "Kitne mg wali? {options}"
     te-IN: "ఎన్ని mg ది? {options}"
     en-IN: "Which strength? {options}"
+    kn-IN: "ಎಷ್ಟು mg ದು? {options}"
   ask_medicine:
     hi-IN: "कौन सी दवा चाहिए?"
     hi-Latn: "Kaun si dawai chahiye?"
     te-IN: "ఏ మందు కావాలి?"
     en-IN: "Which medicine do you need?"
+    kn-IN: "ಯಾವ ಔಷಧಿ ಬೇಕು?"
   clarify_medicine:
     hi-IN: "{a} या {b}?"
     hi-Latn: "{a} ya {b}?"
     te-IN: "{a} లేదా {b}?"
     en-IN: "{a} or {b}?"
+    kn-IN: "{a} ಅಥವಾ {b}?"
 
 # Unit words. quantity 1 uses "one", others use "many".
 units:
@@ -148,35 +175,41 @@ units:
     hi-Latn: { one: "vial", many: "vial" }
     te-IN: { one: "వయల్", many: "వయల్స్" }
     en-IN: { one: "vial", many: "vials" }
+    kn-IN: { one: "ವಯಲ್", many: "ವಯಲ್‌ಗಳು" }
   strip:
     hi-IN: { one: "पत्ता", many: "पत्ते" }
     hi-Latn: { one: "patta", many: "patte" }
     te-IN: { one: "స్ట్రిప్", many: "స్ట్రిప్స్" }
     en-IN: { one: "strip", many: "strips" }
+    kn-IN: { one: "ಸ್ಟ್ರಿಪ್", many: "ಸ್ಟ್ರಿಪ್‌ಗಳು" }
   tablet:
     hi-IN: { one: "गोली", many: "गोलियाँ" }
     hi-Latn: { one: "goli", many: "goliyan" }
     te-IN: { one: "టాబ్లెట్", many: "టాబ్లెట్లు" }
     en-IN: { one: "tablet", many: "tablets" }
+    kn-IN: { one: "ಮಾತ್ರೆ", many: "ಮಾತ್ರೆಗಳು" }
   bottle:
     hi-IN: { one: "बोतल", many: "बोतल" }
     hi-Latn: { one: "bottle", many: "bottle" }
     te-IN: { one: "బాటిల్", many: "బాటిల్స్" }
     en-IN: { one: "bottle", many: "bottles" }
+    kn-IN: { one: "ಬಾಟಲ್", many: "ಬಾಟಲ್‌ಗಳು" }
   dose:
     hi-IN: { one: "डोज़", many: "डोज़" }
     hi-Latn: { one: "dose", many: "dose" }
     te-IN: { one: "డోస్", many: "డోసులు" }
     en-IN: { one: "dose", many: "doses" }
+    kn-IN: { one: "ಡೋಸ್", many: "ಡೋಸ್‌ಗಳು" }
   box:
     hi-IN: { one: "डिब्बा", many: "डिब्बे" }
     hi-Latn: { one: "dibba", many: "dibbe" }
     te-IN: { one: "బాక్స్", many: "బాక్సులు" }
     en-IN: { one: "box", many: "boxes" }
+    kn-IN: { one: "ಬಾಕ್ಸ್", many: "ಬಾಕ್ಸ್‌ಗಳು" }
 
 forms:
-  injection: { hi-IN: "इंजेक्शन", hi-Latn: "injection", te-IN: "ఇంజెక్షన్", en-IN: "injection" }
-  tablet: { hi-IN: "टैबलेट", hi-Latn: "tablet", te-IN: "టాబ్లెట్", en-IN: "tablet" }
-  capsule: { hi-IN: "कैप्सूल", hi-Latn: "capsule", te-IN: "క్యాప్సూల్", en-IN: "capsule" }
-  syrup: { hi-IN: "सिरप", hi-Latn: "syrup", te-IN: "సిరప్", en-IN: "syrup" }
-  vaccine: { hi-IN: "वैक्सीन", hi-Latn: "vaccine", te-IN: "వ్యాక్సిన్", en-IN: "vaccine" }
+  injection: { hi-IN: "इंजेक्शन", hi-Latn: "injection", te-IN: "ఇంజెక్షన్", en-IN: "injection", kn-IN: "ಇಂಜೆಕ್ಷನ್" }
+  tablet: { hi-IN: "टैबलेट", hi-Latn: "tablet", te-IN: "టాబ్లెట్", en-IN: "tablet", kn-IN: "ಟ್ಯಾಬ್ಲೆಟ್" }
+  capsule: { hi-IN: "कैप्सूल", hi-Latn: "capsule", te-IN: "క్యాప్సూల్", en-IN: "capsule", kn-IN: "ಕ್ಯಾಪ್ಸೂಲ್" }
+  syrup: { hi-IN: "सिरप", hi-Latn: "syrup", te-IN: "సిరప్", en-IN: "syrup", kn-IN: "ಸಿರಪ್" }
+  vaccine: { hi-IN: "वैक्सीन", hi-Latn: "vaccine", te-IN: "వ్యాక్సిన్", en-IN: "vaccine", kn-IN: "ವ್ಯಾಕ್ಸಿನ್" }
