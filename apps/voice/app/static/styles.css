@@ -1536,13 +1536,14 @@ textarea:focus {
 
 /* Live transcript bubbles */
 .caps {
-  flex: 1;
-  min-height: 0;
+  /* The tile has a fixed height: the transcript takes what is left and scrolls inside it. */
+  flex: 1 1 0;
+  min-height: 96px;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
   gap: 6px;
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px 0 2px;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14px, #000 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 14px, #000 100%);
@@ -1978,6 +1979,11 @@ textarea:focus {
     min-height: 228px;
   }
 
+  .caps {
+    flex: none;
+    height: 180px;
+  }
+
   .hunt-head {
     padding: 12px 14px;
   }
@@ -2063,5 +2069,83 @@ textarea:focus {
   display: block;
   color: var(--muted);
   font-size: 13px;
+}
+
+/* Short calls sit at the bottom of the tile, like a chat; long ones scroll. */
+.caps>:first-child {
+  margin-top: auto;
+}
+
+.caps:focus-visible,
+.convo-list:focus-visible {
+  outline: 2px solid var(--blue-line);
+  outline-offset: 2px;
+}
+
+.convo-btn {
+  align-self: flex-start;
+  margin: 6px 0 0;
+}
+
+.tile-foot .referral {
+  font-weight: 600;
+}
+
+.extra-title {
+  margin: 16px 0 6px;
+  font-size: 14px;
+}
+
+.referrals {
+  margin: 0 0 6px;
+  padding-left: 18px;
+}
+
+/* Full conversation: a centred panel on desktop, nearly full screen on a phone. */
+.convo {
+  width: min(720px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px); /* the browser default leaves a phone 2em narrower */
+  max-height: min(85vh, 900px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.convo[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.convo::backdrop {
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+.convo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.convo-head h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.convo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.convo-list .cap {
+  font-size: 14px;
 }
 

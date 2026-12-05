@@ -60,6 +60,10 @@ const ui = {
   cancelBtn: $("cancelBtn"),
   tiles: $("tiles"),
   result: $("result"),
+  convo: $("convoDialog"),
+  convoTitle: $("convoTitle"),
+  convoList: $("convoList"),
+  convoClose: $("convoClose"),
   resultEyebrow: $("resultEyebrow"),
   resultTitle: $("resultTitle"),
   resultText: $("resultText"),
@@ -161,7 +165,8 @@ const NEARBY_SAMPLES = [
   },
 ];
 
-const MAX_CAPTIONS_PER_TILE = 3;
+// A tile follows the newest turn unless the user scrolled up more than this.
+const PIN_SLACK_PX = 24;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Tiny element builder. Text always goes in as text nodes, never as HTML. */
@@ -1258,7 +1263,18 @@ function renderTiles(state) {
 function createTile(call) {
   const shop = call.shop;
   const pill = h("span", { class: "pill pill-queued" }, "Queued");
-  const caps = h("div", { class: "caps" });
+  const caps = h("div", {
+    class: "caps",
+    role: "region",
+    tabindex: "0",
+    "aria-label": `Conversation with ${shop.name}`,
+  });
+  const fullBtn = h(
+    "button",
+    { class: "btn ghost small convo-btn", type: "button", hidden: true, "aria-haspopup": "dialog" },
+    "View full conversation",
+  );
+  fullBtn.addEventListener("click", () => openConversation(call.id));
   const holdText = h("span", {}, "The shop asked to wait");
   const hold = h(
     "div",
@@ -1303,11 +1319,34 @@ function createTile(call) {
       pill,
     ),
     caps,
+    fullBtn,
     pending,
     hold,
     foot,
   );
-  return { root, pill, caps, pending, hold, holdText, foot, langChip, seen: new Set(), footKey: "" };
+  const view = { root, pill, caps, fullBtn, pending, hold, holdText, foot, langChip, seen: new Set(), footKey: "", pinned: true };
+  // Scrolled up to read: stay there. Back at the bottom: follow new turns again.
+  caps.addEventListener("scroll", () => {
+    view.pinned = isAtBottom(caps);
+  });
+  // The result lines below the transcript arrive later and shrink it: stay on the newest turn.
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(() => {
+      if (view.pinned) caps.scrollTop = caps.scrollHeight;
+    }).observe(caps);
+  }
+  return view;
+}
+
+function isAtBottom(el) {
+  return el.scrollHeight - el.scrollTop - el.clientHeight <= PIN_SLACK_PX;
+}
+
+/** Append turns; follow the newest one only if the reader has not scrolled up. */
+function appendCaptions(container, nodes, pinned) {
+  if (!nodes.length) return;
+  container.append(...nodes);
+  if (pinned) container.scrollTop = container.scrollHeight;
 }
 
 function updateTile(view, call, winner) {
@@ -1317,12 +1356,17 @@ function updateTile(view, call, winner) {
   view.pending.hidden = !(isSarvamBackend() && call.worker === "live" && !CALL_TERMINAL.has(call.status) && !call.captions.length);
   view.langChip.textContent = LANG_SHORT[call.language] || "";
 
+  const fresh = [];
   for (const caption of call.captions) {
     if (view.seen.has(caption.caption_id)) continue;
     view.seen.add(caption.caption_id);
-    view.caps.append(captionNode(caption, call));
-    while (view.caps.children.length > MAX_CAPTIONS_PER_TILE) view.caps.firstElementChild.remove();
+    fresh.push(caption);
   }
+  appendCaptions(view.caps, fresh.map((caption) => captionNode(caption, call)), view.pinned);
+  if (fresh.length && app.convoCallId === call.id) {
+    appendCaptions(ui.convoList, fresh.map((caption) => captionNode(caption, call)), app.convoPinned);
+  }
+  view.fullBtn.hidden = call.captions.length === 0;
 
   view.hold.hidden = !call.line_wait || CALL_TERMINAL.has(call.status);
 
@@ -1331,6 +1375,27 @@ function updateTile(view, call, winner) {
     view.footKey = key;
     view.foot.replaceChildren(...footLines(call, winner));
   }
+}
+
+/** The whole transcript of one call in a larger dialog (Esc or Close returns to the tile). */
+function openConversation(callId) {
+  const call = app.state.calls.find((c) => c.id === callId);
+  if (!call || !ui.convo) return;
+  app.convoCallId = callId;
+  app.convoPinned = true;
+  ui.convoTitle.textContent = `Conversation with ${call.shop.name}`;
+  ui.convoList.replaceChildren();
+  appendCaptions(ui.convoList, call.captions.map((caption) => captionNode(caption, call)), true);
+  if (typeof ui.convo.showModal === "function") ui.convo.showModal();
+  else ui.convo.setAttribute("open", "");
+  ui.convoList.scrollTop = ui.convoList.scrollHeight;
+  ui.convoClose.focus();
+}
+
+function closeConversation() {
+  app.convoCallId = null;
+  if (typeof ui.convo.close === "function" && ui.convo.open) ui.convo.close();
+  else ui.convo.removeAttribute("open");
 }
 
 function captionNode(caption, call) {
@@ -1371,7 +1436,6 @@ function footLines(call, winner) {
       break;
     case "no_stock":
       lines.push(h("span", {}, "No stock here"));
-      if (result.alternative_shop) lines.push(h("span", {}, `Suggested: ${result.alternative_shop}`));
       if (result.restock_eta_text) lines.push(h("span", {}, `Restock: ${result.restock_eta_text}`));
       break;
     case "no_answer":
@@ -1395,6 +1459,9 @@ function footLines(call, winner) {
       break;
     default:
       break;
+  }
+  if (result.alternative_shop) {
+    lines.push(h("span", { class: "referral" }, `Suggests trying: ${result.alternative_shop}`));
   }
   if (result.substitute_offered) {
     lines.push(h("span", {}, `Offered ${result.substitute_offered}. Ask your doctor before any substitute.`));
@@ -1538,8 +1605,17 @@ function resultExtra(state) {
     const reasons = ((call && call.verification && call.verification.reasons) || []).map((r) => REASON[r] || r);
     lines.push(h("p", {}, h("b", {}, `${shopOf(id)}: `), `needs a check${reasons.length ? ` (${reasons.join("; ")})` : ""}.`));
   }
-  for (const referral of summary.referrals || []) {
-    lines.push(h("p", {}, h("b", {}, `${referral.name}: `), `suggested by ${shopOf(referral.from_call_id)}. Not called in this demo.`));
+  const referrals = summary.referrals || [];
+  if (referrals.length) {
+    lines.push(h("h3", { class: "extra-title" }, "Shops suggested trying"));
+    lines.push(
+      h(
+        "ul",
+        { class: "referrals" },
+        ...referrals.map((referral) => h("li", {}, h("b", {}, shopOf(referral.from_call_id)), `: try ${referral.name}`)),
+      ),
+    );
+    lines.push(h("p", { class: "hint" }, "Sau Phone has not called these. Check with the shop before you go."));
   }
   for (const call of calls) {
     const substitute = call.result && call.result.substitute_offered;
@@ -1734,6 +1810,16 @@ function bindEvents() {
   });
   ui.cancelBtn.addEventListener("click", cancelHunt);
   ui.againBtn.addEventListener("click", searchAgain);
+  ui.convoClose.addEventListener("click", closeConversation);
+  ui.convo.addEventListener("close", () => {
+    app.convoCallId = null;
+  });
+  ui.convo.addEventListener("click", (event) => {
+    if (event.target === ui.convo) closeConversation(); // a tap on the backdrop
+  });
+  ui.convoList.addEventListener("scroll", () => {
+    app.convoPinned = isAtBottom(ui.convoList);
+  });
   ui.shareBtn.addEventListener("click", copyReplayLink);
   ui.speakBtn.addEventListener("click", () => {
     const spoken = app.state.hunt && app.state.hunt.summary && app.state.hunt.summary.spoken;

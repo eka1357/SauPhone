@@ -174,3 +174,27 @@ def test_nearby_copy_is_honest_and_names_no_real_place() -> None:
     nearby_samples = script.split("const NEARBY_SAMPLES")[1].split("];")[0]
     assert " near " not in nearby_samples and "ke paas" not in nearby_samples
     assert "<your area>" in script
+
+
+def test_tile_transcript_scrolls_follows_live_turns_and_opens_in_full() -> None:
+    script = read("app.js")
+    page = read("index.html")
+    styles = read("styles.css")
+    caps_rule = styles.split(".caps {")[1].split("}")[0]
+    assert "overflow-y: auto" in caps_rule
+    assert "MAX_CAPTIONS_PER_TILE" not in script  # every turn is kept, none dropped
+    # Follow the newest turn only while the reader is at the bottom.
+    assert "view.pinned = isAtBottom(caps)" in script
+    assert "if (pinned) container.scrollTop = container.scrollHeight" in script
+    # Full conversation: a native modal dialog (focus kept inside, Esc closes it).
+    assert '<dialog id="convoDialog"' in page and 'aria-labelledby="convoTitle"' in page
+    assert '"View full conversation"' in script and "showModal()" in script
+    assert 'role="log"' in page and 'id="convoClose"' in page
+    assert "width: min(720px, calc(100vw - 24px))" in styles
+
+
+def test_referrals_show_on_the_tile_and_under_shops_suggested_trying() -> None:
+    script = read("app.js")
+    assert "`Suggests trying: ${result.alternative_shop}`" in script
+    assert '"Shops suggested trying"' in script
+    assert "`: try ${referral.name}`" in script

@@ -248,6 +248,14 @@
     </section>
   </main>
 
+  <dialog id="convoDialog" class="convo" aria-labelledby="convoTitle">
+    <div class="convo-head">
+      <h2 id="convoTitle">Conversation</h2>
+      <button id="convoClose" class="btn ghost small" type="button">Close</button>
+    </div>
+    <div id="convoList" class="convo-list" role="log" aria-live="polite" tabindex="0"></div>
+  </dialog>
+
   <footer class="foot" id="safety">
     <p>Sau Phone is an AI that says it is an AI on every call, gives shops only a first name, offers no medical advice
       and never shows a result as confirmed until the shop has said yes to a read-back. Built for the Scaler x Wispr Flow

@@ -160,6 +160,60 @@ def record_from_variables(
     return record
 
 
+# A shop sending us elsewhere ("At Punjagutta, madam", "Try Apollo on Tilak Road"). Only the
+# shop's own turns, only capitalised names, and only when the shop did not say it has the medicine.
+_PLACE = r"(?P<place>[A-Z0-9][\w&.'-]*(?:\s+[A-Z0-9][\w&.'-]*){0,3})"
+_REFERRAL_PATTERNS = (
+    re.compile(r"(?<![A-Za-z])(?i:try|check|go to|ask)\s+(?i:at\s+|in\s+|with\s+)?" + _PLACE),
+    re.compile(
+        r"(?<![A-Za-z])(?i:available|get it|you will get it|you'll get it|you can get it|"
+        r"they have it|they will have it|it is there)\s+(?i:at|in|from)\s+" + _PLACE
+    ),
+    re.compile(r"(?:^|[.!?]\s+)(?i:at|in)\s+" + _PLACE),  # "No. At Punjagutta."
+)
+# Dropped from the end of a place ("Punjagutta madam").
+_HONORIFICS = frozenset(["madam", "sir", "ji", "bhaiya", "amma", "anna", "please"])
+# A "place" starting with one of these is not a place ("Try tomorrow", "At the moment").
+_NOT_PLACE_START = frozenset(
+    ["the", "a", "an", "this", "that", "it", "yes", "no", "okay", "ok", "sorry", "once",
+     "again", "later", "tomorrow", "today", "evening", "morning", "night", "madam", "sir"]
+)  # fmt: skip
+_NONE_VALUES = frozenset({"", "none", "null", "no", "n/a", "na", "nil", "false"})
+_ALTERNATIVE_MAX = 80
+
+
+def _clean_place(raw: str) -> str | None:
+    words = raw.split()
+    while words and words[-1].casefold().strip(".") in _HONORIFICS:
+        words.pop()
+    if not words or words[0].casefold().strip(".") in _NOT_PLACE_START:
+        return None
+    place = " ".join(words).strip(".'-")
+    return place[:_ALTERNATIVE_MAX] if len(place) >= 3 else None
+
+
+def alternative_shop(
+    variables: Mapping[str, Any], record: Mapping[str, Any], captions: Sequence[Mapping[str, Any]]
+) -> str | None:
+    """Where the shop suggested trying: the agent's `alternative_shop`, else the shop's words."""
+    value = variables.get("alternative_shop")
+    if isinstance(value, str) and value.strip().casefold() not in _NONE_VALUES:
+        return " ".join(value.split())[:_ALTERNATIVE_MAX]
+    if record.get("in_stock") == "yes":
+        return None
+    for caption in captions:
+        if caption.get("speaker") != "shop":
+            continue
+        text = str(caption.get("text", ""))
+        for pattern in _REFERRAL_PATTERNS:
+            match = pattern.search(text)
+            if match:
+                place = _clean_place(match.group("place"))
+                if place:
+                    return place
+    return None
+
+
 def declined(variables: Mapping[str, Any]) -> bool:
     return (
         coerce_bool(variables.get("consent_given")) is False
@@ -426,6 +480,9 @@ class SarvamCallWorker:
             unit=str(self._request.get("unit") or ""),
             allow_holds=self._allow_holds,
         )
+        suggested = alternative_shop(variables, record, captions)
+        if suggested:
+            record["alternative_shop"] = suggested
         await self._hooks.record(self.call_id, align_readback(record, captions))
         await self._hooks.end(self.call_id, END_COMPLETED)
 

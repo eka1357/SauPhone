@@ -657,3 +657,76 @@ def test_english_so_does_not_start_a_number(text: str, numbers: list[int]) -> No
     from app.core.numbers import parse_numbers
 
     assert parse_numbers(text) == numbers
+
+
+@pytest.mark.parametrize(
+    ("shop_said", "in_stock", "expected"),
+    [
+        ("At Punjagutta, madam.", "no", "Punjagutta"),
+        ("No madam. At Punjagutta they will have it.", "no", "Punjagutta"),
+        ("In stock, 2 vials.", "unknown", None),
+        ("Not there. Try Apollo Pharmacy on Tilak Road.", "no", "Apollo Pharmacy"),
+        ("You will get it at Medplus Ameerpet.", "unknown", "Medplus Ameerpet"),
+        ("Check with Sri Balaji Medicals.", "no", "Sri Balaji Medicals"),
+        ("Go to Gandhi Road, sir", "no", "Gandhi Road"),
+        ("Try tomorrow.", "no", None),
+        ("At the moment, no stock.", "no", None),
+        ("Please try again later.", "no", None),
+        ("Sorry madam, not available.", "no", None),
+        # A shop that has it is answering where it is, not sending us elsewhere.
+        ("At Punjagutta, madam.", "yes", None),
+    ],
+)
+def test_referral_read_from_the_shops_own_words(
+    shop_said: str, in_stock: str, expected: str | None
+) -> None:
+    from app.workers.sarvam import alternative_shop
+
+    captions = [
+        {"speaker": "agent", "text": "Do you have Cisplatin 50 mg?"},
+        {"speaker": "shop", "text": shop_said},
+    ]
+    assert alternative_shop({}, {"in_stock": in_stock}, captions) == expected
+    # The agent's own word wins; agent turns are never read as a referral.
+    assert alternative_shop({"alternative_shop": "Care Medicals"}, {}, []) == "Care Medicals"
+    assert alternative_shop({"alternative_shop": "none"}, {"in_stock": "no"}, []) is None
+    agent_only = [{"speaker": "agent", "text": "Try Apollo Pharmacy?"}]
+    assert alternative_shop({}, {"in_stock": "no"}, agent_only) is None
+
+
+async def test_referral_reaches_the_tile_and_the_result(tmp_path: Path) -> None:
+    app, manager, _settings_obj, fake = await _start(tmp_path)
+    async with respx.mock(assert_all_called=False) as mock:
+        mock.post(OUTBOUND_URL).mock(side_effect=fake)
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+            hunt = (
+                await http.post(
+                    "/api/hunts", json=await _confirmed(http), headers={"X-Live-Code": CODE}
+                )
+            ).json()
+            run = manager.get(hunt["hunt_id"], hunt["view_token"])
+            await _until(lambda: len(fake.sent) == 4)
+            await _until(lambda: all(c.status == "ringing" for c in run.calls))
+            first, *rest = run.calls
+            no_stock = {**AVAILABLE_VARS, "in_stock": "false", "quantity_available": "0"}
+            await http.post(
+                "/sarvam/webhook",
+                json=_webhook(
+                    fake.to(first.shop["contact_phone"]),
+                    "connected",
+                    final_agent_variables=no_stock,
+                    interaction_transcript=_transcript(
+                        ("agent", "Do you have Cisplatin 50 mg?"),
+                        ("user", "No. At Punjagutta, madam."),
+                    ),
+                ),
+            )
+            for call in rest:
+                await http.post(
+                    "/sarvam/webhook", json=_webhook(fake.to(call.shop["contact_phone"]), "busy")
+                )
+            await _until(lambda: run.finished)
+            assert first.result is not None and first.result["alternative_shop"] == "Punjagutta"
+            assert run.summary is not None
+            assert run.summary["referrals"] == [{"name": "Punjagutta", "from_call_id": first.id}]
+    await manager.shutdown()
