@@ -350,7 +350,7 @@ Run when a call ends, before its terminal status is emitted. Budget: 8 s.
 
 | Decision | Conditions |
 |---|---|
-| `confirmed` | `in_stock` true, `hold_agreed` true, `hold_quantity` >= 1, `readback_affirmed`, `numbers_match`, verifier `agrees` and evidence found. If the verifier is unavailable (timeout, breaker open): allowed only when the deterministic checks pass. |
+| `confirmed` | `in_stock` true, `hold_agreed` true, `hold_quantity` >= 1, a price, `readback_affirmed` (the first shop turn after the read-back, before the agent speaks again), `numbers_match`, the verifier does not disagree, and **non-empty, speaker-matched evidence**: at least one quote by the shop, every quote found word for word in a caption by the speaker it names. With no verifier model (live Vobiz calls in hybrid and nearby-live), the evidence is the verbatim read-back and the shop's reply from the call's own transcript (`core/transcript_evidence.py`). No evidence, no green. |
 | `available` | `in_stock` true, `hold_agreed` false (explicit refusal), verifier agrees on stock (or unavailable and an in-stock evidence quote exists) |
 | `no_stock` | `in_stock` false and the verifier does not say true |
 | `needs_check` | anything else: missing record, missing read-back, any disagreement, ambiguous hold ("aap aa jao"), call cut mid-answer |

@@ -332,6 +332,9 @@ def build_hybrid_run(
         playbook=playbook,
         verifier_provider=settings.verifier_provider,
         hunt_max_duration_s=settings.hunt_max_duration_s,
+        # The live call has no separate verifier: its proof is verbatim, speaker-matched quotes
+        # from its own transcript (INV-3). Scripted tiles bring their own evidence.
+        use_transcript_evidence=True,
     )
     renderer = Renderer(playbook.lines)
     workers: list[CallWorker] = []

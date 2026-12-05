@@ -46,6 +46,7 @@ from app.core.states import (
     HUNT_EXHAUSTED,
     HUNT_FOUND,
 )
+from app.core.transcript_evidence import transcript_evidence
 from app.core.verify_rules import decide
 from app.main import STATIC_DIR, create_app
 from app.services.hunts import HuntManager, build_hybrid_run
@@ -300,6 +301,7 @@ def _make_single_call_orchestrator(
         playbook=playbook,
         verifier_provider="sarvam",
         hunt_max_duration_s=120,
+        use_transcript_evidence=True,  # as build_hybrid_run: proof is its own transcript
     )
     return run, orch, call
 
@@ -1367,18 +1369,16 @@ async def test_caption_tap_groups_multi_sentence_llm_readback_for_inv3_match() -
         {"speaker": "agent", "text": expected_combined},
         {"speaker": "shop", "text": "हाँ जी, सही है।"},
     ]
+    record = {
+        "in_stock": "yes",
+        "hold_agreed": "yes",
+        "hold_quantity": 2,
+        "price_inr": 420,
+        "readback_text": expected_combined,
+        "readback_confirmed": True,
+    }
     decision = decide(
-        {
-            "in_stock": "yes",
-            "hold_agreed": "yes",
-            "hold_quantity": 2,
-            "price_inr": 420,
-            "readback_text": expected_combined,
-            "readback_confirmed": True,
-        },
-        captions,
-        None,
-        verifier_provider="sarvam",
+        record, captions, transcript_evidence(record, captions), verifier_provider="sarvam"
     )
     assert decision["decision"] == CALL_CONFIRMED
     assert decision["deterministic"]["readback_affirmed"] is True

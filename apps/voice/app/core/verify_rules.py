@@ -216,10 +216,15 @@ def last_readback_reply(
             index = position
     if index is None:
         return None, None
+    readback = str(captions[index].get("text", ""))
     for caption in captions[index + 1 :]:
         if caption.get("speaker") == SPEAKER_SHOP:
-            return str(captions[index].get("text", "")), str(caption.get("text", ""))
-    return str(captions[index].get("text", "")), None
+            return readback, str(caption.get("text", ""))
+        if caption.get("speaker") == SPEAKER_AGENT:
+            # The agent spoke again (another question) before the shop answered: a "yes" after
+            # that answers the new question, not the read-back.
+            return readback, None
+    return readback, None
 
 
 def quantity_for_check(record: Mapping[str, Any]) -> int | None:
@@ -244,19 +249,36 @@ def numbers_match(record: Mapping[str, Any], readback_numbers: Sequence[int]) ->
 def evidence_found(
     evidence: Sequence[Mapping[str, Any]], captions: Sequence[Mapping[str, Any]]
 ) -> bool:
-    """Every cited quote must be an exact substring of a caption by the same speaker."""
+    """Every cited quote must be an exact substring of a caption by the speaker it names."""
     for item in evidence:
-        quote = str(item.get("quote", ""))
+        quote = str(item.get("quote", "")).strip()
         speaker = item.get("speaker")
-        if not quote:
+        if not quote or speaker not in (SPEAKER_AGENT, SPEAKER_SHOP):
             return False
         if not any(
             quote in str(caption.get("text", ""))
             for caption in captions
-            if speaker is None or caption.get("speaker") == speaker
+            if caption.get("speaker") == speaker
         ):
             return False
     return True
+
+
+def hold_evidence_ok(
+    evidence: Sequence[Mapping[str, Any]], captions: Sequence[Mapping[str, Any]]
+) -> bool:
+    """A confirmed hold needs proof in the transcript: at least one quote, at least one of them by
+    the shop, and every quote found word for word in captions by the speaker it names (INV-3)."""
+    if not evidence:
+        return False
+    if not any(item.get("speaker") == SPEAKER_SHOP for item in evidence):
+        return False
+    return evidence_found(evidence, captions)
+
+
+def _price_present(record: Mapping[str, Any]) -> bool:
+    price = record.get("price_inr")
+    return isinstance(price, int) and not isinstance(price, bool) and price > 0
 
 
 def run_deterministic_checks(
@@ -319,12 +341,13 @@ def decide(
             reasons.append("readback_not_affirmed")
         if not deterministic["numbers_match"]:
             reasons.append("numbers_mismatch")
-        if not deterministic["evidence_found"]:
+        if not _price_present(rec):
+            reasons.append("price_missing")
+        # Never green without proof: no verifier and no transcript quotes is not proof.
+        if not hold_evidence_ok(evidence, captions):
             reasons.append("evidence_missing")
         if agrees is False:
             reasons.append("verifier_disagrees")
-        if agrees is True and not evidence:
-            reasons.append("evidence_missing")
         if not reasons:
             decision = DECISION_CONFIRMED
     elif in_stock == "yes" and hold_agreed == "no":

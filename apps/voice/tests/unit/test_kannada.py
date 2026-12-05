@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 
 from app.core.numbers import number_words, parse_numbers
+from app.core.transcript_evidence import transcript_evidence
 from app.core.verify_rules import AFFIRMATIVE, NEGATIVE, decide, readback_affirmed
 from app.settings import Settings
 from app.voice.context import CallContext, render_call_prompt
@@ -80,7 +81,9 @@ def _hold_record() -> dict[str, Any]:
 
 @pytest.mark.parametrize("reply", ["ಹೌದು", "ಓಕೆ"])
 def test_kannada_affirmed_readback_can_confirm_inv3(reply: str) -> None:
-    result = decide(_hold_record(), _kn_captions(reply), None, verifier_provider="sarvam")
+    record, captions = _hold_record(), _kn_captions(reply)
+    proof = transcript_evidence(record, captions)
+    result = decide(record, captions, proof, verifier_provider="sarvam")
     assert result["decision"] == "confirmed"
 
 

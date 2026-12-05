@@ -130,6 +130,7 @@ const REASON = {
   no_record: "no answer was recorded",
   readback_not_affirmed: "the shop did not clearly say yes to the read-back",
   numbers_mismatch: "the numbers did not match",
+  price_missing: "the shop did not give a price",
   evidence_missing: "there was no clear quote from the shop",
   verifier_disagrees: "the second check disagreed",
   hold_unclear: "the hold was not clear",

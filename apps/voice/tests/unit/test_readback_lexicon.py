@@ -11,6 +11,7 @@ import pytest
 
 from app.core.numbers import parse_numbers
 from app.core.states import DECISION_CONFIRMED, DECISION_NEEDS_CHECK
+from app.core.transcript_evidence import transcript_evidence
 from app.core.verify_rules import decide, readback_affirmed
 
 # The read-back and the shop's replies exactly as the 30 Nov call captioned them.
@@ -86,7 +87,8 @@ def test_no_or_correction_in_any_script_never_affirms(reply: str) -> None:
 
 
 def test_the_30_nov_live_call_now_turns_green() -> None:
-    decision = decide(LIVE_RECORD, LIVE_CAPTIONS, None, verifier_provider="sarvam")
+    proof = transcript_evidence(LIVE_RECORD, LIVE_CAPTIONS)
+    decision = decide(LIVE_RECORD, LIVE_CAPTIONS, proof, verifier_provider="sarvam")
     assert decision["deterministic"] == {
         "readback_affirmed": True,
         "numbers_match": True,
