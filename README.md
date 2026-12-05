@@ -169,6 +169,21 @@ Steps on the day:
 6. Keep the kill switch ready: `curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" $PUBLIC_BASE_URL/api/admin/kill` ends every call at once.
 7. Switch back to demo: set `APP_MODE=demo` (or delete `.env`), restart, and close the tunnel.
 
+**Call backend: Vobiz (default) or Sarvam Voice Agents.** Hybrid and nearby-live can place their real calls through the hosted Sarvam agent "Sau Phone shop caller" instead of our own Vobiz pipeline ([docs/SARVAM_AGENT.md](docs/SARVAM_AGENT.md), ADR-021). In `.env`:
+
+```bash
+CALL_BACKEND=sarvam               # vobiz (default) switches back
+SARVAM_VA_API_KEY=... SARVAM_VA_ORG_ID=... SARVAM_VA_WORKSPACE_ID=...
+SARVAM_VA_APP_ID=... SARVAM_VA_APP_VERSION=... SARVAM_VA_CONNECTION_ID=... SARVAM_VA_AGENT_NUMBER=+91...
+```
+
+Vobiz and `SARVAM_TTS_VOICE_*` are not needed then. Steps:
+
+1. Start the tunnel: `cloudflared tunnel --url http://localhost:8000`, and set `PUBLIC_BASE_URL` to the `https://<name>.trycloudflare.com` address. Sarvam posts each call's result to `PUBLIC_BASE_URL/sarvam/webhook`, so it must be reachable from the internet (check with `curl -X POST $PUBLIC_BASE_URL/sarvam/webhook -d '{}'`: a `403` means it is reachable).
+2. Restart the voice service and check `GET /api/config`: `call_backend` is `sarvam` and `live_reasons` is empty.
+3. Open `https://<name>.trycloudflare.com/?code=<LIVE_ACCESS_CODE>`. Real tiles say Dialing, then Talking with a timer; the transcript and the result appear when each call ends (the page says so).
+4. Sarvam has no API to end a call: when one shop has the medicine, no new calls go out, but calls already connected finish on their own.
+
 Calls only go out between 09:00 and 21:30 IST. Do-not-call numbers, daily counts and the 24 h map cache live in `NEARBY_STATE_DIR` (default `data/runtime/`, gitignored) and survive restarts.
 
 ## Consent and safety

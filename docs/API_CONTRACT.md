@@ -310,6 +310,11 @@ Demo shop list for the scenario (public view, no phones): `{ "scenario": "found"
 - `POST /vobiz/ring?call_id=...` and `POST /vobiz/hangup?call_id=...` signed callbacks (`X-Vobiz-Signature` headers). Deduped on (`CallUUID`, `Event`); reply `200` quickly, because Vobiz retries non-200 responses up to 3 times.
 - `WS /vobiz/media?call_id=...&sig=...` Vobiz audio stream (`start`, `media`, `stop` JSON events, μ-law 8 kHz). Invalid `sig` or unknown call: close with code 1008.
 
+### Sarvam Voice Agents (called by Sarvam only, `CALL_BACKEND=sarvam`)
+
+- `POST /sarvam/webhook` the result of one call: `attempt_id`, `status` (`connected`, `no_answer`, `busy`, `failed`), `final_agent_variables`, `interaction_transcript`, and our `webhook_config.metadata` (`hunt_id`, `call_id`, `sig` = hex HMAC-SHA256 of `hunt_id:call_id` with `APP_SECRET`). Replies: `403` bad signature, `400` body not a JSON object, else `200` with `{"status": "ok" | "duplicate" | "unknown_call" | "attempt_mismatch"}`. Contract and variables: `docs/SARVAM_AGENT.md`.
+- `GET /api/config` carries `call_backend` (`"vobiz"` or `"sarvam"`) so the page can say the transcript arrives when each call ends.
+
 ## 4. Server-Sent Events
 
 Framing:

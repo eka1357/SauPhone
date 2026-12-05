@@ -71,6 +71,10 @@ Rules:
 
 Real pharmacies near the user are not on the allowlist. `can_dial_nearby` in the same module replaces rule 2 with: the number is not on the persistent do-not-call list, is a valid Indian mobile or landline (no toll-free), and has not been called today. It keeps rules 1 and 4 and adds `LIVE_NEARBY=true`, at most 1 call per number per day, at most 8 concurrent calls and `NEARBY_MAX_HUNTS_PER_DAY` searches. `app/services/nearby.py` (`NearbyDialer`) runs it immediately before every dial and writes the call to `NEARBY_STATE_DIR/nearby_state.json` before the phone rings, so limits survive a restart. That file stores SHA-256 hashes of numbers plus the last 4 digits only. Consent is then asked on the call itself (README, "Consent and safety"); a no puts the number on the do-not-call list. `LIVE_ACCESS_CODE` is required in this mode.
 
+### Sarvam backend (ADR-021)
+
+With `CALL_BACKEND=sarvam` the same guards (`can_dial` or `can_dial_nearby`) run before every call; only the provider changes. The Sarvam outbounds endpoint appears in exactly one file (`app/telephony/sarvam_va_provider.py`), checked by `tests/integration/test_no_unguarded_dial.py`. `POST /sarvam/webhook` accepts only payloads carrying our HMAC (`APP_SECRET`) and is processed once per `attempt_id`; its body (transcript, numbers) is never logged, and errors from Sarvam are logged with numbers masked to the last 4 digits. Sarvam cannot end a running call, so the kill switch stops new calls but connected Sarvam calls finish on their own.
+
 ## 5. Consent protocol for real people
 
 For volunteers (team, friends) and for the pre-finale chemist pilot:
