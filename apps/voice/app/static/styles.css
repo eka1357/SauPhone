@@ -1682,6 +1682,94 @@ textarea:focus {
   font-weight: 600;
 }
 
+/* A tile with a result grows to show its proof in full; its transcript keeps a fixed scroll box. */
+.tile:has(.proof) {
+  height: auto;
+  min-height: 344px;
+}
+
+.tile:has(.proof) .caps {
+  flex: 0 0 auto;
+  height: 150px;
+}
+
+/* "What the shop confirmed": the proof behind a result (read-back, reply, numbers, hold). */
+.tile-foot .proof {
+  flex-basis: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.proof h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.proof .translated {
+  padding: 1px 7px;
+  border: 1px solid var(--blue-line);
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.proof dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 3px 10px;
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.proof dt {
+  color: var(--muted);
+}
+
+.proof dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.proof q {
+  font-style: italic;
+}
+
+@media (max-width: 420px) {
+  .proof dl {
+    grid-template-columns: 1fr;
+  }
+
+  .proof dd {
+    margin-bottom: 4px;
+  }
+}
+
+.tile .received {
+  margin: 4px 0 0;
+  color: var(--green-text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.convo-note {
+  margin: 0 0 8px;
+  color: var(--blue-text);
+  font-size: 12.5px;
+}
+
 .tile-foot .badge-partial {
   color: var(--amber-text);
   font-weight: 600;

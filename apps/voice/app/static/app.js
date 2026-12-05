@@ -62,6 +62,7 @@ const ui = {
   result: $("result"),
   convo: $("convoDialog"),
   convoTitle: $("convoTitle"),
+  convoNote: $("convoNote"),
   convoList: $("convoList"),
   convoClose: $("convoClose"),
   resultEyebrow: $("resultEyebrow"),
@@ -347,16 +348,18 @@ function isSarvamBackend() {
 }
 
 const SARVAM_NOTE = "Transcript appears when each call ends.";
+const SARVAM_WAITING = new Set(["ringing", "talking"]);
+const RESULT_RECEIVED = "Result received";
 
-/** Pill text: "Dialing" and "Talking 0:42" for Sarvam calls, the usual labels otherwise. */
+/** Pill text: "Call submitted, 0:42 elapsed" for Sarvam calls, the usual labels otherwise. */
 function pillLabel(call) {
   if (call.status === "no_answer" && CONSENT_LABEL[call.end_reason]) return CONSENT_LABEL[call.end_reason];
-  if (isSarvamBackend() && call.worker === "live") {
-    if (call.status === "ringing") return "Dialing";
-    if (call.status === "talking") {
-      const since = Date.parse(call.answered_at || "");
-      return Number.isFinite(since) ? `Talking ${formatClock(Math.max(0, (Date.now() - since) / 1000))}` : "Talking";
-    }
+  if (isSarvamBackend() && call.worker === "live" && SARVAM_WAITING.has(call.status)) {
+    // The hosted agent reports only when the call ends: until then all we know is the time.
+    const since = Date.parse(call.dialed_at || "");
+    return Number.isFinite(since)
+      ? `Call submitted \u00b7 ${formatClock(Math.max(0, (Date.now() - since) / 1000))} elapsed`
+      : "Call submitted";
   }
   return CALL_LABEL[call.status] || call.status;
 }
@@ -1312,6 +1315,7 @@ function createTile(call) {
   );
   const foot = h("div", { class: "tile-foot" });
   const pending = h("p", { class: "hint pending", hidden: true }, SARVAM_NOTE);
+  const received = h("p", { class: "received", hidden: true }, RESULT_RECEIVED);
   const langChip = h("span", { class: "langchip", title: LANG_NAME[call.language] || "" });
   const root = h(
     "article",
@@ -1349,10 +1353,11 @@ function createTile(call) {
     caps,
     fullBtn,
     pending,
+    received,
     hold,
     foot,
   );
-  const view = { root, pill, caps, fullBtn, pending, hold, holdText, foot, langChip, seen: new Set(), footKey: "", pinned: true };
+  const view = { root, pill, caps, fullBtn, pending, received, hold, holdText, foot, langChip, seen: new Set(), footKey: "", pinned: true };
   // Scrolled up to read: stay there. Back at the bottom: follow new turns again.
   caps.addEventListener("scroll", () => {
     view.pinned = isAtBottom(caps);
@@ -1381,7 +1386,9 @@ function updateTile(view, call, winner) {
   view.root.dataset.status = call.status;
   view.pill.className = `pill pill-${call.status}`;
   view.pill.textContent = pillLabel(call);
-  view.pending.hidden = !(isSarvamBackend() && call.worker === "live" && !CALL_TERMINAL.has(call.status) && !call.captions.length);
+  const sarvamLive = isSarvamBackend() && call.worker === "live";
+  view.pending.hidden = !(sarvamLive && !CALL_TERMINAL.has(call.status) && !call.captions.length);
+  view.received.hidden = !(sarvamLive && CALL_TERMINAL.has(call.status) && call.status !== "stopped");
   view.langChip.textContent = LANG_SHORT[call.language] || "";
 
   const fresh = [];
@@ -1401,7 +1408,7 @@ function updateTile(view, call, winner) {
   const key = JSON.stringify([call.status, call.end_reason, call.result, call.verification, winner && winner.id]);
   if (key !== view.footKey) {
     view.footKey = key;
-    fill(view.foot, ...footLines(call, winner));
+    fill(view.foot, ...footLines(call, winner), proofPanel(call));
   }
 }
 
@@ -1412,6 +1419,7 @@ function openConversation(callId) {
   app.convoCallId = callId;
   app.convoPinned = true;
   ui.convoTitle.textContent = `Conversation with ${call.shop.name}`;
+  ui.convoNote.hidden = !(isSarvamBackend() && call.worker === "live");
   fill(ui.convoList);
   appendCaptions(ui.convoList, call.captions.map((caption) => captionNode(caption, call)), true);
   if (typeof ui.convo.showModal === "function") ui.convo.showModal();
@@ -1439,6 +1447,81 @@ function captionNode(caption, call) {
     h("span", { class: "who" }, agent ? "Sau Phone (AI)" : "Shop"),
     h("span", { lang }, caption.text),
     gloss,
+  );
+}
+
+const PROOF_STATUSES = new Set(["confirmed", "available", "needs_check"]);
+
+/** The agent's read-back and the shop's answer to it (the next turn, if it is the shop's), as
+ * the server's check reads them; verifier quotes only when the captions do not have it. */
+function proofQuotes(call) {
+  const evidence = (call.verification && call.verification.evidence) || [];
+  const caps = call.captions || [];
+  const result = call.result || {};
+  const cited = (evidence.find((e) => e.speaker === "agent") || {}).quote || "";
+  let index = -1;
+  for (let i = caps.length - 1; i >= 0 && index < 0; i -= 1) {
+    if (caps[i].speaker !== "agent") continue;
+    const text = caps[i].text;
+    if ((cited && text.includes(cited)) || (result.readback_text && text === result.readback_text)) index = i;
+  }
+  for (let i = caps.length - 1; i >= 0 && index < 0; i -= 1) {
+    if (caps[i].speaker === "agent" && result.price_inr && caps[i].text.includes(String(result.price_inr))) index = i;
+  }
+  const readback = index >= 0 ? caps[index].text : cited || null;
+  const next = index >= 0 ? caps[index + 1] : null;
+  const replyCaption = next && next.speaker === "shop" ? next : null;
+  const reply = replyCaption ? replyCaption.text : (evidence.find((e) => e.speaker === "shop") || {}).quote || null;
+  return { readback, reply, replyCaption };
+}
+
+function holdStatus(result) {
+  if (result.hold_agreed === "yes" || result.hold_agreed === true) {
+    return result.hold_until_text ? `Held until ${result.hold_until_text}` : "Held";
+  }
+  if (result.hold_agreed === "no" || result.hold_agreed === false) return "Not held";
+  return "No hold asked: call the shop to reserve";
+}
+
+function unitPrice(result) {
+  if (!result.price_inr) return "No price given";
+  if (result.price_basis === "total") {
+    const qty = result.hold_quantity || result.quantity_available;
+    return qty ? `${money(Math.round(result.price_inr / qty))} each (${money(result.price_inr)} in total)` : `${money(result.price_inr)} in total`;
+  }
+  return `${money(result.price_inr)} each`;
+}
+
+function clockTime(iso) {
+  const at = Date.parse(iso || "");
+  if (!Number.isFinite(at)) return null;
+  return new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+/** "What the shop confirmed": the proof behind a result, in words a family can check. */
+function proofPanel(call) {
+  if (!PROOF_STATUSES.has(call.status) || !call.result) return null;
+  const result = call.result;
+  const { readback, reply, replyCaption } = proofQuotes(call);
+  const translated = isSarvamBackend() && call.worker === "live";
+  const tag = translated ? h("span", { class: "translated" }, "English translation") : null;
+  const lang = translated ? "en" : (call.language || "en-IN").slice(0, 2);
+  const row = (label, ...value) => [h("dt", {}, label), h("dd", {}, ...value)];
+  const qty = result.hold_quantity || result.quantity_available;
+  return h(
+    "section",
+    { class: "proof", "aria-label": `What ${call.shop.name} confirmed` },
+    h("h4", {}, "What the shop confirmed", tag),
+    h(
+      "dl",
+      {},
+      row("Read back", readback ? h("q", { lang }, readback) : "No read-back was heard"),
+      row("Shop replied", reply ? h("q", { lang }, reply) : "No clear reply"),
+      row("Time", clockTime(replyCaption && replyCaption.at) || clockTime(call.ended_at) || "Not known"),
+      row("Quantity", qty ? quantityLabel(qty, result.unit) : "Not said"),
+      row("Price per unit", unitPrice(result)),
+      row("Hold", holdStatus(result)),
+    ),
   );
 }
 
@@ -1711,7 +1794,7 @@ function tick() {
 
   for (const call of app.state.calls) {
     const view = tileViews.get(call.id);
-    if (view && call.status === "talking" && isSarvamBackend()) view.pill.textContent = pillLabel(call);
+    if (view && SARVAM_WAITING.has(call.status) && isSarvamBackend()) view.pill.textContent = pillLabel(call);
     if (!view || !call.line_wait || !call.line_wait_since) continue;
     const seconds = Math.max(0, Math.round((start + elapsed - Date.parse(call.line_wait_since)) / 1000));
     view.holdText.textContent = `The shop asked to wait, ${seconds} s`;

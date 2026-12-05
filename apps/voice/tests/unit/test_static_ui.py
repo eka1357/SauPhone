@@ -140,13 +140,35 @@ async def test_config_reports_the_active_mode(client: AsyncClient) -> None:
     assert cfg["nearby_live"] is False
 
 
-def test_sarvam_backend_tiles_say_dialing_talking_and_when_the_transcript_comes() -> None:
-    """ADR-021: Sarvam calls report only at the end, and the page says so."""
+def test_sarvam_backend_tiles_say_call_submitted_then_result_received() -> None:
+    """ADR-021: Sarvam calls report only at the end, and the page says so: the tile shows the
+    time since the call was submitted until the webhook lands, then "Result received"."""
     script = read("app.js")
     assert 'app.config.call_backend === "sarvam"' in script
-    assert '"Dialing"' in script and "`Talking ${formatClock(" in script
+    assert r"`Call submitted \u00b7 ${formatClock(" in script and "elapsed`" in script
+    assert "Date.parse(call.dialed_at" in script  # counted from submission, not a fake answer
+    assert '"Dialing"' not in script and "`Talking ${formatClock(" not in script
+    assert 'const RESULT_RECEIVED = "Result received";' in script
     assert "Transcript appears when each call ends." in script
     assert '"REAL CALL"' in script
+
+
+def test_each_result_shows_what_the_shop_confirmed() -> None:
+    """Read-back, shop reply, time, quantity, per-unit price and hold, as text (no innerHTML)."""
+    script = read("app.js")
+    panel = script.split("function proofPanel(call) {", 1)[1].split("\n}\n", 1)[0]
+    assert '"What the shop confirmed"' in panel
+    for label in ('"Read back"', '"Shop replied"', '"Time"', '"Quantity"', '"Price per unit"',
+                  '"Hold"'):  # fmt: skip
+        assert label in panel, label
+    assert 'h("q", { lang }, readback)' in panel and 'h("q", { lang }, reply)' in panel
+    assert '"English translation"' in panel  # Sarvam transcripts are the provider's English
+    assert "fill(view.foot, ...footLines(call, winner), proofPanel(call))" in script
+    assert 'PROOF_STATUSES = new Set(["confirmed", "available", "needs_check"])' in script
+    # A needs-check tile still shows its reason above the panel, never hidden by it.
+    assert "Needs a check before you rely on it" in script
+    assert "English translation of the call" in read("index.html")
+    assert "${money(result.price_inr)} each" in script
 
 
 def test_nearby_page_confirms_the_shop_list_before_any_call() -> None:
