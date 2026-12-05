@@ -733,6 +733,15 @@ textarea:focus {
   justify-content: space-between;
 }
 
+.nearby {
+  margin-top: 10px;
+}
+
+.tel {
+  color: var(--blue-text);
+  font-weight: 600;
+}
+
 .hint {
   font-size: 13px;
   color: var(--muted);

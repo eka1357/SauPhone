@@ -21,6 +21,9 @@ const ui = {
   announcer: $("announcer"),
   modeBadge: $("modeBadge"),
   honesty: $("honesty"),
+  nearbyBox: $("nearbyBox"),
+  locBtn: $("locBtn"),
+  locStatus: $("locStatus"),
   ask: $("ask"),
   micBtn: $("micBtn"),
   micHint: $("micHint"),
@@ -93,7 +96,16 @@ const HUNT_PILL = {
   cancelled: "cancelled",
   failed: "failed",
 };
+// nearby-live consent outcomes: shown on the tile pill instead of "No answer".
+const CONSENT_LABEL = {
+  declined: "Declined",
+  no_consent: "No consent",
+  automated_line: "Automated line",
+};
 const END_REASON = {
+  declined: "the shop said no, and will not be called again",
+  no_consent: "no clear yes to the permission question",
+  automated_line: "an automated line answered",
   no_answer: "nobody picked up",
   busy: "line busy",
   rejected: "the call was declined",
@@ -115,8 +127,8 @@ const REASON = {
   hold_unclear: "the hold was not clear",
   answer_unclear: "the answer was not clear",
 };
-const LANG_NAME = { "hi-IN": "Hindi", "te-IN": "Telugu", "en-IN": "English" };
-const LANG_SHORT = { "hi-IN": "HI", "te-IN": "TE", "en-IN": "EN" };
+const LANG_NAME = { "hi-IN": "Hindi", "te-IN": "Telugu", "en-IN": "English", "kn-IN": "Kannada" };
+const LANG_SHORT = { "hi-IN": "HI", "te-IN": "TE", "en-IN": "EN", "kn-IN": "KN" };
 
 const EXTRA_SAMPLES = [
   {
@@ -264,6 +276,7 @@ const app = {
   announced: new Set(),
   replay: false,
   liveCode: "",
+  location: null, // nearby-live: { lat, lng, label, callable } after "Use my location"
 };
 
 let recognizer = null;
@@ -299,6 +312,65 @@ function isHybridLive() {
   return Boolean(app.config && app.config.hybrid_live);
 }
 
+function isNearbyLive() {
+  return Boolean(app.config && app.config.live_mode === "nearby");
+}
+
+function nearbyBanner(count) {
+  const n = count || 8;
+  return `${n} real nearby ${n === 1 ? "pharmacy is" : "pharmacies are"} being called. Each one is asked for permission first.`;
+}
+
+function distanceText(metres) {
+  if (typeof metres !== "number") return "";
+  return metres < 1000 ? `${Math.round(metres / 10) * 10} m` : `${(metres / 1000).toFixed(1)} km`;
+}
+
+async function useMyLocation() {
+  if (!navigator.geolocation) {
+    ui.locStatus.textContent = "This browser cannot share a location. Say or type the area instead.";
+    return;
+  }
+  setBusy(ui.locBtn, true, "Finding you");
+  ui.locStatus.textContent = "Waiting for your permission to use your location.";
+  navigator.geolocation.getCurrentPosition(
+    async (position) => {
+      const coords = { lat: position.coords.latitude, lng: position.coords.longitude };
+      try {
+        const found = await api("/api/nearby/locate", {
+          method: "POST",
+          headers: app.liveCode ? { "X-Live-Code": app.liveCode } : {},
+          body: { location: coords },
+        });
+        app.location = { ...coords, label: found.label, callable: found.callable };
+        ui.locStatus.textContent =
+          `${found.label}: ${found.callable} ${found.callable === 1 ? "pharmacy" : "pharmacies"} can be called, ` +
+          `in ${LANG_NAME[found.language] || "the local language"}.`;
+        ui.honesty.replaceChildren(h("strong", {}, "Real calls. "), nearbyBanner(found.callable));
+        if (app.parsed) renderReadback(app.parsed);
+      } catch (error) {
+        ui.locStatus.textContent = problemText(error);
+      } finally {
+        setBusy(ui.locBtn, false);
+      }
+    },
+    () => {
+      setBusy(ui.locBtn, false);
+      ui.locStatus.textContent = "Location not shared. Say or type the area instead.";
+    },
+    { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },
+  );
+}
+
+/** nearby-live: a shared location stands in for a missing area. */
+function withLocation(result) {
+  if (!isNearbyLive() || !app.location || !result || !result.request) return result;
+  const missing = (result.missing || []).filter((item) => item !== "area");
+  const clarify = result.clarify && result.clarify.field === "area" ? null : result.clarify;
+  const request = { ...result.request, area: result.request.area || app.location.label };
+  return { ...result, missing, clarify, request };
+}
+
 function isHybridScenario(scenario) {
   return Boolean(isHybridLive() && scenario && scenario.id === "found");
 }
@@ -306,6 +378,20 @@ function isHybridScenario(scenario) {
 function renderConfig() {
   const { mode } = app.config;
   const hybrid = isHybridLive();
+  if (isNearbyLive()) {
+    ui.modeBadge.textContent = "LIVE: NEARBY SHOPS";
+    ui.modeBadge.className = "badge badge-live";
+    ui.modeBadge.title = "Real calls to pharmacies near you, each asked for permission first";
+    ui.honesty.classList.add("honesty-live");
+    ui.honesty.replaceChildren(h("strong", {}, "Real calls. "), nearbyBanner(8));
+    ui.nearbyBox.hidden = false;
+    renderSamples();
+    if (!support.recognition) {
+      ui.micBtn.disabled = true;
+      ui.micHint.textContent = "This browser has no speech input. Type, or dictate with Wispr Flow.";
+    }
+    return;
+  }
   ui.modeBadge.textContent = hybrid ? "LIVE CALL (1 OF 8)" : mode === "live" ? "LIVE READY" : "DEMO MODE";
   ui.modeBadge.className = `badge ${hybrid || mode === "live" ? "badge-live" : "badge-demo"}`;
   if (hybrid) {
@@ -453,7 +539,8 @@ function field(label, value, { missing = false, note = "" } = {}) {
   );
 }
 
-function renderReadback(result) {
+function renderReadback(raw) {
+  const result = withLocation(raw);
   const request = result.request || {};
   const missing = new Set(result.missing || []);
   const waiting = Boolean(result.clarify) || missing.size > 0;
@@ -561,6 +648,20 @@ function answerClarify(value) {
 function renderDemoLimit(result) {
   const request = result.request || {};
   const waiting = Boolean(result.clarify) || (result.missing && result.missing.length > 0);
+  if (isNearbyLive()) {
+    const medicine = request.medicine || {};
+    ui.startBtn.disabled = waiting || !medicine.medicine_id;
+    ui.speedSel.value = "1";
+    ui.speedSel.disabled = true;
+    ui.demoLimit.hidden = waiting;
+    const where = app.location ? app.location.label : request.area || "the area you named";
+    ui.demoLimit.textContent =
+      `Real calls: up to 8 pharmacies near ${where} will be called. Each is asked for permission first. ` +
+      (app.config.allow_holds
+        ? "The AI asks the shop to keep it aside under your first name."
+        : "The AI does not ask for a hold: you get the shop's number to call and reserve.");
+    return;
+  }
   const scenario = scenarioFor(request);
   ui.startBtn.disabled = waiting || !scenario;
   ui.demoLimit.hidden = false;
@@ -730,7 +831,46 @@ function showHunt({ replay = false } = {}) {
   window.scrollTo(0, 0);
 }
 
+async function startNearbyHunt() {
+  if (ui.startBtn.disabled || !app.request) return;
+  stopListening();
+  stopSpeaking();
+  clearNotice();
+  ui.startBtn.disabled = true;
+  app.speed = 1;
+  const headers = { "Idempotency-Key": uid() };
+  if (app.liveCode) headers["X-Live-Code"] = app.liveCode;
+  const request = { ...app.request };
+  if (app.location && !request.area) request.area = app.location.label;
+  try {
+    const created = await api("/api/hunts", {
+      method: "POST",
+      headers,
+      body: {
+        playbook: "medicine_hunt",
+        mode: "live",
+        request,
+        ...(app.location ? { location: { lat: app.location.lat, lng: app.location.lng } } : {}),
+      },
+    });
+    app.hunt = { id: created.hunt_id, token: created.view_token, shareId: created.share_id };
+    resetBoard();
+    showHunt();
+    app.clock = { at: Date.now(), real: performance.now() };
+    startTicker();
+    openStream(created.stream_url);
+    announce("Calling nearby pharmacies now. Each one is asked for permission first.");
+  } catch (error) {
+    showNotice(problemText(error));
+    ui.startBtn.disabled = false;
+  }
+}
+
 async function startHunt() {
+  if (isNearbyLive()) {
+    await startNearbyHunt();
+    return;
+  }
   const scenario = scenarioFor(app.request);
   if (!scenario || ui.startBtn.disabled) return;
   stopListening();
@@ -939,9 +1079,23 @@ function createTile(call) {
         "div",
         {},
         h("h3", {}, shop.name, langChip),
-        h("p", { class: "where" }, shop.address || shop.area || ""),
+        h(
+          "p",
+          { class: "where" },
+          [shop.address || shop.area || "", distanceText(shop.distance_m)].filter(Boolean).join(" · "),
+        ),
         call.worker === "live"
-          ? h("span", { class: "real", title: "Real phone call to a volunteer who agreed to test calls" }, "REAL CALL")
+          ? h(
+              "span",
+              {
+                class: "real",
+                title:
+                  typeof shop.distance_m === "number"
+                    ? "Real phone call to a nearby pharmacy. It is asked for permission first."
+                    : "Real phone call to a volunteer who agreed to test calls",
+              },
+              "REAL CALL",
+            )
           : shop.is_demo
             ? h("span", { class: "sim", title: "This shop and its voice are a simulation" }, "Simulated")
             : null,
@@ -958,7 +1112,8 @@ function createTile(call) {
 function updateTile(view, call, winner) {
   view.root.dataset.status = call.status;
   view.pill.className = `pill pill-${call.status}`;
-  view.pill.textContent = CALL_LABEL[call.status] || call.status;
+  view.pill.textContent =
+    (call.status === "no_answer" && CONSENT_LABEL[call.end_reason]) || CALL_LABEL[call.status] || call.status;
   view.langChip.textContent = LANG_SHORT[call.language] || "";
 
   for (const caption of call.captions) {
@@ -1007,7 +1162,11 @@ function footLines(call, winner) {
     }
     case "available":
       lines.push(h("span", { class: "fact" }, `${quantityLabel(result.quantity_available, unit)} in stock${priceText(result)}`.trim()));
-      lines.push(h("span", {}, "No hold agreed"));
+      if (call.shop.contact_phone) {
+        lines.push(h("span", {}, "Call the shop to reserve: ", telLink(call.shop.contact_phone)));
+      } else {
+        lines.push(h("span", {}, "No hold agreed"));
+      }
       break;
     case "no_stock":
       lines.push(h("span", {}, "No stock here"));
@@ -1040,6 +1199,13 @@ function footLines(call, winner) {
     lines.push(h("span", {}, `Offered ${result.substitute_offered}. Ask your doctor before any substitute.`));
   }
   return lines;
+}
+
+/** The shop's own public number (nearby-live), as a tap-to-call link. */
+function telLink(e164) {
+  const digits = String(e164).replace(/[^+0-9]/g, "");
+  const shown = digits.startsWith("+91") ? `+91 ${digits.slice(3, 8)} ${digits.slice(8)}` : digits;
+  return h("a", { class: "tel", href: `tel:${digits}` }, shown);
 }
 
 function basis(result) {
@@ -1132,6 +1298,9 @@ function resultFacts(state, best) {
     if (result.hold_agreed && hunt.request.requester_first_name) {
       facts.push(fact("Under the name", hunt.request.requester_first_name));
     }
+    if (best.shop.contact_phone) {
+      facts.push(fact("Call to reserve", telLink(best.shop.contact_phone), true));
+    }
     return facts;
   }
   facts.push(fact("Shops called", String(calls.length)));
@@ -1186,7 +1355,9 @@ function resultExtra(state) {
     h(
       "p",
       { class: "hint" },
-      hunt.mode === "live"
+      hunt.mode === "live" && calls.some((call) => typeof call.shop.distance_m === "number")
+        ? "Prices and stock are what each shop said on the call. Every shop here is a real pharmacy and was asked for permission first."
+        : hunt.mode === "live"
         ? "Prices and stock are what each shop said on the call. 7 shops are simulated and 1 is a real call to a volunteer."
         : "Prices and stock are what each shop said on the call. The demo shops are simulated.",
     ),
@@ -1314,6 +1485,7 @@ async function copyReplayLink() {
 }
 
 function bindEvents() {
+  ui.locBtn.addEventListener("click", () => useMyLocation());
   ui.understandBtn.addEventListener("click", () => {
     stopListening();
     submitUtterance(ui.utterance.value);

@@ -112,3 +112,28 @@ def test_page_never_builds_html_from_strings() -> None:
     assert "innerHTML" not in script
     assert "insertAdjacentHTML" not in script
     assert "document.write" not in script
+
+
+def test_nearby_live_page_is_honest_and_asks_before_using_location() -> None:
+    """ADR-021: the banner, REAL CALL label and consent outcomes; location only on a click."""
+    script = read("app.js")
+    html = read("index.html")
+    assert "being called. Each one is asked for permission first." in script
+    assert "LIVE: NEARBY SHOPS" in script
+    assert '"REAL CALL"' in script
+    for label in ('"Declined"', '"No consent"', '"Automated line"'):
+        assert label in script
+    assert "Call the shop to reserve" in script
+    assert 'id="locBtn"' in html and "Use my location" in html
+    # Geolocation is requested only inside the click handler, never on load.
+    assert script.count("navigator.geolocation.getCurrentPosition") == 1
+    handler = script.split("async function useMyLocation()", 1)[1].split("\nfunction ", 1)[0]
+    assert "getCurrentPosition" in handler
+    assert 'ui.locBtn.addEventListener("click"' in script
+    assert '"X-Live-Code"' in script
+
+
+async def test_config_reports_the_active_mode(client: AsyncClient) -> None:
+    cfg = (await client.get("/api/config")).json()
+    assert cfg["live_mode"] == "demo"
+    assert cfg["nearby_live"] is False
