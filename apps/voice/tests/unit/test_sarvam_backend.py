@@ -185,6 +185,17 @@ def _body() -> dict[str, Any]:
     }  # fmt: skip
 
 
+async def _confirmed(http: AsyncClient) -> dict[str, Any]:
+    """Look up the shops, then confirm them, as the page does before any call."""
+    located = await http.post(
+        "/api/nearby/locate",
+        json={"location": {"lat": TIRUPATI[0], "lng": TIRUPATI[1]}},
+        headers={"X-Live-Code": CODE},
+    )
+    assert located.status_code == 200, located.text
+    return {**_body(), "nearby_plan_id": located.json()["plan_id"]}
+
+
 async def _until(check: Callable[[], bool], timeout: float = 3.0) -> None:
     for _ in range(int(timeout / 0.02)):
         if check():
@@ -394,7 +405,9 @@ async def test_available_from_webhook_with_paraphrased_readback_and_early_stop(
         async with AsyncClient(transport=transport, base_url="http://t") as http:
             cfg = (await http.get("/api/config")).json()
             assert cfg["call_backend"] == "sarvam" and cfg["live_mode"] == "nearby"
-            created = await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+            created = await http.post(
+                "/api/hunts", json=await _confirmed(http), headers={"X-Live-Code": CODE}
+            )
             assert created.status_code == 201, created.text
             hunt = created.json()
             run = manager.get(hunt["hunt_id"], hunt["view_token"])
@@ -468,7 +481,9 @@ async def test_webhook_statuses_decline_signature_and_duplicates(tmp_path: Path)
         mock.post(OUTBOUND_URL).mock(side_effect=fake)
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
             hunt = (
-                await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+                await http.post(
+                    "/api/hunts", json=await _confirmed(http), headers={"X-Live-Code": CODE}
+                )
             ).json()
             run = manager.get(hunt["hunt_id"], hunt["view_token"])
             await _until(lambda: len(fake.sent) == 4)
@@ -520,7 +535,9 @@ async def test_duplicate_webhook_while_the_call_is_live_is_ignored(tmp_path: Pat
         mock.post(OUTBOUND_URL).mock(side_effect=fake)
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
             hunt = (
-                await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+                await http.post(
+                    "/api/hunts", json=await _confirmed(http), headers={"X-Live-Code": CODE}
+                )
             ).json()
             run = manager.get(hunt["hunt_id"], hunt["view_token"])
             await _until(lambda: len(fake.sent) == 1)
@@ -550,7 +567,9 @@ async def test_unaffirmed_readback_is_needs_check(tmp_path: Path) -> None:
         mock.post(OUTBOUND_URL).mock(side_effect=fake)
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
             hunt = (
-                await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+                await http.post(
+                    "/api/hunts", json=await _confirmed(http), headers={"X-Live-Code": CODE}
+                )
             ).json()
             run = manager.get(hunt["hunt_id"], hunt["view_token"])
             await _until(lambda: len(fake.sent) == 4)
@@ -592,7 +611,9 @@ async def test_holds_on_affirmed_readback_is_confirmed(tmp_path: Path) -> None:
         mock.post(OUTBOUND_URL).mock(side_effect=fake)
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
             hunt = (
-                await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+                await http.post(
+                    "/api/hunts", json=await _confirmed(http), headers={"X-Live-Code": CODE}
+                )
             ).json()
             run = manager.get(hunt["hunt_id"], hunt["view_token"])
             await _until(lambda: len(fake.sent) == 4)

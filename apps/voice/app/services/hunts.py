@@ -39,8 +39,11 @@ from app.services.nearby_store import NearbyStore
 from app.services.shop_finder import (
     LocationNotFound,
     NearbySearch,
+    NearbyShop,
+    ResolvedLocation,
     ShopFinder,
     ShopSearchFailed,
+    haversine_m,
 )
 from app.settings import Settings
 from app.telephony.vobiz_provider import VobizProvider
@@ -57,6 +60,21 @@ HYBRID_REPLACED_SHOP_ID = "demo-sai-medicals"
 HYBRID_NO_ANSWER_AT_MS = 22000
 _VALID_LANGUAGES = frozenset({"hi-IN", "te-IN", "en-IN"})
 NEARBY_MAX_SHOPS = 8
+# A shop list shown to the user stays valid this long; the hunt dials only from a confirmed list.
+NEARBY_PLAN_TTL_S = 15 * 60
+NEARBY_MAX_PLANS = 100
+# GPS and a named area further apart than this are "different places": the page asks which one.
+NEARBY_CONFLICT_MIN_M = 5_000
+
+
+@dataclass(frozen=True, slots=True)
+class _NearbyPlan:
+    """The shops the user saw and confirmed with "Call these N shops" (one use)."""
+
+    location: ResolvedLocation
+    shops: tuple[NearbyShop, ...]
+    basis: Literal["gps", "area"]
+    created: float
 
 
 def _script_ends_in_stock(scripted: Mapping[str, Any]) -> bool:
@@ -93,6 +111,8 @@ class NearbyLocateBody(BaseModel):
 
     location: NearbyLocationBody | None = None
     area: str | None = Field(default=None, max_length=120)
+    # Both given and far apart: the page asks the user and sends the choice back here.
+    prefer: Literal["gps", "area"] | None = None
 
 
 class CreateHuntBody(BaseModel):
@@ -106,8 +126,11 @@ class CreateHuntBody(BaseModel):
     callback_phone: str | None = None
     # Demo only: playback speed multiplier (the web UI offers 1x and 2x).
     speed: float | None = Field(default=None, ge=0.25, le=8.0)
-    # nearby-live only: where to search (else request.area is geocoded).
+    # nearby-live only: ignored; the confirmed plan (below) fixes the place and the shops.
     location: NearbyLocationBody | None = None
+    # nearby-live only, required: `plan_id` from POST /api/nearby/locate, sent when the user
+    # pressed "Call these N shops". Without it nothing is dialled.
+    nearby_plan_id: str | None = Field(default=None, max_length=64)
 
 
 def _new_id() -> str:
@@ -400,6 +423,7 @@ class HuntManager:
         self._shop_finder = shop_finder
         self._nearby_store = nearby_store
         self._nearby_dialer: NearbyDialer | None = None
+        self._nearby_plans: dict[str, _NearbyPlan] = {}
 
     # -- nearby-live -----------------------------------------------------------------------
 
@@ -461,18 +485,72 @@ class HuntManager:
             ) from exc
 
     async def locate(self, body: NearbyLocateBody, *, live_code: str | None) -> dict[str, Any]:
-        """Preview for the page: where we would search and how many shops could be called."""
+        """Where we would search and which shops would be called. Places no call.
+
+        The user's own location (Use my location) wins over an area named in the request. If both
+        are given and are different places, the reply asks the page to let the user choose. A ready
+        reply carries a `plan_id`: the hunt dials only the shops of a plan the user confirmed.
+        """
         if not self._settings.nearby_live_enabled:
             raise ApiError(404, "not_found", "nearby-live is off", "Set LIVE_NEARBY=true.")
         self._require_live_code(live_code)
-        found = await self._search_nearby(body.location, body.area)
+        self._require_call_window()
+        area = (body.area or "").strip() or None
+        basis: Literal["gps", "area"]
+        if body.location is None and area is None:
+            raise ApiError(
+                400, "location_missing", "Where should we look?",
+                "Press Use my location, or say or type the area.",
+            )  # fmt: skip
+        if body.location is not None and (body.prefer == "gps" or area is None):
+            found, basis = await self._search_nearby(body.location, None), "gps"
+        elif body.location is None or body.prefer == "area":
+            found, basis = await self._search_nearby(None, area), "area"
+        else:
+            gps = await self._search_nearby(body.location, None)
+            try:
+                named: NearbySearch | None = await self._search_nearby(None, area)
+            except ApiError:
+                named = None  # the named place cannot be found: the user's location stands
+            if named is not None:
+                apart = haversine_m(
+                    gps.location.lat, gps.location.lng, named.location.lat, named.location.lng
+                )
+                if apart > max(NEARBY_CONFLICT_MIN_M, 2 * self._settings.nearby_radius_m):
+                    return {
+                        "status": "choose_location",
+                        "gps": _place_view(gps.location),
+                        "named": {**_place_view(named.location), "text": area},
+                        "distance_km": round(apart / 1000, 1),
+                    }
+            found, basis = gps, "gps"
+        return self._plan_view(found, basis)
+
+    def _require_call_window(self) -> None:
+        settings = self._settings
+        if not settings.is_call_window_open(self._now_fn()):
+            raise ApiError(
+                423,
+                "outside_call_window",
+                "Outside calling hours",
+                f"Shops are called only between {settings.call_window_start} "
+                f"and {settings.call_window_end} ({settings.tz_name}).",
+            )
+
+    def _plan_view(self, found: NearbySearch, basis: Literal["gps", "area"]) -> dict[str, Any]:
         limit = min(NEARBY_MAX_SHOPS, self._settings.max_parallel_calls)
         picked = pick_shops(found.shops, self.nearby_dialer, limit=limit)
         language = call_language(self._settings, found.location.language)
+        plan_id = ""
+        if picked:
+            plan_id = self._store_plan(
+                _NearbyPlan(found.location, tuple(picked), basis, time.monotonic())
+            )
         return {
-            "label": found.location.label,
-            "city": found.location.city,
-            "state": found.location.state,
+            "status": "ready",
+            "plan_id": plan_id or None,
+            "basis": basis,
+            **_place_view(found.location),
             "language": language,
             "source": self.shop_finder.source,
             "found": found.found_places,
@@ -483,10 +561,33 @@ class HuntManager:
                     "area": shop.area,
                     "distance_m": shop.distance_m,
                     "open_now": shop.open_now,
+                    "phone_last4": shop.phone.e164[-4:],
                 }
                 for shop in picked
             ],
         }
+
+    def _store_plan(self, plan: _NearbyPlan) -> str:
+        now = time.monotonic()
+        stale = [k for k, p in self._nearby_plans.items() if now - p.created > NEARBY_PLAN_TTL_S]
+        for key in stale:
+            del self._nearby_plans[key]
+        while len(self._nearby_plans) >= NEARBY_MAX_PLANS:
+            del self._nearby_plans[next(iter(self._nearby_plans))]
+        plan_id = secrets.token_urlsafe(12)
+        self._nearby_plans[plan_id] = plan
+        return plan_id
+
+    def _take_plan(self, plan_id: str) -> _NearbyPlan:
+        plan = self._nearby_plans.pop(plan_id, None)
+        if plan is None or time.monotonic() - plan.created > NEARBY_PLAN_TTL_S:
+            raise ApiError(
+                409,
+                "confirmation_expired",
+                "Please confirm the shops again",
+                "That shop list is no longer valid. Look up the shops again and confirm them.",
+            )
+        return plan
 
     async def _create_nearby_live(
         self,
@@ -498,6 +599,14 @@ class HuntManager:
         live_code: str | None,
     ) -> dict[str, Any]:
         self._require_live_code(live_code)
+        if not body.nearby_plan_id:
+            # Nothing is dialled until the user saw the shop list and pressed "Call these N shops".
+            raise ApiError(
+                409,
+                "confirmation_required",
+                "Confirm the shops first",
+                "Look up the shops with POST /api/nearby/locate, then confirm the list.",
+            )
         settings = self._settings
         missing = [
             name
@@ -516,14 +625,7 @@ class HuntManager:
                 "nearby-live needs the call backend credentials, APP_SECRET and PUBLIC_BASE_URL. "
                 "Try the demo instead.",
             )
-        if not settings.is_call_window_open(self._now_fn()):
-            raise ApiError(
-                423,
-                "outside_call_window",
-                "Outside calling hours",
-                f"Shops are called only between {settings.call_window_start} "
-                f"and {settings.call_window_end} ({settings.tz_name}).",
-            )
+        self._require_call_window()
         dialer = self.nearby_dialer
         if dialer.store.hunts_today() >= settings.nearby_max_hunts_per_day:
             raise ApiError(
@@ -536,10 +638,11 @@ class HuntManager:
         self._check_limits(client_ip)
         self._purge_expired_live()
 
+        plan = self._take_plan(body.nearby_plan_id)
         area = (body.request or {}).get("area")
-        found = await self._search_nearby(body.location, area if isinstance(area, str) else None)
         limit = min(NEARBY_MAX_SHOPS, settings.max_parallel_calls)
-        shops = pick_shops(found.shops, dialer, limit=limit)
+        # Only shops from the confirmed list, re-checked: one called since then is skipped.
+        shops = pick_shops(plan.shops, dialer, limit=limit)
         if not shops:
             raise ApiError(
                 404,
@@ -551,8 +654,8 @@ class HuntManager:
 
         fallback = self._playbook.scenarios[HYBRID_SCENARIO_ID]["request"]
         request = _normalize_hunt_request(body.request, fallback=fallback)
-        if not (isinstance(area, str) and area.strip()):
-            request["area"] = found.location.label[:120]
+        if plan.basis == "gps" or not (isinstance(area, str) and area.strip()):
+            request["area"] = plan.location.label[:120]  # the user's own location wins
         dialer.store.record_hunt()
 
         clock = RealClock(speed=1.0)
@@ -562,7 +665,7 @@ class HuntManager:
         run, orchestrator, workers = build_nearby_run(
             self._playbook,
             shops=shops,
-            location=found.location,
+            location=plan.location,
             request=request,
             settings=settings,
             clock=clock,
@@ -1029,3 +1132,7 @@ def _redact_name(request: dict[str, Any]) -> None:
     name = str(request.get("requester_first_name") or "")
     if name:
         request["requester_first_name"] = f"{name[0]}."
+
+
+def _place_view(location: ResolvedLocation) -> dict[str, Any]:
+    return {"label": location.label, "city": location.city, "state": location.state}

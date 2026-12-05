@@ -63,8 +63,15 @@ class _StubFinder(ShopFinder):
     async def search(
         self, *, lat: float | None = None, lng: float | None = None, query: str | None = None
     ) -> NearbySearch:
-        del lat, lng, query
+        del lat, lng
         self.searches += 1
+        if query and "ameerpet" in query.lower():
+            # Somewhere else entirely (Hyderabad): the page must ask before searching there.
+            far = ResolvedLocation(
+                lat=17.4375, lng=78.4483, label="Ameerpet, Hyderabad", city="Hyderabad",
+                state="Telangana", std_code="040", language="te-IN",
+            )  # fmt: skip
+            return NearbySearch(location=far, shops=[], found_places=0)
         location = ResolvedLocation(
             lat=TIRUPATI[0],
             lng=TIRUPATI[1],
@@ -172,6 +179,23 @@ def _body(**extra: Any) -> dict[str, Any]:
     }
 
 
+async def _plan(http: AsyncClient, **body: Any) -> str:
+    """The shop list the page shows; its plan_id is sent when the user confirms it."""
+    resp = await http.post(
+        "/api/nearby/locate",
+        json=body or {"location": {"lat": TIRUPATI[0], "lng": TIRUPATI[1]}},
+        headers={"X-Live-Code": CODE},
+    )
+    assert resp.status_code == 200, resp.text
+    plan_id = resp.json()["plan_id"]
+    assert plan_id
+    return str(plan_id)
+
+
+async def _confirmed(http: AsyncClient, **extra: Any) -> dict[str, Any]:
+    return _body(nearby_plan_id=await _plan(http), **extra)
+
+
 async def _until(check: Callable[[], bool], timeout: float = 3.0) -> None:
     for _ in range(int(timeout / 0.02)):
         if check():
@@ -263,7 +287,10 @@ async def test_locate_preview_lists_callable_shops(tmp_path: Path) -> None:
     assert data["language"] == "te-IN"
     assert data["callable"] == 4  # the Ahmedabad 079 landline is dropped
     assert data["shops"][0]["name"] == "Lakshmi Medicals"
-    assert "phone" not in json.dumps(data)
+    # The list the user confirms shows the last 4 digits of each number, never the whole number.
+    assert [shop["phone_last4"] for shop in data["shops"]] == ["1111", "3344", "2222", "3333"]
+    assert "+91" not in json.dumps(data) and "9848011111" not in json.dumps(data)
+    assert data["status"] == "ready" and data["basis"] == "area" and data["plan_id"]
 
 
 async def test_nearby_hunt_consent_decline_available_early_stop_and_schema(
@@ -278,7 +305,9 @@ async def test_nearby_hunt_consent_decline_available_early_stop_and_schema(
     validator = jsonschema.Draft202012Validator(schema)
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
-        created = await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+        created = await http.post(
+            "/api/hunts", json=await _confirmed(http), headers={"X-Live-Code": CODE}
+        )
         assert created.status_code == 201, created.text
         hunt = created.json()
         run = manager.get(hunt["hunt_id"], hunt["view_token"])
@@ -365,18 +394,32 @@ async def test_do_not_call_and_one_call_per_shop_survive_a_restart(tmp_path: Pat
     app = create_app(settings)
     app.state.hunts = manager
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
-        created = await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+        stale_plan = await _plan(http)  # confirmed list kept aside: its shops get called below
+        created = await http.post(
+            "/api/hunts", json=await _confirmed(http), headers={"X-Live-Code": CODE}
+        )
         assert created.status_code == 201
         await _until(lambda: len(provider.placed) == 4)
+        # Even a confirmed list never re-calls a number that was called today.
+        stale = await http.post(
+            "/api/hunts", json=_body(nearby_plan_id=stale_plan), headers={"X-Live-Code": CODE}
+        )
+    assert stale.status_code == 404
+    assert stale.json()["code"] == "no_shops_nearby"
+    assert len(provider.placed) == 4
     await manager.shutdown()
 
     # Restart: a new manager and store over the same data/runtime directory.
     restarted = _manager(settings, tmp_path, _FakeProvider())
     app.state.hunts = restarted
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
-        again = await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
-    assert again.status_code == 404
-    assert again.json()["code"] == "no_shops_nearby"
+        again = await http.post(
+            "/api/nearby/locate",
+            json={"location": {"lat": TIRUPATI[0], "lng": TIRUPATI[1]}},
+            headers={"X-Live-Code": CODE},
+        )
+    assert again.status_code == 200
+    assert again.json()["callable"] == 0 and again.json()["plan_id"] is None
     store = restarted.nearby_dialer.store
     assert store.calls_today() == 4 and store.hunts_today() == 1
 
@@ -388,8 +431,9 @@ async def test_hunts_per_day_cap_and_call_window(tmp_path: Path) -> None:
     manager = _manager(settings, tmp_path, provider)
     app.state.hunts = manager
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
-        first = await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
-        second = await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+        first_body, second_body = await _confirmed(http), await _confirmed(http)
+        first = await http.post("/api/hunts", json=first_body, headers={"X-Live-Code": CODE})
+        second = await http.post("/api/hunts", json=second_body, headers={"X-Live-Code": CODE})
     assert first.status_code == 201
     assert second.status_code == 429
     await manager.shutdown()
@@ -398,8 +442,14 @@ async def test_hunts_per_day_cap_and_call_window(tmp_path: Path) -> None:
     late_app = create_app(late_settings)
     late_app.state.hunts = _manager(late_settings, tmp_path, _FakeProvider(), now=CLOSED)
     async with AsyncClient(transport=ASGITransport(app=late_app), base_url="http://t") as http:
-        late = await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
-    assert late.status_code == 423
+        late_search = await http.post(
+            "/api/nearby/locate", json={"area": "Tirupati"}, headers={"X-Live-Code": CODE}
+        )
+        late = await http.post(
+            "/api/hunts", json=_body(nearby_plan_id="any"), headers={"X-Live-Code": CODE}
+        )
+    assert late_search.status_code == late.status_code == 423
+    assert late_search.json()["code"] == "outside_call_window"
 
 
 async def test_concurrency_never_exceeds_max_concurrent_calls(tmp_path: Path) -> None:
@@ -410,7 +460,9 @@ async def test_concurrency_never_exceeds_max_concurrent_calls(tmp_path: Path) ->
     app.state.hunts = manager
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
         created = (
-            await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+            await http.post(
+                "/api/hunts", json=await _confirmed(http), headers={"X-Live-Code": CODE}
+            )
         ).json()
     run = manager.get(created["hunt_id"], created["view_token"])
     await _until(lambda: len(provider.placed) == 2)
@@ -436,7 +488,9 @@ async def test_holds_on_keeps_the_hold_flow(tmp_path: Path) -> None:
     app.state.hunts = manager
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
         created = (
-            await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+            await http.post(
+                "/api/hunts", json=await _confirmed(http), headers={"X-Live-Code": CODE}
+            )
         ).json()
     run = manager.get(created["hunt_id"], created["view_token"])
     await _until(lambda: len(provider.placed) == 4)
@@ -466,7 +520,9 @@ async def test_automated_line_is_hung_up_without_do_not_call(tmp_path: Path) -> 
     app.state.hunts = manager
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
         created = (
-            await http.post("/api/hunts", json=_body(), headers={"X-Live-Code": CODE})
+            await http.post(
+                "/api/hunts", json=await _confirmed(http), headers={"X-Live-Code": CODE}
+            )
         ).json()
     run = manager.get(created["hunt_id"], created["view_token"])
     await _until(lambda: len(provider.placed) == 4)
@@ -519,3 +575,121 @@ def test_transcript_evidence_needs_an_affirmed_matching_readback(
     else:
         assert decision != "available" or record.get("in_stock") == "no"
         assert decision != "confirmed"
+
+
+async def test_nothing_is_dialled_before_the_user_confirms_the_shop_list(tmp_path: Path) -> None:
+    settings = _settings(tmp_path)
+    provider = _FakeProvider()
+    app = create_app(settings)
+    manager = _manager(settings, tmp_path, provider)
+    app.state.hunts = manager
+    headers = {"X-Live-Code": CODE}
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        plan_id = await _plan(http)  # the search shows the list...
+        unconfirmed = await http.post("/api/hunts", json=_body(), headers=headers)
+        forged = await http.post(
+            "/api/hunts", json=_body(nearby_plan_id="made-up"), headers=headers
+        )
+        await asyncio.sleep(0.2)
+        # ...and nothing rings until "Call these N shops" sends the plan back.
+        assert provider.placed == []
+        assert manager.nearby_dialer.store.calls_today() == 0
+        assert manager.nearby_dialer.store.hunts_today() == 0
+        assert unconfirmed.status_code == 409
+        assert unconfirmed.json()["code"] == "confirmation_required"
+        assert forged.status_code == 409 and forged.json()["code"] == "confirmation_expired"
+
+        confirmed = await http.post(
+            "/api/hunts", json=_body(nearby_plan_id=plan_id), headers=headers
+        )
+        assert confirmed.status_code == 201
+        await _until(lambda: len(provider.placed) == 4)
+        reused = await http.post("/api/hunts", json=_body(nearby_plan_id=plan_id), headers=headers)
+        assert reused.status_code == 409 and reused.json()["code"] == "confirmation_expired"
+    await manager.shutdown()
+
+
+async def test_my_location_wins_and_a_different_named_area_asks_first(tmp_path: Path) -> None:
+    settings = _settings(tmp_path)
+    provider = _FakeProvider()
+    app = create_app(settings)
+    manager = _manager(settings, tmp_path, provider)
+    app.state.hunts = manager
+    gps = {"lat": TIRUPATI[0], "lng": TIRUPATI[1]}
+    headers = {"X-Live-Code": CODE}
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        # The same place in other words: the user's location is used, no question.
+        same = (
+            await http.post(
+                "/api/nearby/locate",
+                json={"location": gps, "area": "Tirupati bus stand"},
+                headers=headers,
+            )
+        ).json()
+        assert same["status"] == "ready" and same["basis"] == "gps"
+
+        # A different city in the request text: both are shown, nothing is searched or dialled.
+        clash = (
+            await http.post(
+                "/api/nearby/locate", json={"location": gps, "area": "Ameerpet"}, headers=headers
+            )
+        ).json()
+        assert clash["status"] == "choose_location"
+        assert clash["gps"]["label"] == "Near Tirupati"
+        assert clash["named"]["label"] == "Ameerpet, Hyderabad"
+        assert clash["distance_km"] > 300
+        assert "plan_id" not in clash
+
+        mine = (
+            await http.post(
+                "/api/nearby/locate",
+                json={"location": gps, "area": "Ameerpet", "prefer": "gps"},
+                headers=headers,
+            )
+        ).json()
+        assert mine["status"] == "ready" and mine["label"] == "Near Tirupati"
+        assert mine["callable"] == 4
+
+        # The hunt follows the confirmed location, whatever area the request text named.
+        request = {**_request(), "area": "Ameerpet"}
+        created = await http.post(
+            "/api/hunts",
+            json=_body(request=request, nearby_plan_id=mine["plan_id"]),
+            headers=headers,
+        )
+        assert created.status_code == 201, created.text
+        hunt = created.json()
+        run = manager.get(hunt["hunt_id"], hunt["view_token"])
+        assert run.request["area"] == "Near Tirupati"
+        await _until(lambda: len(provider.placed) == 4)
+        assert {number for _, number in provider.placed} == NUMBERS
+    await manager.shutdown()
+
+
+async def test_call_more_offers_only_shops_not_called_today(tmp_path: Path) -> None:
+    settings = _settings(tmp_path, max_parallel_calls=2)
+    provider = _FakeProvider()
+    app = create_app(settings)
+    manager = _manager(settings, tmp_path, provider)
+    app.state.hunts = manager
+    headers = {"X-Live-Code": CODE}
+    gps = {"location": {"lat": TIRUPATI[0], "lng": TIRUPATI[1]}}
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        first = await http.post("/api/hunts", json=await _confirmed(http), headers=headers)
+        assert first.status_code == 201
+        await _until(lambda: len(provider.placed) == 2)
+        called = {number[-4:] for _, number in provider.placed}
+
+        more = (await http.post("/api/nearby/locate", json=gps, headers=headers)).json()
+        assert more["callable"] == 2
+        assert {shop["phone_last4"] for shop in more["shops"]}.isdisjoint(called)
+        second = await http.post(
+            "/api/hunts", json=_body(nearby_plan_id=more["plan_id"]), headers=headers
+        )
+        assert second.status_code == 201
+        await _until(lambda: len(provider.placed) == 4)
+        assert len({number for _, number in provider.placed}) == 4  # no number twice
+
+        done = (await http.post("/api/nearby/locate", json=gps, headers=headers)).json()
+        assert done["callable"] == 0 and done["plan_id"] is None
+    await manager.shutdown()
