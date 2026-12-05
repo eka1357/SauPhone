@@ -122,6 +122,8 @@ NEGATIVE: Final[frozenset[str]] = frozenset(
         "nahin",
         "na",
         "galat",
+        "khatam",
+        "khatm",
         # English words in Devanagari, so "यस... नो" is never read as a yes
         "नो",
         "नॉट",
@@ -163,6 +165,21 @@ def _contains_phrase(padded: str, phrase: str) -> bool:
     return f" {phrase} " in padded
 
 
+# "na" closing a reply that already said yes is a tag particle ("haan, de do na" = "yes, give it").
+# Anywhere else ("na, nahi hai", "na na", "haan... na, 500 ka hai") it stays a no.
+_TAG_PARTICLES: Final[frozenset[str]] = frozenset({"na", "ना"})
+
+
+def _drop_closing_tag(tokens: list[str]) -> list[str]:
+    if len(tokens) < 2 or tokens[-1] not in _TAG_PARTICLES:
+        return tokens
+    head = tokens[:-1]
+    padded = " " + " ".join(head) + " "
+    if any(_contains_phrase(padded, token) for token in AFFIRMATIVE):
+        return head
+    return tokens
+
+
 def readback_affirmed(text: str, readback_numbers: Sequence[int], lang: str | None = None) -> bool:
     """True when the shop's reply says yes, says no, and repeats no number that differs.
 
@@ -170,7 +187,8 @@ def readback_affirmed(text: str, readback_numbers: Sequence[int], lang: str | No
     "Haan, par 430 ka hai" is a correction, not an affirmation.
     """
     del lang
-    padded = " " + " ".join(words(text)) + " "
+    tokens = _drop_closing_tag(words(text))
+    padded = " " + " ".join(tokens) + " "
     has_affirmative = any(_contains_phrase(padded, token) for token in AFFIRMATIVE)
     has_negative = any(_contains_phrase(padded, token) for token in NEGATIVE)
     if not has_affirmative or has_negative:
