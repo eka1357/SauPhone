@@ -26,6 +26,13 @@ class Settings(BaseSettings):
     app_mode: Literal["demo", "live"] = "demo"
     live_dial_enabled: bool = False
     live_shop_id: str = ""
+    # nearby-live: call real pharmacies near the user (needs APP_MODE=live and LIVE_DIAL_ENABLED).
+    live_nearby: bool = False
+    google_maps_api_key: str = ""
+    nearby_radius_m: int = Field(default=2000, ge=200, le=10000)
+    allow_holds: bool = False
+    nearby_max_hunts_per_day: int = Field(default=5, ge=1)
+    nearby_state_dir: str = "data/runtime"
     live_access_code: str = ""
     admin_token: str = ""
     app_secret: str = ""
@@ -99,6 +106,15 @@ class Settings(BaseSettings):
     @property
     def allowlist_file(self) -> Path:
         return self.resolve_path(self.allowlist_path)
+
+    @property
+    def nearby_live_enabled(self) -> bool:
+        """nearby-live is on only with all three switches. It takes precedence over LIVE_SHOP_ID."""
+        return self.app_mode == "live" and self.live_dial_enabled and self.live_nearby
+
+    @property
+    def nearby_state_path(self) -> Path:
+        return self.resolve_path(self.nearby_state_dir)
 
     @property
     def playbooks_dir(self) -> Path:
@@ -176,7 +192,10 @@ class Settings(BaseSettings):
             reasons.append("PUBLIC_BASE_URL is missing")
         if not self.sarvam_tts_voice.strip():
             reasons.append("SARVAM_TTS_VOICE is empty")
-        if allowlist_count <= 0:
+        if self.nearby_live_enabled:
+            if not self.live_access_code.strip():
+                reasons.append("LIVE_ACCESS_CODE is missing")
+        elif allowlist_count <= 0:
             reasons.append("allowlist is empty")
         return reasons
 
@@ -199,7 +218,11 @@ class Settings(BaseSettings):
             missing.append("PUBLIC_BASE_URL")
         if not self.sarvam_tts_voice.strip():
             missing.append("SARVAM_TTS_VOICE")
-        if allowlist_count <= 0:
+        if self.nearby_live_enabled:
+            # Strangers' phones ring in this mode: a hunt must never start without the code.
+            if not self.live_access_code.strip():
+                missing.append("LIVE_ACCESS_CODE")
+        elif allowlist_count <= 0:
             missing.append(f"non-empty allowlist at {self.allowlist_path}")
         if missing:
             raise RuntimeError(

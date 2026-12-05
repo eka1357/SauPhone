@@ -11,6 +11,13 @@ from typing import Protocol
 from zoneinfo import ZoneInfo
 
 _INDIAN_MOBILE_RE = re.compile(r"^\+91[6-9]\d{9}$")
+_INDIAN_NATIONAL_RE = re.compile(r"^\+91[1-9]\d{9}$")
+_INDIAN_TOLL_FREE_RE = re.compile(r"^\+91(1800|1860)")
+
+# nearby-live hard limits (not configurable): one call per shop number per IST day, and never more
+# than 8 calls at the same time whatever MAX_CONCURRENT_CALLS says.
+NEARBY_MAX_CALLS_PER_NUMBER_PER_DAY = 1
+NEARBY_MAX_CONCURRENT_CALLS = 8
 _INTL_E164_RE = re.compile(r"^\+[1-9]\d{7,14}$")
 
 
@@ -276,3 +283,106 @@ def parse_allowlist_csv(
         )
 
     return AllowlistLoadResult(shops=shops, rejected=tuple(rejected))
+
+
+# ---------------------------------------------------------------------------------------------
+# nearby-live (ADR-021): real pharmacies found on the map, consent asked at the start of each call.
+
+
+class NearbyDialSettingsProtocol(Protocol):
+    """Settings subset needed by the nearby-live dial guard."""
+
+    @property
+    def app_mode(self) -> str: ...
+
+    @property
+    def live_dial_enabled(self) -> bool: ...
+
+    @property
+    def live_nearby(self) -> bool: ...
+
+    @property
+    def call_window_start(self) -> str: ...
+
+    @property
+    def call_window_end(self) -> str: ...
+
+    @property
+    def tz_name(self) -> str: ...
+
+    @property
+    def max_live_calls_per_day(self) -> int: ...
+
+    @property
+    def max_concurrent_calls(self) -> int: ...
+
+
+@dataclass(frozen=True, slots=True)
+class NearbyTarget:
+    """A pharmacy number from the map, checked against the persistent do-not-call list."""
+
+    phone_e164: str
+    do_not_call: bool
+
+
+@dataclass(frozen=True, slots=True)
+class NearbyCounters:
+    """Persistent daily counters (data/runtime) plus the live concurrency count."""
+
+    calls_today: int = 0
+    number_calls_today: int = 0
+    active_calls: int = 0
+    kill_switch_active: bool = False
+
+
+def validate_nearby_phone(phone_e164: str) -> str | None:
+    """Indian mobile or landline in E.164; never toll-free. None means allowed."""
+    cleaned = phone_e164.strip()
+    if _INDIAN_TOLL_FREE_RE.match(cleaned):
+        return "toll_free_number"
+    if not _INDIAN_NATIONAL_RE.match(cleaned):
+        return "invalid_indian_number"
+    return None
+
+
+def _outside_window(now_ist: datetime, start: str, end: str, tz_name: str) -> bool:
+    local_now = now_ist.astimezone(ZoneInfo(tz_name))
+    current_time = local_now.time().replace(tzinfo=None)
+    return not (_parse_hhmm(start) <= current_time <= _parse_hhmm(end))
+
+
+def can_dial_nearby(
+    target: NearbyTarget,
+    now_ist: datetime,
+    counters: NearbyCounters,
+    settings: NearbyDialSettingsProtocol,
+) -> DialDecision:
+    """INV-1 for nearby-live. The allowlist is replaced by consent asked at the start of every
+    call (app/core/consent.py) plus these checks, all of which must pass."""
+    if settings.app_mode != "live":
+        return DialDecision(allowed=False, reason="app_mode_not_live")
+    if not settings.live_dial_enabled:
+        return DialDecision(allowed=False, reason="live_dial_disabled")
+    if not settings.live_nearby:
+        return DialDecision(allowed=False, reason="live_nearby_disabled")
+    if counters.kill_switch_active:
+        return DialDecision(allowed=False, reason="kill_switch_active")
+    if target.do_not_call:
+        return DialDecision(allowed=False, reason="shop_do_not_call")
+    phone_error = validate_nearby_phone(target.phone_e164)
+    if phone_error is not None:
+        return DialDecision(allowed=False, reason=phone_error)
+    if now_ist.tzinfo is None:
+        return DialDecision(allowed=False, reason="timestamp_missing_timezone")
+    if _outside_window(
+        now_ist, settings.call_window_start, settings.call_window_end, settings.tz_name
+    ):
+        return DialDecision(allowed=False, reason="outside_call_window")
+    if counters.calls_today >= settings.max_live_calls_per_day:
+        return DialDecision(allowed=False, reason="daily_call_cap_reached")
+    if counters.number_calls_today >= NEARBY_MAX_CALLS_PER_NUMBER_PER_DAY:
+        return DialDecision(allowed=False, reason="shop_daily_cap_reached")
+    concurrency = min(settings.max_concurrent_calls, NEARBY_MAX_CONCURRENT_CALLS)
+    if counters.active_calls >= concurrency:
+        return DialDecision(allowed=False, reason="max_concurrent_calls_reached")
+    return DialDecision(allowed=True, reason="ok")
