@@ -240,3 +240,28 @@ def test_each_blocked_state_shows_the_server_message_and_never_null() -> None:
     # replaceChildren prints null as the text "null"; every caller uses fill(), which drops it.
     assert app_js.count(".replaceChildren(") == 1
     assert "kid !== null && kid !== undefined && kid !== false" in app_js
+
+
+def test_result_motion_is_subtle_fast_and_never_hides_anything() -> None:
+    """Proof panel, result pulse, shop list and conversation dialog use the vendored GSAP only:
+    150-300 ms, no bounce or loop on result tiles, nothing below 40% opacity, reduced motion off."""
+    motion = read("motion.js")
+    assert "const prefersReduced" in motion
+    assert "if (prefersReduced || !gsap) return;" in motion  # reduced motion: instant states
+    assert "back.out" not in motion and "elastic" not in motion and "bounce" not in motion
+    assert "repeat:" not in motion and "yoyo" not in motion
+    assert "const FLOOR = 0.4;" in motion and "const FAST = 0.2;" in motion
+    new_code = motion.split("const FLOOR = 0.4;", 1)[1].split("function initHeroEntrance", 1)[0]
+    durations = [float(d) for d in re.findall(r"duration: (0\.\d+)", new_code)]
+    assert all(0.15 <= d <= 0.3 for d in durations), durations
+    assert "opacity: 0," not in new_code  # every new tween starts at FLOOR, never invisible
+    for piece in ("revealProof", "pulseResult", "observePlan", "observeConversation"):
+        assert f"function {piece}(" in motion and f"{piece}(" in motion
+    # The pulse draws nothing at rest; the vendored files are the only GSAP on the page.
+    assert "outline: calc(var(--pulse, 0) * 3px)" in read("styles.css")
+    page = read("index.html")
+    assert '<script src="vendor/gsap.min.js" defer></script>' in page
+    assert sorted(p.name for p in (STATIC_DIR / "vendor").iterdir()) == [
+        "SplitText.min.js",
+        "gsap.min.js",
+    ]

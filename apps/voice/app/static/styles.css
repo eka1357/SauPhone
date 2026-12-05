@@ -1682,6 +1682,12 @@ textarea:focus {
   font-weight: 600;
 }
 
+/* Result pulse (motion.js tweens --pulse from 1 to 0 once; 0 draws nothing). */
+.tile {
+  outline: calc(var(--pulse, 0) * 3px) solid var(--pulse-color, transparent);
+  outline-offset: 0;
+}
+
 /* A tile with a result grows to show its proof in full; its transcript keeps a fixed scroll box. */
 .tile:has(.proof) {
   height: auto;

@@ -16,6 +16,88 @@ function initMotion() {
   observeTiles();
   observeReadback();
   observeResult();
+  observePlan();
+  observeConversation();
+}
+
+// Proof and result motion: subtle and fast (150-300 ms), never bouncy, never looping. Nothing
+// starts below FLOOR opacity, so a result, warning or "Needs a check" reason is never hidden, and
+// the text is in the DOM before any tween starts (screen readers get it either way).
+const FLOOR = 0.4;
+const FAST = 0.2;
+const RESULT_STATUSES = new Set(["confirmed", "available", "needs_check", "no_stock"]);
+const PULSE_COLOR = {
+  confirmed: "--green-line",
+  available: "--blue-line",
+  needs_check: "--amber-line",
+  no_stock: "--line-strong",
+};
+
+/** "What the shop confirmed": a short fade and rise, the first time a tile shows it. */
+function revealProof(panel) {
+  const tile = panel.closest(".tile");
+  if (!tile || tile.dataset.proofShown) return;
+  tile.dataset.proofShown = "1";
+  gsap.fromTo(
+    panel,
+    { opacity: FLOOR, y: 6 },
+    { opacity: 1, y: 0, duration: FAST, ease: "power2.out", clearProps: "transform,opacity" },
+  );
+}
+
+/** A result landed (also Sarvam "Call submitted" -> "Result received"): one outline pulse. */
+function pulseResult(tile) {
+  const token = PULSE_COLOR[tile.dataset.status];
+  if (!token) return;
+  const color = getComputedStyle(tile).getPropertyValue(token).trim();
+  if (color) tile.style.setProperty("--pulse-color", color);
+  gsap.fromTo(
+    tile,
+    { "--pulse": 1 },
+    { "--pulse": 0, duration: 0.3, ease: "power1.out", clearProps: "--pulse" },
+  );
+}
+
+/** The shop list before "Call these N shops": a gentle stagger, the button is never delayed. */
+function observePlan() {
+  const plan = document.getElementById("nearbyPlan");
+  if (!plan) return;
+  const observer = new MutationObserver(() => {
+    const items = [...plan.querySelectorAll(".plan-list > li:not([data-shown])")];
+    if (!items.length) return;
+    for (const item of items) item.dataset.shown = "1";
+    gsap.fromTo(
+      items,
+      { opacity: FLOOR, y: 6 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: FAST,
+        stagger: 0.03,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+      },
+    );
+  });
+  observer.observe(plan, { childList: true, subtree: true });
+}
+
+/** The full-conversation dialog: a quick fade and rise when it opens. */
+function observeConversation() {
+  const dialog = document.getElementById("convoDialog");
+  if (!dialog) return;
+  let wasOpen = dialog.open;
+  const observer = new MutationObserver(() => {
+    if (dialog.open && !wasOpen) {
+      gsap.fromTo(
+        dialog,
+        { opacity: FLOOR, y: 8 },
+        { opacity: 1, y: 0, duration: FAST, ease: "power2.out", clearProps: "transform,opacity" },
+      );
+    }
+    wasOpen = dialog.open;
+  });
+  observer.observe(dialog, { attributes: true, attributeFilter: ["open"] });
 }
 
 function initHeroEntrance() {
@@ -152,6 +234,8 @@ function observeTiles() {
                 clearProps: "transform,opacity",
               },
             );
+          } else if (node.classList.contains("proof")) {
+            revealProof(node);
           } else if (node.classList.contains("cap")) {
             const fromX = node.classList.contains("agent") ? 10 : -10;
             gsap.fromTo(
@@ -174,17 +258,9 @@ function observeTiles() {
         mutation.target instanceof HTMLElement &&
         mutation.target.classList.contains("tile")
       ) {
-        if (mutation.target.dataset.status === "confirmed") {
-          gsap.fromTo(
-            mutation.target,
-            { scale: 0.985 },
-            {
-              scale: 1,
-              duration: 0.38,
-              ease: "back.out(1.7)",
-              clearProps: "transform",
-            },
-          );
+        const tile = mutation.target;
+        if (RESULT_STATUSES.has(tile.dataset.status) && mutation.oldValue !== tile.dataset.status) {
+          pulseResult(tile);
         }
       }
     }
@@ -194,6 +270,7 @@ function observeTiles() {
     childList: true,
     subtree: true,
     attributes: true,
+    attributeOldValue: true,
     attributeFilter: ["data-status"],
   });
 }
