@@ -44,6 +44,10 @@ class CallContext:
     seconds_left: int = 90
     form: str | None = "injection"
     playbook_id: str = "medicine_hunt"
+    # nearby-live (ADR-021): ask consent before any question; holds only when ALLOW_HOLDS=true.
+    # The defaults are the demo and hybrid behaviour and must stay so.
+    consent_required: bool = False
+    allow_holds: bool = True
 
 
 def register_call_context(call_id: str, ctx: CallContext) -> None:
@@ -168,14 +172,19 @@ def render_call_prompt(
     *,
     playbooks_dir: Path | None = None,
 ) -> str:
-    """Render playbooks/<id>/call_prompt.md using Renderer and strict placeholder checks."""
-    from app.voice.lines import greeting_for
+    """Render playbooks/<id>/call_prompt.md using Renderer and strict placeholder checks.
+
+    nearby-live calls with holds off use call_prompt_no_hold.md, and their "greeting already
+    spoken" is the consent opening followed by the medicine question.
+    """
+    from app.voice.lines import opening_lines_for
 
     pb_root = playbooks_dir if playbooks_dir is not None else (REPO_ROOT / "playbooks")
     playbook = load_voice_playbook(ctx.playbook_id, pb_root)
     renderer = Renderer(playbook.lines)
 
-    prompt_rel = str(playbook.config["files"]["call_prompt"])
+    prompt_key = "call_prompt" if ctx.allow_holds else "call_prompt_no_hold"
+    prompt_rel = str(playbook.config["files"][prompt_key])
     prompt_path = pb_root / ctx.playbook_id / prompt_rel
     raw_prompt = prompt_path.read_text(encoding="utf-8")
     template = _HTML_COMMENT_RE.sub("", raw_prompt).strip()
@@ -184,7 +193,7 @@ def render_call_prompt(
     if language_name is None:
         raise ValueError(f"Unsupported call language: {ctx.language!r}")
 
-    greeting_line = greeting_for(ctx, playbooks_dir=pb_root)
+    greeting_line = opening_lines_for(ctx, playbooks_dir=pb_root)
     medicine_display = format_medicine_phrase(ctx, renderer)
     unit_many = renderer.unit_word(ctx.unit, 2, ctx.language)
 

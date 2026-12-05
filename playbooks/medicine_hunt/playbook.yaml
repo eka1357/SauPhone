@@ -13,6 +13,8 @@ languages: [hi-IN, te-IN, en-IN]
 files:
   intake_prompt: intake_prompt.md
   call_prompt: call_prompt.md
+  # nearby-live with ALLOW_HOLDS=false: stock and price only, never a hold.
+  call_prompt_no_hold: call_prompt_no_hold.md
   verifier_prompt: verifier_prompt.md
   lines: lines.yaml
   intake_lexicon: intake_lexicon.yaml

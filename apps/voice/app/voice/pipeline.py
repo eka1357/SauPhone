@@ -10,12 +10,13 @@ import contextlib
 import inspect
 import time
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, cast
 
 from loguru import logger
 
+from app.core.consent import CONSENT_REPLY_WAIT_S, ConsentAction, ConsentGate
 from app.core.render import Renderer
 from app.settings import Settings
 from app.telephony.vobiz_provider import VobizProvider
@@ -25,12 +26,25 @@ from app.voice.context import (
     load_voice_playbook,
     render_call_prompt,
 )
-from app.voice.lines import early_stop_for, goodbye_for, greeting_for, idle_check_for
+from app.voice.lines import (
+    consent_ask_for,
+    consent_declined_for,
+    consent_opening_for,
+    consent_repeat_for,
+    early_stop_for,
+    goodbye_for,
+    greeting_for,
+    idle_check_for,
+)
 
 _SPEECH_START_CAP_S = 4.0
 _WATCHDOG_FLUSH_GRACE_S = 5.0
 _EARLY_STOP_FLUSH_GRACE_S = 4.0
-_BG_TASK_KEYS = ("greeting", "watchdog", "stop_watch", "hangup_watch")
+_BG_TASK_KEYS = ("greeting", "watchdog", "stop_watch", "hangup_watch", "consent")
+# After the consent wait, how long a voice that has not produced words yet may still be speaking.
+_CONSENT_STT_GRACE_S = 4.0
+_CONSENT_VOICE_RECENT_S = 2.5
+_CONSENT_LANGUAGES = ("hi-IN", "te-IN", "kn-IN", "en-IN")
 
 
 @dataclass
@@ -69,6 +83,7 @@ class BuiltCallPipeline:
     idle_check_text: str
     early_stop_text: str
     watchdog_task_holder: dict[str, asyncio.Task[None] | None]
+    consent_gate: ConsentGate | None = None
 
 
 def make_uninterruptible_speak_frame(text: str) -> Any:
@@ -123,12 +138,15 @@ def build_call_pipeline(
     """Construct the Pipecat + Sarvam pipeline and attach greeting, stop, disconnect & watchdog."""
     from pipecat.frames.frames import (
         BotStartedSpeakingFrame,
+        BotStoppedSpeakingFrame,
         EndWorkerFrame,
         MetricsFrame,
         ProposedUserStartedSpeakingFrame,
         ProposedUserStoppedSpeakingFrame,
+        STTUpdateSettingsFrame,
         TranscriptionFrame,
         TTSAudioRawFrame,
+        TTSUpdateSettingsFrame,
         UserStartedSpeakingFrame,
         UserStoppedSpeakingFrame,
     )
@@ -145,12 +163,14 @@ def build_call_pipeline(
     from pipecat.services.sarvam.llm import SarvamLLMService
     from pipecat.services.sarvam.stt import SarvamRealtimeSTTService
     from pipecat.services.sarvam.tts import SarvamTTSService
+    from pipecat.services.settings import STTSettings, TTSSettings
     from pipecat.turns.user_mute import MuteUntilFirstBotCompleteUserMuteStrategy
     from pipecat.turns.user_start import ExternalUserTurnStartStrategy
     from pipecat.turns.user_stop import ExternalUserTurnStopStrategy
     from pipecat.turns.user_turn_strategies import UserTurnStrategies
 
     from app.voice.caption_tap import CaptionTap
+    from app.voice.consent_filter import ConsentFilter
     from app.voice.tools import CallState, build_tools_schema, register_call_tools
 
     pb_root = playbooks_dir if playbooks_dir is not None else settings.playbooks_dir
@@ -160,7 +180,13 @@ def build_call_pipeline(
     voice_id = settings.tts_voice_for(ctx.language)
     lang_enum = _language_enum(ctx.language)
     prompt_text = render_call_prompt(ctx, playbooks_dir=pb_root)
-    greeting_text = greeting_for(ctx, playbooks_dir=pb_root)
+    # nearby-live: the first sentence is the consent opening (AI disclosure + may I ask, INV-2).
+    consent_gate = ConsentGate() if ctx.consent_required else None
+    greeting_text = (
+        consent_opening_for(ctx, playbooks_dir=pb_root)
+        if consent_gate is not None
+        else greeting_for(ctx, playbooks_dir=pb_root)
+    )
     goodbye_text = goodbye_for(ctx, playbooks_dir=pb_root)
     idle_check_text = idle_check_for(ctx, playbooks_dir=pb_root)
     early_stop_text = early_stop_for(ctx, playbooks_dir=pb_root)
@@ -234,10 +260,30 @@ def build_call_pipeline(
     user_tap = CaptionTap("user", on_caption=on_caption)
     agent_tap = CaptionTap("agent", on_caption=on_caption)
 
+    consent_state: dict[str, Any] = {"epoch": 0, "last_voice_at": 0.0, "lines_ctx": ctx}
+    consent_handler: dict[str, Any] = {"action": None}
+
+    async def _dispatch_consent(action: ConsentAction, text: str) -> None:
+        handler = consent_handler["action"]
+        if handler is not None:
+            await handler(action, text)
+
+    def _mark_voice() -> None:
+        consent_state["last_voice_at"] = time.monotonic()
+
+    consent_filter = (
+        ConsentFilter(
+            consent_gate, call_id=call_id, on_action=_dispatch_consent, on_voice=_mark_voice
+        )
+        if consent_gate is not None
+        else None
+    )
+
     processors: list[Any] = [
         transport.input(),
         stt,
         user_tap,
+        *([consent_filter] if consent_filter is not None else []),
         context_aggregator.user(),
         llm,
         tts,
@@ -308,6 +354,20 @@ def build_call_pipeline(
                     self.first_audio_after_hello_ms,
                 )
 
+            elif (
+                isinstance(frame, BotStoppedSpeakingFrame)
+                and consent_gate is not None
+                and greeting_state["sent"]
+                and consent_gate.phase == "opening"
+                and not state.ending
+            ):
+                consent_gate.opening_done()
+                consent_state["epoch"] += 1
+                old = bg_tasks.get("consent")
+                if old is not None and not old.done():
+                    old.cancel()
+                bg_tasks["consent"] = asyncio.create_task(_consent_timer(consent_state["epoch"]))
+
             elif isinstance(frame, MetricsFrame):
                 for item in frame.data:
                     if isinstance(item, TTFBMetricsData):
@@ -357,12 +417,88 @@ def build_call_pipeline(
     async def _end_worker(reason: str) -> None:
         await worker.queue_frame(EndWorkerFrame(reason=reason))
 
+    async def _switch_language(language: str) -> None:
+        """nearby-live: move TTS voice and STT language to the shop's language."""
+        current: CallContext = consent_state["lines_ctx"]
+        if language == current.language or language not in _CONSENT_LANGUAGES:
+            return
+        try:
+            voice = settings.tts_voice_for(language)
+        except ValueError:
+            logger.info("No voice for {}; language kept (call_id={})", language, call_id)
+            return
+        lang = _language_enum(language)
+        await worker.queue_frame(STTUpdateSettingsFrame(delta=STTSettings(language=lang)))
+        await worker.queue_frame(
+            TTSUpdateSettingsFrame(delta=TTSSettings(voice=voice, language=lang))
+        )
+        consent_state["lines_ctx"] = replace(current, language=language)
+        state.language = language
+        logger.info("Call language switched to {} (call_id={})", language, call_id)
+
+    async def _say(text: str) -> None:
+        await worker.queue_frame(make_uninterruptible_speak_frame(text))
+
+    async def _end_for_consent(reason: str, line: str | None) -> None:
+        state.end_reason = reason
+        state.ending = True
+        if line:
+            await _say(line)
+        await _end_worker(reason)
+
+    async def _on_consent_action(action: ConsentAction, text: str) -> None:
+        if state.ending or action is ConsentAction.WAIT:
+            return
+        if action in (ConsentAction.PROCEED, ConsentAction.ASK_AGAIN) and text:
+            from app.core.consent import detect_script_language
+
+            detected = detect_script_language(text)
+            if detected is not None:
+                await _switch_language(detected)
+        lines_ctx: CallContext = consent_state["lines_ctx"]
+        if action is ConsentAction.PROCEED:
+            idle_state["count"] = 0
+            await _say(consent_ask_for(lines_ctx, playbooks_dir=pb_root))
+        elif action is ConsentAction.ASK_AGAIN:
+            await _say(consent_repeat_for(lines_ctx, playbooks_dir=pb_root))
+        elif action is ConsentAction.DECLINE:
+            await _end_for_consent(
+                "declined", consent_declined_for(lines_ctx, playbooks_dir=pb_root)
+            )
+        elif action is ConsentAction.NO_CONSENT:
+            await _end_for_consent("no_consent", goodbye_for(lines_ctx, playbooks_dir=pb_root))
+        elif action is ConsentAction.AUTOMATED:
+            await _end_for_consent("automated_line", None)
+
+    consent_handler["action"] = _on_consent_action
+
+    async def _consent_timer(epoch: int) -> None:
+        """No words within CONSENT_REPLY_WAIT_S of the question: ask again, or give up."""
+        assert consent_gate is not None
+        await asyncio.sleep(CONSENT_REPLY_WAIT_S)
+        grace_until = time.monotonic() + _CONSENT_STT_GRACE_S
+        while (
+            consent_gate.heard_voice
+            and consent_state["epoch"] == epoch
+            and consent_gate.phase == "listening"
+            and time.monotonic() - consent_state["last_voice_at"] < _CONSENT_VOICE_RECENT_S
+            and time.monotonic() < grace_until
+        ):
+            await asyncio.sleep(0.25)  # someone is talking: let speech-to-text finish
+        if state.ending or consent_state["epoch"] != epoch:
+            return
+        action = consent_gate.on_timeout()
+        if action is not ConsentAction.WAIT:
+            logger.info("Consent step (call_id={}, action={}, timeout)", call_id, action)
+        await _on_consent_action(action, "")
+
     registered_tools = register_call_tools(
         llm,
         state=state,
         ctx=ctx,
         speak_goodbye=_speak_goodbye,
         end_worker=_end_worker,
+        on_switch_language=_switch_language if consent_gate is not None else None,
         on_record=on_record,
         on_line_wait=on_line_wait,
     )
@@ -374,6 +510,8 @@ def build_call_pipeline(
     async def _on_user_turn_idle(_aggregator: Any) -> None:
         if state.ending or not greeting_state["sent"]:
             return
+        if consent_gate is not None and not consent_gate.open:
+            return  # the consent timer owns silence until the shop says yes
         if state.line_wait:
             logger.info("Idle event ignored during line_wait (call_id={})", call_id)
             return
@@ -533,6 +671,7 @@ def build_call_pipeline(
         idle_check_text=idle_check_text,
         early_stop_text=early_stop_text,
         watchdog_task_holder=bg_tasks,
+        consent_gate=consent_gate,
     )
 
 

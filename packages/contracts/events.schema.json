@@ -20,7 +20,7 @@
     },
     "Decision": { "enum": ["confirmed", "available", "no_stock", "needs_check"] },
     "EndReason": {
-      "enum": ["completed", "no_answer", "busy", "rejected", "voicemail", "silent", "early_stop", "cancelled", "timeout", "hung_up", "wrong_number", "error"]
+      "enum": ["completed", "no_answer", "busy", "rejected", "voicemail", "silent", "early_stop", "cancelled", "timeout", "hung_up", "wrong_number", "error", "declined", "no_consent", "automated_line"]
     },
     "Speaker": { "enum": ["agent", "shop"] },
     "Mode": { "enum": ["demo", "live"] },
@@ -80,7 +80,7 @@
     "Shop": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Public view of a shop. Never contains a phone number.",
+      "description": "Public view of a shop. Never contains a phone number, except contact_phone: a nearby-live shop's own public business listing, shown so the family can call to reserve. Shared replays drop it.",
       "required": ["id", "name", "area", "address", "languages", "is_demo", "lat", "lng"],
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 64 },
@@ -90,7 +90,9 @@
         "languages": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Language" } },
         "is_demo": { "type": "boolean" },
         "lat": { "type": ["number", "null"] },
-        "lng": { "type": ["number", "null"] }
+        "lng": { "type": ["number", "null"] },
+        "distance_m": { "type": ["integer", "null"], "minimum": 0, "description": "nearby-live: metres from the searched location." },
+        "contact_phone": { "type": ["string", "null"], "pattern": "^[+]91[1-9][0-9]{9}$", "description": "nearby-live only: the shop's public business number (E.164)." }
       }
     },
 

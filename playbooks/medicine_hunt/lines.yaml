@@ -71,6 +71,28 @@ agent:
     te-IN: "ధన్యవాదాలు అండి, మీరు చెప్పింది కుటుంబానికి చెప్తాం."
     en-IN: "Thank you, I'll pass this on to the family."
     kn-IN: "ಧನ್ಯವಾದ, ನೀವು ಹೇಳಿದ್ದನ್ನ ಕುಟುಂಬದವರಿಗೆ ಹೇಳ್ತೀವಿ."
+  # nearby-live only (ADR-021): consent is asked before any question and cannot be turned off.
+  # consent_opening is the first sentence of every nearby call (INV-2) and is uninterruptible.
+  consent_opening:
+    hi-IN: "नमस्ते, मैं Sau Phone का AI असिस्टेंट हूँ, एक पेशेंट की फ़ैमिली के लिए कॉल कर रहा हूँ। क्या मैं एक दवाई के बारे में 30 सेकंड पूछ सकता हूँ?"
+    te-IN: "నమస్కారం అండి, నేను Sau Phone AI అసిస్టెంట్‌ని, ఒక పేషెంట్ కుటుంబం తరఫున ఫోన్ చేస్తున్నాను. ఒక మందు గురించి 30 సెకండ్లు అడగవచ్చా?"
+    en-IN: "Hello, I'm Sau Phone's AI assistant, calling for a patient's family. May I ask you about a medicine for 30 seconds?"
+    kn-IN: "ನಮಸ್ಕಾರ, ನಾನು Sau Phone ನ AI ಅಸಿಸ್ಟೆಂಟ್, ಒಬ್ಬ ಪೇಷೆಂಟ್ ಕುಟುಂಬದ ಪರವಾಗಿ ಫೋನ್ ಮಾಡ್ತಿದ್ದೀನಿ. ಒಂದು ಔಷಧಿ ಬಗ್ಗೆ 30 ಸೆಕೆಂಡ್ ಕೇಳಬಹುದಾ?"
+  consent_repeat:
+    hi-IN: "माफ़ कीजिए, क्या मैं एक दवाई के बारे में 30 सेकंड पूछ सकता हूँ? हाँ या ना बोलिए।"
+    te-IN: "క్షమించండి, ఒక మందు గురించి 30 సెకండ్లు అడగవచ్చా? అవును లేదా వద్దు చెప్పండి."
+    en-IN: "Sorry, may I ask you about a medicine for 30 seconds? Please say yes or no."
+    kn-IN: "ಕ್ಷಮಿಸಿ, ಒಂದು ಔಷಧಿ ಬಗ್ಗೆ 30 ಸೆಕೆಂಡ್ ಕೇಳಬಹುದಾ? ಹೌದು ಅಥವಾ ಬೇಡ ಅಂತ ಹೇಳಿ."
+  consent_declined:
+    hi-IN: "कोई बात नहीं जी, परेशान करने के लिए माफ़ी। धन्यवाद।"
+    te-IN: "పర్వాలేదు అండి, ఇబ్బంది పెట్టినందుకు క్షమించండి. ధన్యవాదాలు."
+    en-IN: "No problem, sorry to disturb you. Thank you."
+    kn-IN: "ಪರವಾಗಿಲ್ಲ, ತೊಂದರೆ ಕೊಟ್ಟಿದ್ದಕ್ಕೆ ಕ್ಷಮಿಸಿ. ಧನ್ಯವಾದ."
+  consent_ask:
+    hi-IN: "धन्यवाद जी। क्या आपके पास {medicine} है? {quantity_words} {unit} चाहिए।"
+    te-IN: "ధన్యవాదాలు అండి. మీ దగ్గర {medicine} ఉందా? {quantity_words} {unit} కావాలి."
+    en-IN: "Thank you. Do you have {medicine}? We need {quantity_words} {unit}."
+    kn-IN: "ಧನ್ಯವಾದ. ನಿಮ್ಮ ಹತ್ರ {medicine} ಇದೆಯಾ? {quantity_words} {unit} ಬೇಕು."
 
 # Which fixed line end_call speaks for each reason. Early stop is system-initiated and uses agent.early_stop.
 end_call_lines:
@@ -113,6 +135,13 @@ user:
     te-IN: "{shop} దగ్గర ఉంది, కానీ ఉంచలేదు. వెళ్ళే ముందు ఒకసారి ఫోన్ చేయండి."
     en-IN: "{shop} has it but would not hold it. Call them before you go."
     kn-IN: "{shop} ಹತ್ರ ಇದೆ, ಆದರೆ ಇಟ್ಟುಕೊಳ್ಳಲ್ಲ ಅಂದ್ರು. ಹೋಗೋ ಮುಂಚೆ ಒಂದು ಸಲ ಫೋನ್ ಮಾಡಿ."
+  # nearby-live with ALLOW_HOLDS=false: the AI never asks for a hold, the family calls to reserve.
+  available_reserve:
+    hi-IN: "{shop} के पास है, {price} रुपये एक। रखवाने के लिए दुकान को फ़ोन कीजिए।"
+    hi-Latn: "{shop} ke paas hai, {price} rupaye ek. Rakhwane ke liye dukaan ko phone kijiye."
+    te-IN: "{shop} దగ్గర ఉంది, ఒక్కొక్కటి {price} రూపాయలు. ఉంచమని చెప్పడానికి షాపుకు ఫోన్ చేయండి."
+    en-IN: "Available at {shop}, {price} rupees each. Call the shop to reserve."
+    kn-IN: "{shop} ಹತ್ರ ಇದೆ, ಒಂದಕ್ಕೆ {price} ರೂಪಾಯಿ. ಇಟ್ಟುಕೊಳ್ಳೋಕೆ ಅಂಗಡಿಗೆ ಫೋನ್ ಮಾಡಿ."
   not_found:
     hi-IN: "{n} दुकानों में नहीं मिला। {referral_sentence} अगली {n} दुकानों को कॉल करूँ?"
     hi-Latn: "{n} dukaanon mein nahi mila. {referral_sentence} Agli {n} dukaanon ko call karoon?"
