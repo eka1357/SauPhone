@@ -34,6 +34,7 @@ from app.core.orchestrator import HuntOrchestrator
 from app.core.playbook import Playbook
 from app.core.render import Renderer
 from app.services.allowlist import load_allowlist_file
+from app.services.live_request import resolve_live_request
 from app.services.nearby import (
     NearbyDialer,
     build_nearby_run,
@@ -658,6 +659,7 @@ class HuntManager:
                 "used. Try again tomorrow.",
                 headers={"Retry-After": "3600"},
             )
+        resolved = self._resolved_live(body, nearby=True)
         self._check_limits(client_ip)
         self._purge_expired_live()
 
@@ -675,8 +677,7 @@ class HuntManager:
                 "Look up the shops again.",
             )
 
-        fallback = self._playbook.scenarios[HYBRID_SCENARIO_ID]["request"]
-        request = _normalize_hunt_request(body.request, fallback=fallback)
+        request = resolved
         if plan.basis == "gps" or not (isinstance(area, str) and area.strip()):
             # The user's own location wins. "Near Tirupati" -> "Tirupati": sentences add "near".
             request["area"] = (place_name(plan.location.label) or plan.location.label)[:120]
@@ -935,6 +936,7 @@ class HuntManager:
                 f"Hybrid live mode supports only scenario={HYBRID_SCENARIO_ID}.",
             )
 
+        resolved = self._resolved_live(body, nearby=False)
         self._check_limits(client_ip)
 
         now_ist = self._now_fn().astimezone(ZoneInfo(self._settings.tz_name))
@@ -964,7 +966,7 @@ class HuntManager:
                 self._playbook,
                 live_shop=shop,
                 settings=self._settings,
-                request=body.request,
+                request=resolved,
                 clock=clock,
                 dial_counters=pre_reserve_counters,
                 now_fn=self._now_fn,
@@ -999,6 +1001,16 @@ class HuntManager:
             shop.shop_id,
         )
         return response
+
+    def _resolved_live(self, body: CreateHuntBody, *, nearby: bool) -> dict[str, Any]:
+        """Never a demo default: medicine, strength, unit and name come from this request and
+        the catalogue; an incomplete or inconsistent request is refused before any dial."""
+        return resolve_live_request(
+            body.request,
+            self._playbook,
+            require_area=not nearby,  # nearby takes the place from the confirmed list
+            units=frozenset(str(u) for u in self._playbook.lexicon.get("units", {})),
+        )
 
     def _check_restricted_medicine(self, request: Mapping[str, Any] | None) -> None:
         if not isinstance(request, Mapping):

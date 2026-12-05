@@ -1473,9 +1473,11 @@ async def test_hybrid_live_per_shop_daily_cap_returns_429(tmp_path: Path) -> Non
     )
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http:
-        first = await http.post("/api/hunts", json={"mode": "live", "scenario": "found"})
+        # A live hunt always carries the user's own request (never the demo scenario's).
+        body = {"mode": "live", "scenario": "found", "request": _sample_request()}
+        first = await http.post("/api/hunts", json=body)
         assert first.status_code == 201
-        second = await http.post("/api/hunts", json={"mode": "live", "scenario": "found"})
+        second = await http.post("/api/hunts", json=body)
         assert second.status_code == 429
         assert second.json()["code"] == "rate_limited"
 
