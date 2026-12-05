@@ -46,7 +46,7 @@ from app.settings import Settings
 from app.telephony.vobiz_provider import VobizProvider
 from app.workers.base import CallWorker
 from app.workers.demo import DemoCallWorker
-from app.workers.live import LiveCallWorker
+from app.workers.sarvam import make_call_worker
 
 MAX_STORED_HUNTS = 200
 MAX_ACTIVE_HUNTS = 30
@@ -321,14 +321,15 @@ def build_hybrid_run(
             )
             run.calls.append(call)
             workers.append(
-                LiveCallWorker(
+                make_call_worker(
+                    settings,
+                    hunt_id=run.id,
                     call_id=call.id,
                     shop=live_shop,
                     display_shop_name=str(shop["name"]),
                     display_shop_area=str(shop["area"]),
                     language=live_language,
                     request=normalized_request,
-                    settings=settings,
                     hooks=orchestrator,
                     interrupt=call.interrupt,
                     dial_counters=dial_counters,
@@ -501,8 +502,7 @@ class HuntManager:
         missing = [
             name
             for name, ok in (
-                ("sarvam_key_missing", settings.has_sarvam_key),
-                ("vobiz_keys_missing", settings.has_vobiz_keys),
+                ("call_backend_keys_missing", settings.has_call_backend_keys),
                 ("app_secret_missing", bool(settings.app_secret.strip())),
                 ("public_base_url_missing", bool(settings.public_base_url.strip())),
             )
@@ -513,7 +513,7 @@ class HuntManager:
                 503,
                 "live_unavailable",
                 "Live calling is unavailable",
-                "nearby-live needs Sarvam and Vobiz credentials, APP_SECRET and PUBLIC_BASE_URL. "
+                "nearby-live needs the call backend credentials, APP_SECRET and PUBLIC_BASE_URL. "
                 "Try the demo instead.",
             )
         if not settings.is_call_window_open(self._now_fn()):
@@ -643,10 +643,14 @@ class HuntManager:
         if shop is None:
             return None, "live_shop_not_in_allowlist"
 
-        if not self._settings.has_sarvam_key:
-            return None, "sarvam_key_missing"
-        if not self._settings.has_vobiz_keys:
-            return None, "vobiz_keys_missing"
+        if self._settings.uses_sarvam_agent:
+            if self._settings.missing_sarvam_va():
+                return None, "sarvam_va_missing"
+        else:
+            if not self._settings.has_sarvam_key:
+                return None, "sarvam_key_missing"
+            if not self._settings.has_vobiz_keys:
+                return None, "vobiz_keys_missing"
         if not self._settings.app_secret.strip():
             return None, "app_secret_missing"
         if not self._settings.public_base_url.strip():
@@ -654,7 +658,8 @@ class HuntManager:
 
         language = shop.languages[0] if shop.languages else "hi-IN"
         try:
-            self._settings.tts_voice_for(language)
+            if not self._settings.uses_sarvam_agent:  # the hosted agent has its own voices
+                self._settings.tts_voice_for(language)
         except ValueError:
             return None, "tts_voice_missing"
 

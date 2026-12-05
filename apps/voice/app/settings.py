@@ -85,6 +85,16 @@ class Settings(BaseSettings):
     vobiz_auth_id: str = ""
     vobiz_auth_token: str = ""
     vobiz_from_number: str = ""
+    # Which service places live calls (ADR-021): vobiz (our Pipecat agent) or sarvam (a hosted
+    # Sarvam Voice Agent, the "Sau Phone shop caller"; results arrive on POST /sarvam/webhook).
+    call_backend: Literal["vobiz", "sarvam"] = "vobiz"
+    sarvam_va_api_key: str = ""
+    sarvam_va_org_id: str = ""
+    sarvam_va_workspace_id: str = ""
+    sarvam_va_app_id: str = ""
+    sarvam_va_app_version: str = ""
+    sarvam_va_connection_id: str = ""
+    sarvam_va_agent_number: str = ""
 
     # Post-call verifier
     verifier_provider: Literal["sarvam", "gemini"] = "sarvam"
@@ -139,6 +149,30 @@ class Settings(BaseSettings):
             and self.vobiz_from_number.strip()
         )
 
+    @property
+    def uses_sarvam_agent(self) -> bool:
+        return self.call_backend == "sarvam"
+
+    @property
+    def has_call_backend_keys(self) -> bool:
+        """Credentials for whichever backend places live calls (CALL_BACKEND)."""
+        if self.uses_sarvam_agent:
+            return not self.missing_sarvam_va()
+        return self.has_sarvam_key and self.has_vobiz_keys
+
+    def missing_sarvam_va(self) -> list[str]:
+        """SARVAM_VA_* settings that are still empty (names only, never values)."""
+        fields = {
+            "SARVAM_VA_API_KEY": self.sarvam_va_api_key,
+            "SARVAM_VA_ORG_ID": self.sarvam_va_org_id,
+            "SARVAM_VA_WORKSPACE_ID": self.sarvam_va_workspace_id,
+            "SARVAM_VA_APP_ID": self.sarvam_va_app_id,
+            "SARVAM_VA_APP_VERSION": self.sarvam_va_app_version,
+            "SARVAM_VA_CONNECTION_ID": self.sarvam_va_connection_id,
+            "SARVAM_VA_AGENT_NUMBER": self.sarvam_va_agent_number,
+        }
+        return [name for name, value in fields.items() if not value.strip()]
+
     def tts_voice_for(self, language: str) -> str:
         """Return the configured Bulbul v4-flash voice for a call language, or fail clearly."""
         voice_map = {
@@ -182,15 +216,18 @@ class Settings(BaseSettings):
             reasons.append("APP_MODE is demo")
         if not self.live_dial_enabled:
             reasons.append("LIVE_DIAL_ENABLED is false")
-        if not self.has_sarvam_key:
-            reasons.append("SARVAM_API_KEY is missing")
-        if not self.has_vobiz_keys:
-            reasons.append("VOBIZ credentials are missing")
+        if self.uses_sarvam_agent:
+            reasons.extend(f"{name} is missing" for name in self.missing_sarvam_va())
+        else:
+            if not self.has_sarvam_key:
+                reasons.append("SARVAM_API_KEY is missing")
+            if not self.has_vobiz_keys:
+                reasons.append("VOBIZ credentials are missing")
         if not self.app_secret.strip():
             reasons.append("APP_SECRET is missing")
         if not self.public_base_url.strip():
             reasons.append("PUBLIC_BASE_URL is missing")
-        if not self.sarvam_tts_voice.strip():
+        if not self.uses_sarvam_agent and not self.sarvam_tts_voice.strip():
             reasons.append("SARVAM_TTS_VOICE is empty")
         if self.nearby_live_enabled:
             if not self.live_access_code.strip():
@@ -204,20 +241,23 @@ class Settings(BaseSettings):
         if self.app_mode != "live":
             return
         missing: list[str] = []
-        if not self.has_sarvam_key:
-            missing.append("SARVAM_API_KEY")
-        if not self.vobiz_auth_id.strip():
-            missing.append("VOBIZ_AUTH_ID")
-        if not self.vobiz_auth_token.strip():
-            missing.append("VOBIZ_AUTH_TOKEN")
-        if not self.vobiz_from_number.strip():
-            missing.append("VOBIZ_FROM_NUMBER")
+        if self.uses_sarvam_agent:
+            missing.extend(self.missing_sarvam_va())
+        else:
+            if not self.has_sarvam_key:
+                missing.append("SARVAM_API_KEY")
+            if not self.vobiz_auth_id.strip():
+                missing.append("VOBIZ_AUTH_ID")
+            if not self.vobiz_auth_token.strip():
+                missing.append("VOBIZ_AUTH_TOKEN")
+            if not self.vobiz_from_number.strip():
+                missing.append("VOBIZ_FROM_NUMBER")
+            if not self.sarvam_tts_voice.strip():
+                missing.append("SARVAM_TTS_VOICE")
         if not self.app_secret.strip():
             missing.append("APP_SECRET")
         if not self.public_base_url.strip():
             missing.append("PUBLIC_BASE_URL")
-        if not self.sarvam_tts_voice.strip():
-            missing.append("SARVAM_TTS_VOICE")
         if self.nearby_live_enabled:
             # Strangers' phones ring in this mode: a hunt must never start without the code.
             if not self.live_access_code.strip():

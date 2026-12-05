@@ -16,6 +16,7 @@ from app.api.config import router as config_router
 from app.api.errors import install_error_handlers
 from app.api.hunts import router as hunts_router
 from app.api.intake import router as intake_router
+from app.api.sarvam_webhooks import router as sarvam_router
 from app.api.shops import router as shops_router
 from app.core.intake_rules import IntakeParser
 from app.core.playbook import Playbook, load_playbook
@@ -123,6 +124,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(intake_router)
     app.include_router(hunts_router)
     app.include_router(shops_router)
+    app.include_router(sarvam_router)  # ADR-021; needs no voice stack
     _include_live_routes(app, cfg)
 
     # The demo page is served by the same process so one container is the whole product.

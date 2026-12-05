@@ -36,7 +36,7 @@ from app.services.shop_finder import NearbyShop, ResolvedLocation
 from app.settings import Settings
 from app.telephony.vobiz_provider import VobizProvider
 from app.workers.base import CallWorker
-from app.workers.live import LiveCallWorker
+from app.workers.sarvam import make_call_worker
 
 # Outcomes that put a number on the do-not-call list: the shop said no, or asked us to stop.
 DO_NOT_CALL_OUTCOMES = frozenset({"declined", "refused"})
@@ -135,7 +135,12 @@ def pick_shops(
 
 
 def call_language(settings: Settings, preferred: str) -> str:
-    """The state's language when its voice is configured, else English."""
+    """The state's language when its voice is configured, else English.
+
+    The hosted Sarvam agent (CALL_BACKEND=sarvam) brings its own voices for every language.
+    """
+    if settings.uses_sarvam_agent:
+        return preferred if preferred in ("hi-IN", "te-IN", "kn-IN", "en-IN") else "en-IN"
     for language in (preferred, "en-IN"):
         try:
             settings.tts_voice_for(language)
@@ -232,14 +237,15 @@ def build_nearby_run(
             dialer.outcome(phone, reason)
 
         workers.append(
-            LiveCallWorker(
+            make_call_worker(
+                settings,
+                hunt_id=run.id,
                 call_id=call.id,
                 shop=_shop_record(shop, language),
                 display_shop_name=shop.name,
                 display_shop_area=shop.area,
                 language=language,
                 request=request,
-                settings=settings,
                 hooks=orchestrator,
                 interrupt=call.interrupt,
                 now_fn=now_fn,

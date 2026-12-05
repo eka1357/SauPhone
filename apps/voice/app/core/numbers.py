@@ -308,6 +308,9 @@ _HUNDRED = {
     "ನೂರು",
     "ನೂರ",
 }
+# Latin "so" is Hinglish for sau (100) only after a number ("do so" = 200). On its own it is the
+# English word, which starts many English transcripts ("So 2 vials at 420, right?").
+_AMBIGUOUS_LEADING_HUNDRED = frozenset({"so"})
 _THOUSAND = {
     "हज़ार",
     "हजार",
@@ -444,6 +447,8 @@ def _parse_run(tokens: list[str], start: int) -> tuple[int, int] | None:
     while index < len(tokens):
         token = tokens[index]
         mult = _multiplier(token)
+        if consumed == 0 and token in _AMBIGUOUS_LEADING_HUNDRED:
+            break  # English "so" ("So 2 vials ...") is not "sau"; "do so" (200) still counts
         if mult is not None and (consumed > 0 or mult == 100):
             if mult == 100:
                 current = (current or 1) * 100

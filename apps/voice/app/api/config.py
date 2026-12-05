@@ -83,6 +83,8 @@ class PublicConfigResponse(BaseModel):
     allow_holds: bool = False
     # Which live mode the page should present: "demo", "hybrid" or "nearby".
     live_mode: str = "demo"
+    # Who places live calls (ADR-021): "vobiz" (live captions) or "sarvam" (transcript at the end).
+    call_backend: str = "vobiz"
     limits: LimitsConfig
     call_window: CallWindowConfig
     languages: list[str]
@@ -219,6 +221,7 @@ async def api_config(request: Request) -> PublicConfigResponse:
         nearby_live=nearby,
         allow_holds=settings.allow_holds,
         live_mode=live_mode,
+        call_backend=settings.call_backend,
         limits=LimitsConfig(
             max_parallel_calls=settings.max_parallel_calls,
             call_max_duration_s=settings.call_max_duration_s,
