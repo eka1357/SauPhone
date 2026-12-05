@@ -7,6 +7,8 @@ in Latin script for Hindi) or None to show `text`.
 
 from __future__ import annotations
 
+import re
+import string
 from collections.abc import Callable, Mapping
 from typing import Any, Final
 
@@ -124,6 +126,37 @@ _CONCEPT_WORDS: Final[dict[str, dict[str, str]]] = {
 }
 
 
+_FORMATTER: Final = string.Formatter()
+_SPACE_BEFORE_PUNCT: Final = re.compile(r"\s+([,.;:!?।])")
+_MULTI_SPACE: Final = re.compile(r"[ ]{2,}")
+_EMPTY_VALUES: Final = (None, "", "None", "null")
+
+
+def fill_template(template: str, values: Mapping[str, Any]) -> str:
+    """`str.format` that never prints a missing value: no "None", "null" or "{name}" on screen.
+
+    A missing, None or empty variable renders as nothing; the spaces around it are then tidied.
+    Lines whose variables are all present come out exactly as `str.format` would make them.
+    """
+    out: list[str] = []
+    gap = False
+    for literal, name, spec, conversion in _FORMATTER.parse(template):
+        out.append(literal)
+        if name is None:
+            continue
+        value = values.get(name)
+        if value in _EMPTY_VALUES:
+            gap = True
+            continue
+        if conversion:
+            value = _FORMATTER.convert_field(value, conversion)
+        out.append(_FORMATTER.format_field(value, spec or ""))
+    text = "".join(out)
+    if gap:
+        text = _SPACE_BEFORE_PUNCT.sub(lambda m: m.group(1), _MULTI_SPACE.sub(" ", text)).strip()
+    return text
+
+
 def localize_needed_by(text: str | None, variant: str, *, keep_tak: bool = False) -> str:
     """Re-express "kal subah 9 baje tak" in another language variant, word by word."""
     if not text:
@@ -198,10 +231,10 @@ class Renderer:
         variables: Callable[[str], Mapping[str, Any]],
     ) -> dict[str, Any]:
         """Render `section.key` for `lang`, plus its display variant when there is one."""
-        text = self.template(section, key, lang).format(**variables(lang))
+        text = fill_template(self.template(section, key, lang), variables(lang))
         display_variant = _DISPLAY_VARIANT.get(lang)
         display = (
-            self.template(section, key, display_variant).format(**variables(display_variant))
+            fill_template(self.template(section, key, display_variant), variables(display_variant))
             if display_variant
             else None
         )
@@ -265,7 +298,9 @@ class Renderer:
         return self.spoken("user", "found", lang, variables)
 
     def partial_suffix(self, remaining: int, lang: str) -> str:
-        return self.template("user", "found_partial_suffix", lang).format(remaining=remaining)
+        return fill_template(
+            self.template("user", "found_partial_suffix", lang), {"remaining": remaining}
+        )
 
     def available_no_hold(self, shop: Mapping[str, Any], lang: str) -> dict[str, Any]:
         return self.spoken("user", "available_no_hold", lang, lambda _v: {"shop": shop["name"]})
@@ -283,8 +318,9 @@ class Renderer:
         def variables(variant: str) -> dict[str, Any]:
             sentence = ""
             if referral:
-                sentence = self.template("user", "referral_sentence", variant).format(
-                    referral_name=referral
+                sentence = fill_template(
+                    self.template("user", "referral_sentence", variant),
+                    {"referral_name": referral},
                 )
             return {"n": shops_called, "referral_sentence": sentence}
 

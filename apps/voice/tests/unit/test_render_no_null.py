@@ -1,0 +1,82 @@
+"""No spoken or shown line may print a missing value: never "null", "None" or a "{placeholder}"."""
+
+from __future__ import annotations
+
+import string
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+from app.core.intake_rules import IntakeParser
+from app.core.playbook import load_playbook
+from app.core.render import Renderer, fill_template
+from app.settings import REPO_ROOT
+
+LINES_PATH = REPO_ROOT / "playbooks" / "medicine_hunt" / "lines.yaml"
+FORBIDDEN = ("null", "None", "{", "}")
+
+
+def _templates() -> list[tuple[str, str, str, str]]:
+    lines: dict[str, Any] = yaml.safe_load(Path(LINES_PATH).read_text(encoding="utf-8"))
+    found: list[tuple[str, str, str, str]] = []
+    for section, block in lines.items():
+        if not isinstance(block, dict):
+            continue
+        for key, variants in block.items():
+            if not isinstance(variants, dict):
+                continue
+            for variant, text in variants.items():
+                if isinstance(text, str):
+                    found.append((section, key, variant, text))
+    return found
+
+
+def _clean(text: str) -> None:
+    for word in FORBIDDEN:
+        assert word not in text, text
+
+
+def test_fill_template_drops_missing_values_and_keeps_full_lines_identical() -> None:
+    assert fill_template("ఏ మందు కావాలి?", {}) == "ఏ మందు కావాలి?"
+    assert fill_template("{a} or {b}?", {"a": "Crocin", "b": None}) == "Crocin or?"
+    assert fill_template("Need {n} {unit}.", {"n": 2, "unit": ""}) == "Need 2."
+    assert fill_template("Need {n} {unit}.", {"n": 2, "unit": "strips"}) == "Need 2 strips."
+    assert fill_template("{x}", {"x": "None"}) == ""
+
+
+@pytest.mark.parametrize(("section", "key", "variant", "text"), _templates())
+def test_every_line_renders_without_null_none_or_braces(
+    section: str, key: str, variant: str, text: str
+) -> None:
+    del section, key, variant
+    names = {name for _, name, _, _ in string.Formatter().parse(text) if name}
+    _clean(fill_template(text, {}))  # every variable missing
+    _clean(fill_template(text, dict.fromkeys(names, None)))
+    _clean(fill_template(text, dict.fromkeys(names, "None")))
+
+
+@pytest.mark.parametrize("language", ["hi-IN", "te-IN", "en-IN"])
+@pytest.mark.parametrize(
+    "utterance",
+    ["", "Cisplatin", "Carbo", "cisplatin 50 mg", "Ameerpet", "naam Ravi", "kuch bhi"],
+)
+def test_clarify_questions_never_show_null(language: str, utterance: str) -> None:
+    parser = IntakeParser.from_playbook(load_playbook(REPO_ROOT / "playbooks"))
+    result = parser.parse(utterance or "chahiye", language=language)
+    clarify = result["clarify"]
+    if clarify is None:
+        return
+    question = clarify["question"]
+    _clean(str(question["text"]))
+    if question["display"] is not None:
+        _clean(str(question["display"]))
+    assert question["text"].strip()
+
+
+def test_spoken_display_is_none_not_text_for_telugu() -> None:
+    """Telugu has no display variant: `display` is JSON null; the page skips it, never prints it."""
+    renderer = Renderer(yaml.safe_load(Path(LINES_PATH).read_text(encoding="utf-8")))
+    spoken = renderer.spoken("user", "ask_medicine", "te-IN", lambda _v: {})
+    assert spoken == {"text": "ఏ మందు కావాలి?", "language": "te-IN", "display": None}
