@@ -14,7 +14,7 @@ import asyncio
 import time
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
-from typing import Any
+from typing import Any, Final
 
 from loguru import logger
 
@@ -132,6 +132,85 @@ def pick_shops(
         if dialer.callable_now(shop.phone.e164):
             picked.append(shop)
     return picked
+
+
+# Reasons that stop every call, whatever the shop: one message for the whole list.
+_GLOBAL_BLOCKS: Final[tuple[str, ...]] = (
+    "app_mode_not_live",
+    "live_dial_disabled",
+    "live_nearby_disabled",
+    "kill_switch_active",
+    "outside_call_window",
+    "daily_call_cap_reached",
+)
+# Reasons about one number: the shop itself cannot be called today.
+_CALLED_OR_DECLINED: Final = frozenset({"shop_daily_cap_reached", "shop_do_not_call"})
+
+
+def window_text(settings: Settings) -> str:
+    zone = "IST" if settings.tz_name == "Asia/Kolkata" else settings.tz_name
+    return f"Calls are allowed {settings.call_window_start} to {settings.call_window_end} {zone}."
+
+
+def unavailable_reason(
+    shops: Sequence[NearbyShop],
+    dialer: NearbyDialer,
+    settings: Settings,
+    *,
+    near: str,
+) -> dict[str, str]:
+    """Why no shop of this search can be called now, as {code, message}. Places no call.
+
+    Each blocked state has its own message. Only a dial counts against a number's daily limit
+    (`NearbyStore.record_call`); a search or an unconfirmed list counts against nothing.
+    """
+    if dialer.store.hunts_today() >= settings.nearby_max_hunts_per_day:
+        n = settings.nearby_max_hunts_per_day
+        return {
+            "code": "daily_hunt_cap_reached",
+            "message": f"Today's limit of {n} nearby hunts has been used. Try again tomorrow.",
+        }
+    if not shops:
+        return {
+            "code": "no_phone_numbers",
+            "message": (
+                f"No pharmacy with a phone number was found {near}. "
+                "Try a wider area or another place."
+            ),
+        }
+    reasons = [dialer.check(shop.phone.e164, active=0).reason for shop in shops]
+    for blocked in _GLOBAL_BLOCKS:
+        if blocked in reasons:
+            return {"code": blocked, "message": _global_message(blocked, settings)}
+    if all(reason in _CALLED_OR_DECLINED for reason in reasons):
+        k = len(reasons)
+        return {
+            "code": "all_called_today",
+            "message": (
+                f"All {k} {'pharmacy' if k == 1 else 'pharmacies'} found {near} were already "
+                "called today or asked not to be called. Try another area."
+            ),
+        }
+    return {
+        "code": "no_callable_numbers",
+        "message": (
+            f"None of the pharmacies found {near} has a number we may call. "
+            "Try a wider area or another place."
+        ),
+    }
+
+
+def _global_message(code: str, settings: Settings) -> str:
+    if code == "outside_call_window":
+        return window_text(settings)
+    if code == "daily_call_cap_reached":
+        return (
+            f"Today's limit of {settings.max_live_calls_per_day} real calls has been used. "
+            "Calls start again tomorrow."
+        )
+    if code == "kill_switch_active":
+        return "Calling is paused by the operator."
+    return "Real calls are turned off on this server."
 
 
 def call_language(settings: Settings, preferred: str) -> str:

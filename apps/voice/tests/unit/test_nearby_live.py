@@ -28,6 +28,8 @@ from app.services.shop_finder import (
     RawPlace,
     ResolvedLocation,
     ShopFinder,
+    near_phrase,
+    place_name,
     select_shops,
 )
 from app.settings import REPO_ROOT, Settings
@@ -660,7 +662,7 @@ async def test_my_location_wins_and_a_different_named_area_asks_first(tmp_path: 
         assert created.status_code == 201, created.text
         hunt = created.json()
         run = manager.get(hunt["hunt_id"], hunt["view_token"])
-        assert run.request["area"] == "Near Tirupati"
+        assert run.request["area"] == "Tirupati"  # the place, not "Near Tirupati"
         await _until(lambda: len(provider.placed) == 4)
         assert {number for _, number in provider.placed} == NUMBERS
     await manager.shutdown()
@@ -692,4 +694,135 @@ async def test_call_more_offers_only_shops_not_called_today(tmp_path: Path) -> N
 
         done = (await http.post("/api/nearby/locate", json=gps, headers=headers)).json()
         assert done["callable"] == 0 and done["plan_id"] is None
+    await manager.shutdown()
+
+
+async def _locate(http: AsyncClient, body: dict[str, Any]) -> dict[str, Any]:
+    resp = await http.post("/api/nearby/locate", json=body, headers={"X-Live-Code": CODE})
+    assert resp.status_code == 200, resp.text
+    data: dict[str, Any] = resp.json()
+    return data
+
+
+async def test_searches_and_unconfirmed_lists_count_against_no_daily_cap(tmp_path: Path) -> None:
+    """Only a dial counts against a number's limit; searches and unconfirmed lists count nothing."""
+    settings = _settings(tmp_path, nearby_max_hunts_per_day=1)
+    provider = _FakeProvider()
+    app = create_app(settings)
+    manager = _manager(settings, tmp_path, provider)
+    app.state.hunts = manager
+    gps = {"location": {"lat": TIRUPATI[0], "lng": TIRUPATI[1]}}
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        for _ in range(12):  # more searches than any daily cap; none is confirmed
+            listed = await _locate(http, gps)
+            assert listed["callable"] == 4 and listed["plan_id"] and listed["unavailable"] is None
+        store = manager.nearby_dialer.store
+        assert store.calls_today() == 0 and store.hunts_today() == 0
+        assert all(store.number_calls_today(number) == 0 for number in NUMBERS)
+        assert provider.placed == []
+        state = json.loads(store.path.read_text(encoding="utf-8")) if store.path.exists() else {}
+        assert not state.get("numbers_today") and not state.get("calls_today")
+
+        # The one confirmed hunt of the day still goes ahead after all those searches.
+        hunt = await http.post(
+            "/api/hunts", json=await _confirmed(http), headers={"X-Live-Code": CODE}
+        )
+        assert hunt.status_code == 201, hunt.text
+        await _until(lambda: len(provider.placed) == 4)
+        assert store.hunts_today() == 1 and store.calls_today() == 4
+    await manager.shutdown()
+
+
+@pytest.mark.parametrize(
+    ("overrides", "prepare", "code", "expected"),
+    [
+        (
+            {"nearby_max_hunts_per_day": 1},
+            lambda store: store.record_hunt(),
+            "daily_hunt_cap_reached",
+            "Today's limit of 1 nearby hunts has been used. Try again tomorrow.",
+        ),
+        (
+            {"max_live_calls_per_day": 1},
+            lambda store: store.record_call("+919811122233"),  # a shop somewhere else
+            "daily_call_cap_reached",
+            "Today's limit of 1 real calls has been used. Calls start again tomorrow.",
+        ),
+        (
+            {},
+            lambda store: [store.record_call(number) for number in sorted(NUMBERS)],
+            "all_called_today",
+            "All 4 pharmacies found near Tirupati were already called today or asked not to be "
+            "called. Try another area.",
+        ),
+    ],
+)
+async def test_each_blocked_state_has_its_own_message(
+    tmp_path: Path,
+    overrides: dict[str, Any],
+    prepare: Callable[[NearbyStore], object],
+    code: str,
+    expected: str,
+) -> None:
+    settings = _settings(tmp_path, **overrides)
+    app = create_app(settings)
+    manager = _manager(settings, tmp_path, _FakeProvider())
+    app.state.hunts = manager
+    prepare(manager.nearby_dialer.store)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        found = await _locate(http, {"location": {"lat": TIRUPATI[0], "lng": TIRUPATI[1]}})
+    assert found["callable"] == 0 and found["plan_id"] is None and found["shops"] == []
+    assert found["unavailable"] == {"code": code, "message": expected}
+    assert "near near" not in expected.lower()
+    await manager.shutdown()
+
+
+async def test_no_phone_numbers_and_outside_hours_messages(tmp_path: Path) -> None:
+    settings = _settings(tmp_path)
+    app = create_app(settings)
+    app.state.hunts = _manager(settings, tmp_path, _FakeProvider())
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        empty = await _locate(http, {"area": "Ameerpet"})
+    assert empty["unavailable"] == {
+        "code": "no_phone_numbers",
+        "message": "No pharmacy with a phone number was found near Ameerpet, Hyderabad. "
+        "Try a wider area or another place.",
+    }
+
+    late_settings = _settings(tmp_path / "late")
+    late_app = create_app(late_settings)
+    late_app.state.hunts = _manager(late_settings, tmp_path, _FakeProvider(), now=CLOSED)
+    async with AsyncClient(transport=ASGITransport(app=late_app), base_url="http://t") as http:
+        late = await http.post(
+            "/api/nearby/locate",
+            json={"location": {"lat": TIRUPATI[0], "lng": TIRUPATI[1]}},
+            headers={"X-Live-Code": CODE},
+        )
+    assert late.status_code == 423
+    assert late.json()["detail"] == "Calls are allowed 09:00 to 21:30 IST."
+
+
+async def test_near_labels_are_not_doubled(tmp_path: Path) -> None:
+    """Labels like "Near Tirupati" already say near: no sentence may say "near Near Tirupati"."""
+    assert place_name("Near Tirupati") == "Tirupati"
+    assert place_name("Ameerpet, Hyderabad") == "Ameerpet, Hyderabad"
+    assert near_phrase("Near Tirupati") == "near Tirupati"
+    assert near_phrase("Your location") == "near you"
+    settings = _settings(tmp_path)
+    provider = _FakeProvider()
+    app = create_app(settings)
+    manager = _manager(settings, tmp_path, provider)
+    app.state.hunts = manager
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as http:
+        listed = await _locate(http, {"location": {"lat": TIRUPATI[0], "lng": TIRUPATI[1]}})
+        assert listed["label"] == "Near Tirupati" and listed["name"] == "Tirupati"
+        created = await http.post(
+            "/api/hunts",
+            json=_body(nearby_plan_id=listed["plan_id"]),
+            headers={"X-Live-Code": CODE},
+        )
+        assert created.status_code == 201, created.text
+        reply = created.json()
+        run = manager.get(reply["hunt_id"], reply["view_token"])
+        assert run.request["area"] == "Tirupati"
     await manager.shutdown()

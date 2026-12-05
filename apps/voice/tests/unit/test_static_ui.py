@@ -198,3 +198,23 @@ def test_referrals_show_on_the_tile_and_under_shops_suggested_trying() -> None:
     assert "`Suggests trying: ${result.alternative_shop}`" in script
     assert '"Shops suggested trying"' in script
     assert "`: try ${referral.name}`" in script
+
+
+def test_no_sentence_says_near_twice() -> None:
+    """Location labels already start with "Near": every sentence goes through nearText/placeName."""
+    app_js = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
+    assert r'replace(/^near\s+/i, "")' in app_js
+    raw_near = re.findall(r"[Nn]ear \$\{(?!placeName\()([^}]*)\}", app_js)
+    assert raw_near == ["name"], raw_near  # only inside nearText, after the prefix is stripped
+    for label in ("found.label", "request.area", "recorded.area", "where"):
+        assert f"nearText({label})" in app_js
+
+
+def test_each_blocked_state_shows_the_server_message_and_never_null() -> None:
+    app_js = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
+    assert "No more pharmacies near" not in app_js
+    assert "found.unavailable.message" in app_js
+    assert "the voice service is out of date" in app_js
+    # replaceChildren prints null as the text "null"; every caller uses fill(), which drops it.
+    assert app_js.count(".replaceChildren(") == 1
+    assert "kid !== null && kid !== undefined && kid !== false" in app_js

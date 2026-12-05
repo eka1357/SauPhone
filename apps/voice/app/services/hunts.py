@@ -34,7 +34,14 @@ from app.core.orchestrator import HuntOrchestrator
 from app.core.playbook import Playbook
 from app.core.render import Renderer
 from app.services.allowlist import load_allowlist_file
-from app.services.nearby import NearbyDialer, build_nearby_run, call_language, pick_shops
+from app.services.nearby import (
+    NearbyDialer,
+    build_nearby_run,
+    call_language,
+    pick_shops,
+    unavailable_reason,
+    window_text,
+)
 from app.services.nearby_store import NearbyStore
 from app.services.shop_finder import (
     LocationNotFound,
@@ -44,6 +51,8 @@ from app.services.shop_finder import (
     ShopFinder,
     ShopSearchFailed,
     haversine_m,
+    near_phrase,
+    place_name,
 )
 from app.settings import Settings
 from app.telephony.vobiz_provider import VobizProvider
@@ -533,8 +542,7 @@ class HuntManager:
                 423,
                 "outside_call_window",
                 "Outside calling hours",
-                f"Shops are called only between {settings.call_window_start} "
-                f"and {settings.call_window_end} ({settings.tz_name}).",
+                window_text(settings),
             )
 
     def _plan_view(self, found: NearbySearch, basis: Literal["gps", "area"]) -> dict[str, Any]:
@@ -542,13 +550,24 @@ class HuntManager:
         picked = pick_shops(found.shops, self.nearby_dialer, limit=limit)
         language = call_language(self._settings, found.location.language)
         plan_id = ""
+        unavailable: dict[str, str] | None = None
+        if self.nearby_dialer.store.hunts_today() >= self._settings.nearby_max_hunts_per_day:
+            picked = []  # the hunt would be refused: do not offer a list that cannot be called
         if picked:
             plan_id = self._store_plan(
                 _NearbyPlan(found.location, tuple(picked), basis, time.monotonic())
             )
+        else:
+            unavailable = unavailable_reason(
+                found.shops,
+                self.nearby_dialer,
+                self._settings,
+                near=near_phrase(found.location.label),
+            )
         return {
             "status": "ready",
             "plan_id": plan_id or None,
+            "unavailable": unavailable,
             "basis": basis,
             **_place_view(found.location),
             "language": language,
@@ -632,7 +651,8 @@ class HuntManager:
                 429,
                 "rate_limited",
                 "Live calling limit reached",
-                f"nearby-live allows {settings.nearby_max_hunts_per_day} searches a day.",
+                f"Today's limit of {settings.nearby_max_hunts_per_day} nearby hunts has been "
+                "used. Try again tomorrow.",
                 headers={"Retry-After": "3600"},
             )
         self._check_limits(client_ip)
@@ -648,14 +668,15 @@ class HuntManager:
                 404,
                 "no_shops_nearby",
                 "No pharmacies to call nearby",
-                "No nearby pharmacy with a phone number can be called today. "
-                "Try a wider area or another place.",
+                "Every shop on this list has been called since you confirmed it. "
+                "Look up the shops again.",
             )
 
         fallback = self._playbook.scenarios[HYBRID_SCENARIO_ID]["request"]
         request = _normalize_hunt_request(body.request, fallback=fallback)
         if plan.basis == "gps" or not (isinstance(area, str) and area.strip()):
-            request["area"] = plan.location.label[:120]  # the user's own location wins
+            # The user's own location wins. "Near Tirupati" -> "Tirupati": sentences add "near".
+            request["area"] = (place_name(plan.location.label) or plan.location.label)[:120]
         dialer.store.record_hunt()
 
         clock = RealClock(speed=1.0)
@@ -1135,4 +1156,9 @@ def _redact_name(request: dict[str, Any]) -> None:
 
 
 def _place_view(location: ResolvedLocation) -> dict[str, Any]:
-    return {"label": location.label, "city": location.city, "state": location.state}
+    return {
+        "label": location.label,
+        "name": place_name(location.label),
+        "city": location.city,
+        "state": location.state,
+    }

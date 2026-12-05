@@ -422,7 +422,7 @@ async def test_available_from_webhook_with_paraphrased_readback_and_early_stop(
                 "strength": "50 mg",
                 "quantity": "2",
                 "unit": "vial",
-                "area": "Near Tirupati",
+                "area": "Tirupati",  # the place, not the "Near Tirupati" label
                 "customer_first_name": "Ananya",
                 "allow_holds": "false",
                 "shop_name": variables["shop_name"],

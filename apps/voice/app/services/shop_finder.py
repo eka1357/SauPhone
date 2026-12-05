@@ -60,6 +60,24 @@ NAME_MAX: Final = 40
 ADDRESS_MAX: Final = 60
 HTTP_TIMEOUT_S: Final = 15.0
 YOUR_LOCATION: Final = "Your location"
+NEAR_PREFIX: Final = "near "
+
+
+def place_name(label: str) -> str:
+    """ "Near Tirupati" -> "Tirupati": the place itself, for sentences that add their own "near"."""
+    text = label.strip()
+    if text.lower().startswith(NEAR_PREFIX):
+        text = text[len(NEAR_PREFIX) :].strip()
+    return text
+
+
+def near_phrase(label: str) -> str:
+    """ "near Tirupati", or "near you" for the user's own location without a known city."""
+    name = place_name(label)
+    if not name or name.lower() in ("your location", "my location"):
+        return "near you"
+    return f"near {name}"
+
 
 # Big chains are called after independents: their branches often route to a call centre.
 CHAIN_KEYWORDS: Final[tuple[str, ...]] = (
