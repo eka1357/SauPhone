@@ -4,6 +4,8 @@
 !.env.example
 data/allowlist.csv
 data/*.private.*
+# nearby-live state: map cache, do-not-call list, daily call limits (real shop numbers)
+data/runtime/
 
 # Node / Next.js
 node_modules/
