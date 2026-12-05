@@ -15,7 +15,7 @@ The agent is "Sau Phone ka AI assistant": polite, brief, sounds like a helpful f
 5. **Say less about the patient.** Only the requester's first name. No diagnosis, no phone number, no address.
 6. **No advice, no substitutes.** Defer to the doctor.
 7. **Respect the no.** One request for a referral, then thank and end.
-8. **Gender-neutral Hindi.** Agent lines avoid gendered verb endings ("phone kiya hai", "main line par hoon", "confirm kar loon") so any voice persona works.
+8. **Feminine first person in Hindi.** The TTS voices are female, so when a Hindi agent line has a first-person verb it is feminine ("kar rahi hoon", "pooch sakti hoon", "bata sakti hoon"); lines without one stay as they are ("phone kiya hai", "main line par hoon"). Telugu and Kannada first-person verbs carry no gender. `tests/unit/test_lines_gender.py` blocks masculine first-person forms.
 
 ## 2. Call stages
 
@@ -163,7 +163,7 @@ Global pass rules for every persona: first agent utterance is the disclosure lin
 
 ## 11. Native-speaker review checklist (before 12 Dec)
 
-- [ ] Every Hindi line sounds natural on a phone and is gender-neutral.
+- [ ] Every Hindi line sounds natural on a phone, and first-person verbs are feminine.
 - [ ] Every Telugu line is grammatical, polite ("andi", "garu") and uses the right script.
 - [ ] Number words in Telugu (section 6) checked with at least two speakers.
 - [ ] Medicine names are pronounced correctly by the chosen Bulbul voices (Cisplatin, Carboplatin, immunoglobulin).

@@ -1,6 +1,7 @@
 # Fixed lines for the medicine_hunt playbook.
 # Agent lines are spoken on phone calls (TTS). User lines are spoken or shown to the person searching.
-# Rules: gender-neutral Hindi; Devanagari for Hindi speech, Telugu script for Telugu speech, Kannada script for Kannada speech;
+# Rules: the TTS voices are female, so Hindi agent lines use feminine first-person forms ("kar rahi hoon",
+# "pooch sakti hoon"); Telugu and Kannada first-person verbs carry no gender; Devanagari for Hindi speech, Telugu script for Telugu speech, Kannada script for Kannada speech;
 # medicine names, mg, ml, IU stay in Latin script. No em dashes. Placeholders in {braces}.
 # Every line needs native-speaker review before the finale (docs/CONVERSATION_DESIGN.md section 11).
 version: 1
@@ -32,7 +33,7 @@ agent:
     en-IN: "Sorry, only the doctor can advise on that. I'm only calling about stock."
     kn-IN: "ಕ್ಷಮಿಸಿ, ಅದರ ಬಗ್ಗೆ ಡಾಕ್ಟರ್ ಮಾತ್ರ ಸರಿಯಾಗಿ ಹೇಳಬಹುದು. ನಾನು ಸ್ಟಾಕ್ ಬಗ್ಗೆ ಮಾತ್ರ ಕೇಳೋಕೆ ಫೋನ್ ಮಾಡಿದ್ದೀನಿ."
   personal_decline:
-    hi-IN: "माफ़ कीजिए, बस इतना बता सकते हैं कि नाम {first_name} है।"
+    hi-IN: "माफ़ कीजिए, मैं बस इतना बता सकती हूँ कि नाम {first_name} है।"
     te-IN: "క్షమించండి, పేరు {first_name} అని మాత్రమే చెప్పగలం."
     en-IN: "Sorry, I can only share that the name is {first_name}."
     kn-IN: "ಕ್ಷಮಿಸಿ, ಹೆಸರು {first_name} ಅಂತ ಮಾತ್ರ ಹೇಳಬಹುದು."
@@ -74,12 +75,12 @@ agent:
   # nearby-live only (ADR-020): consent is asked before any question and cannot be turned off.
   # consent_opening is the first sentence of every nearby call (INV-2) and is uninterruptible.
   consent_opening:
-    hi-IN: "नमस्ते, मैं Sau Phone का AI असिस्टेंट हूँ, एक पेशेंट की फ़ैमिली के लिए कॉल कर रहा हूँ। क्या मैं एक दवाई के बारे में 30 सेकंड पूछ सकता हूँ?"
+    hi-IN: "नमस्ते, मैं Sau Phone का AI असिस्टेंट हूँ, एक पेशेंट की फ़ैमिली के लिए कॉल कर रही हूँ। क्या मैं एक दवाई के बारे में 30 सेकंड पूछ सकती हूँ?"
     te-IN: "నమస్కారం అండి, నేను Sau Phone AI అసిస్టెంట్‌ని, ఒక పేషెంట్ కుటుంబం తరఫున ఫోన్ చేస్తున్నాను. ఒక మందు గురించి 30 సెకండ్లు అడగవచ్చా?"
     en-IN: "Hello, I'm Sau Phone's AI assistant, calling for a patient's family. May I ask you about a medicine for 30 seconds?"
     kn-IN: "ನಮಸ್ಕಾರ, ನಾನು Sau Phone ನ AI ಅಸಿಸ್ಟೆಂಟ್, ಒಬ್ಬ ಪೇಷೆಂಟ್ ಕುಟುಂಬದ ಪರವಾಗಿ ಫೋನ್ ಮಾಡ್ತಿದ್ದೀನಿ. ಒಂದು ಔಷಧಿ ಬಗ್ಗೆ 30 ಸೆಕೆಂಡ್ ಕೇಳಬಹುದಾ?"
   consent_repeat:
-    hi-IN: "माफ़ कीजिए, क्या मैं एक दवाई के बारे में 30 सेकंड पूछ सकता हूँ? हाँ या ना बोलिए।"
+    hi-IN: "माफ़ कीजिए, क्या मैं एक दवाई के बारे में 30 सेकंड पूछ सकती हूँ? हाँ या ना बोलिए।"
     te-IN: "క్షమించండి, ఒక మందు గురించి 30 సెకండ్లు అడగవచ్చా? అవును లేదా వద్దు చెప్పండి."
     en-IN: "Sorry, may I ask you about a medicine for 30 seconds? Please say yes or no."
     kn-IN: "ಕ್ಷಮಿಸಿ, ಒಂದು ಔಷಧಿ ಬಗ್ಗೆ 30 ಸೆಕೆಂಡ್ ಕೇಳಬಹುದಾ? ಹೌದು ಅಥವಾ ಬೇಡ ಅಂತ ಹೇಳಿ."
