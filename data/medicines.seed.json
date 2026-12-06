@@ -370,6 +370,8539 @@
       "restricted": true,
       "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
       "notes": null
+    },
+    {
+      "id": "paracetamol",
+      "generic_name": "Paracetamol",
+      "display": "Paracetamol",
+      "aliases": [
+        "paracetamol",
+        "paracetemol",
+        "paracitamol",
+        "pcm",
+        "acetaminophen",
+        "पैरासिटामोल",
+        "पेरासिटामोल",
+        "పారాసిటమాల్"
+      ],
+      "forms": [
+        "tablet",
+        "syrup"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "650 mg"
+      ],
+      "units": [
+        "strip",
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "dolo",
+      "generic_name": "Paracetamol",
+      "display": "Dolo",
+      "aliases": [
+        "dolo",
+        "डोलो",
+        "డోలో"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "650 mg",
+        "500 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "crocin",
+      "generic_name": "Paracetamol",
+      "display": "Crocin",
+      "aliases": [
+        "crocin",
+        "crocin advance",
+        "क्रोसिन",
+        "క్రోసిన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "650 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "calpol",
+      "generic_name": "Paracetamol",
+      "display": "Calpol",
+      "aliases": [
+        "calpol",
+        "कैलपोल",
+        "కాల్పోల్"
+      ],
+      "forms": [
+        "tablet",
+        "syrup"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "650 mg"
+      ],
+      "units": [
+        "strip",
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "pacimol",
+      "generic_name": "Paracetamol",
+      "display": "Pacimol",
+      "aliases": [
+        "pacimol",
+        "पैसिमोल"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "650 mg",
+        "500 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "sumo",
+      "generic_name": "Nimesulide + Paracetamol",
+      "display": "Sumo",
+      "aliases": [
+        "sumo"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "saridon",
+      "generic_name": "Propyphenazone + Paracetamol + Caffeine",
+      "display": "Saridon",
+      "aliases": [
+        "saridon",
+        "sariodon",
+        "सेरिडॉन",
+        "सैरिडॉन",
+        "సారిడాన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "combiflam",
+      "generic_name": "Ibuprofen + Paracetamol",
+      "display": "Combiflam",
+      "aliases": [
+        "combiflam",
+        "combiflame",
+        "combi flam",
+        "कॉम्बिफ्लेम",
+        "कॉम्बीफ्लेम",
+        "కాంబిఫ్లామ్"
+      ],
+      "forms": [
+        "tablet",
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip",
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "disprin",
+      "generic_name": "Aspirin",
+      "display": "Disprin",
+      "aliases": [
+        "disprin",
+        "डिस्प्रिन",
+        "డిస్ప్రిన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "brufen",
+      "generic_name": "Ibuprofen",
+      "display": "Brufen",
+      "aliases": [
+        "brufen",
+        "ब्रुफेन",
+        "బ్రూఫెన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "400 mg",
+        "200 mg",
+        "600 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ibuprofen",
+      "generic_name": "Ibuprofen",
+      "display": "Ibuprofen",
+      "aliases": [
+        "ibuprofen",
+        "ibuprofin",
+        "इबुप्रोफेन",
+        "ఐబుప్రోఫెన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "400 mg",
+        "200 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "zerodol",
+      "generic_name": "Aceclofenac",
+      "display": "Zerodol",
+      "aliases": [
+        "zerodol",
+        "ज़ीरोडोल",
+        "जीरोडोल",
+        "జీరోడాల్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "zerodol_p",
+      "generic_name": "Aceclofenac + Paracetamol",
+      "display": "Zerodol-P",
+      "aliases": [
+        "zerodol p",
+        "ज़ीरोडोल पी",
+        "జీరోడాల్ పి"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "zerodol_sp",
+      "generic_name": "Aceclofenac + Paracetamol + Serratiopeptidase",
+      "display": "Zerodol-SP",
+      "aliases": [
+        "zerodol sp",
+        "ज़ीरोडोल एसपी",
+        "జీరోడాల్ ఎస్పీ"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "aceclofenac",
+      "generic_name": "Aceclofenac",
+      "display": "Aceclofenac",
+      "aliases": [
+        "aceclofenac",
+        "एसिक्लोफेनाक"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "100 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "hifenac",
+      "generic_name": "Aceclofenac",
+      "display": "Hifenac",
+      "aliases": [
+        "hifenac",
+        "hifenac p"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "voveran",
+      "generic_name": "Diclofenac",
+      "display": "Voveran",
+      "aliases": [
+        "voveran",
+        "वोवेरान",
+        "వోవెరాన్"
+      ],
+      "forms": [
+        "tablet",
+        "injection"
+      ],
+      "common_strengths": [
+        "50 mg",
+        "100 mg"
+      ],
+      "units": [
+        "strip",
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "diclofenac",
+      "generic_name": "Diclofenac",
+      "display": "Diclofenac",
+      "aliases": [
+        "diclofenac",
+        "diclo",
+        "डाइक्लोफेनाक",
+        "డైక్లోఫెనాక్"
+      ],
+      "forms": [
+        "tablet",
+        "gel"
+      ],
+      "common_strengths": [
+        "50 mg"
+      ],
+      "units": [
+        "strip",
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "volini",
+      "generic_name": "Diclofenac gel",
+      "display": "Volini",
+      "aliases": [
+        "volini",
+        "volini gel",
+        "volini spray",
+        "वोलिनी",
+        "వోలిని"
+      ],
+      "forms": [
+        "gel"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "moov",
+      "generic_name": "Pain relief cream",
+      "display": "Moov",
+      "aliases": [
+        "moov",
+        "मूव",
+        "మూవ్"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "iodex",
+      "generic_name": "Pain balm",
+      "display": "Iodex",
+      "aliases": [
+        "iodex",
+        "आयोडेक्स",
+        "అయోడెక్స్"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ketorol",
+      "generic_name": "Ketorolac",
+      "display": "Ketorol DT",
+      "aliases": [
+        "ketorol",
+        "ketorol dt",
+        "केटोरोल"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "meftal",
+      "generic_name": "Mefenamic acid",
+      "display": "Meftal",
+      "aliases": [
+        "meftal",
+        "meftal forte",
+        "मेफ्टाल",
+        "మెఫ్టాల్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "250 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "meftal_spas",
+      "generic_name": "Mefenamic acid + Dicyclomine",
+      "display": "Meftal-Spas",
+      "aliases": [
+        "meftal spas",
+        "मेफ्टाल स्पास",
+        "మెఫ్టాల్ స్పాస్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "cyclopam",
+      "generic_name": "Dicyclomine + Paracetamol",
+      "display": "Cyclopam",
+      "aliases": [
+        "cyclopam",
+        "साइक्लोपाम",
+        "సైక్లోపామ్"
+      ],
+      "forms": [
+        "tablet",
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip",
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "buscopan",
+      "generic_name": "Hyoscine butylbromide",
+      "display": "Buscopan",
+      "aliases": [
+        "buscopan",
+        "ब्यूस्कोपैन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "drotin",
+      "generic_name": "Drotaverine",
+      "display": "Drotin",
+      "aliases": [
+        "drotin",
+        "drotin ds",
+        "ड्रोटिन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "40 mg",
+        "80 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "nise",
+      "generic_name": "Nimesulide",
+      "display": "Nise",
+      "aliases": [
+        "nise"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "100 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "nimulid",
+      "generic_name": "Nimesulide",
+      "display": "Nimulid",
+      "aliases": [
+        "nimulid",
+        "निमुलिड"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "100 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "nimesulide",
+      "generic_name": "Nimesulide",
+      "display": "Nimesulide",
+      "aliases": [
+        "nimesulide",
+        "निमेसुलाइड"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "100 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "nucoxia",
+      "generic_name": "Etoricoxib",
+      "display": "Nucoxia",
+      "aliases": [
+        "nucoxia"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "60 mg",
+        "90 mg",
+        "120 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "etoricoxib",
+      "generic_name": "Etoricoxib",
+      "display": "Etoricoxib",
+      "aliases": [
+        "etoricoxib"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "60 mg",
+        "90 mg",
+        "120 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "naproxen",
+      "generic_name": "Naproxen",
+      "display": "Naproxen",
+      "aliases": [
+        "naproxen",
+        "naprosyn"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "250 mg",
+        "500 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "chymoral",
+      "generic_name": "Trypsin + Chymotrypsin",
+      "display": "Chymoral Forte",
+      "aliases": [
+        "chymoral",
+        "chymoral forte",
+        "काइमोरल"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "azithral",
+      "generic_name": "Azithromycin",
+      "display": "Azithral",
+      "aliases": [
+        "azithral",
+        "azithral xl",
+        "अज़िथ्राल",
+        "एज़िथ्राल",
+        "అజిత్రాల్"
+      ],
+      "forms": [
+        "tablet",
+        "syrup"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "250 mg"
+      ],
+      "units": [
+        "strip",
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "azee",
+      "generic_name": "Azithromycin",
+      "display": "Azee",
+      "aliases": [
+        "azee",
+        "एज़ी"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "250 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "azithromycin",
+      "generic_name": "Azithromycin",
+      "display": "Azithromycin",
+      "aliases": [
+        "azithromycin",
+        "azithromycine",
+        "azithro",
+        "एज़िथ्रोमाइसिन",
+        "अज़िथ्रोमाइसिन",
+        "అజిత్రోమైసిన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "250 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "augmentin",
+      "generic_name": "Amoxicillin + Clavulanic acid",
+      "display": "Augmentin",
+      "aliases": [
+        "augmentin",
+        "augmentin duo",
+        "ऑगमेंटिन",
+        "आगमेंटिन",
+        "ఆగ్మెంటిన్"
+      ],
+      "forms": [
+        "tablet",
+        "syrup"
+      ],
+      "common_strengths": [
+        "625 mg",
+        "375 mg"
+      ],
+      "units": [
+        "strip",
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "clavam",
+      "generic_name": "Amoxicillin + Clavulanic acid",
+      "display": "Clavam",
+      "aliases": [
+        "clavam",
+        "क्लैवम"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "625 mg",
+        "375 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "moxikind_cv",
+      "generic_name": "Amoxicillin + Clavulanic acid",
+      "display": "Moxikind-CV",
+      "aliases": [
+        "moxikind cv",
+        "moxikind",
+        "मॉक्सिकाइंड"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "625 mg",
+        "375 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "amoxyclav",
+      "generic_name": "Amoxicillin + Clavulanic acid",
+      "display": "Amoxicillin-Clavulanate",
+      "aliases": [
+        "amoxiclav",
+        "amoxyclav",
+        "co amoxiclav",
+        "amoxicillin clavulanate"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "625 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "amoxicillin",
+      "generic_name": "Amoxicillin",
+      "display": "Amoxicillin",
+      "aliases": [
+        "amoxicillin",
+        "amoxycillin",
+        "amoxicilin",
+        "एमोक्सिसिलिन",
+        "अमोक्सिसिलिन",
+        "అమాక్సిసిలిన్"
+      ],
+      "forms": [
+        "capsule",
+        "syrup"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "250 mg"
+      ],
+      "units": [
+        "strip",
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "mox",
+      "generic_name": "Amoxicillin",
+      "display": "Mox",
+      "aliases": [
+        "mox",
+        "मॉक्स"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "250 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "novamox",
+      "generic_name": "Amoxicillin",
+      "display": "Novamox",
+      "aliases": [
+        "novamox",
+        "नोवामॉक्स"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "250 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "cifran",
+      "generic_name": "Ciprofloxacin",
+      "display": "Cifran",
+      "aliases": [
+        "cifran",
+        "cifran ct",
+        "सिफ्रान"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "250 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ciplox",
+      "generic_name": "Ciprofloxacin",
+      "display": "Ciplox",
+      "aliases": [
+        "ciplox",
+        "ciplox d",
+        "सिप्लॉक्स",
+        "సిప్లాక్స్"
+      ],
+      "forms": [
+        "tablet",
+        "drops"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "250 mg"
+      ],
+      "units": [
+        "strip",
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ciprofloxacin",
+      "generic_name": "Ciprofloxacin",
+      "display": "Ciprofloxacin",
+      "aliases": [
+        "ciprofloxacin",
+        "ciprofloxacine",
+        "cipro",
+        "सिप्रोफ्लॉक्सासिन",
+        "సిప్రోఫ్లాక్సాసిన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "250 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "oflox",
+      "generic_name": "Ofloxacin",
+      "display": "Oflox",
+      "aliases": [
+        "oflox",
+        "oflox oz",
+        "ओफ्लॉक्स"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "200 mg",
+        "400 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ofloxacin",
+      "generic_name": "Ofloxacin",
+      "display": "Ofloxacin",
+      "aliases": [
+        "ofloxacin",
+        "ओफ्लोक्सासिन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "200 mg",
+        "400 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "zenflox",
+      "generic_name": "Ofloxacin",
+      "display": "Zenflox",
+      "aliases": [
+        "zenflox",
+        "zenflox oz"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "200 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "levoflox",
+      "generic_name": "Levofloxacin",
+      "display": "Levoflox",
+      "aliases": [
+        "levoflox"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "750 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "levofloxacin",
+      "generic_name": "Levofloxacin",
+      "display": "Levofloxacin",
+      "aliases": [
+        "levofloxacin",
+        "लेवोफ्लॉक्सासिन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "750 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "taxim_o",
+      "generic_name": "Cefixime",
+      "display": "Taxim-O",
+      "aliases": [
+        "taxim o",
+        "taxim",
+        "टैक्सिम ओ"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "200 mg",
+        "100 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "zifi",
+      "generic_name": "Cefixime",
+      "display": "Zifi",
+      "aliases": [
+        "zifi",
+        "ज़िफी"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "200 mg",
+        "100 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "cefixime",
+      "generic_name": "Cefixime",
+      "display": "Cefixime",
+      "aliases": [
+        "cefixime",
+        "cefixim",
+        "सेफिक्सिम",
+        "సెఫిక్సిమ్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "200 mg",
+        "100 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ceftum",
+      "generic_name": "Cefuroxime",
+      "display": "Ceftum",
+      "aliases": [
+        "ceftum"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "250 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "cefuroxime",
+      "generic_name": "Cefuroxime",
+      "display": "Cefuroxime",
+      "aliases": [
+        "cefuroxime"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "250 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "cepodem",
+      "generic_name": "Cefpodoxime",
+      "display": "Cepodem",
+      "aliases": [
+        "cepodem"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "200 mg",
+        "100 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "cefpodoxime",
+      "generic_name": "Cefpodoxime",
+      "display": "Cefpodoxime",
+      "aliases": [
+        "cefpodoxime"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "200 mg",
+        "100 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "droxyl",
+      "generic_name": "Cefadroxil",
+      "display": "Droxyl",
+      "aliases": [
+        "droxyl",
+        "cefadroxil"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "sporidex",
+      "generic_name": "Cephalexin",
+      "display": "Sporidex",
+      "aliases": [
+        "sporidex"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "250 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "cephalexin",
+      "generic_name": "Cephalexin",
+      "display": "Cephalexin",
+      "aliases": [
+        "cephalexin",
+        "cefalexin"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "250 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "doxycycline",
+      "generic_name": "Doxycycline",
+      "display": "Doxycycline",
+      "aliases": [
+        "doxycycline",
+        "doxy",
+        "डॉक्सीसाइक्लिन"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "100 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "doxt",
+      "generic_name": "Doxycycline",
+      "display": "Doxt-SL",
+      "aliases": [
+        "doxt",
+        "doxt sl"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "100 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "flagyl",
+      "generic_name": "Metronidazole",
+      "display": "Flagyl",
+      "aliases": [
+        "flagyl",
+        "फ्लैजिल"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "400 mg",
+        "200 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "metrogyl",
+      "generic_name": "Metronidazole",
+      "display": "Metrogyl",
+      "aliases": [
+        "metrogyl",
+        "मेट्रोजिल",
+        "మెట్రోజిల్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "400 mg",
+        "200 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "metronidazole",
+      "generic_name": "Metronidazole",
+      "display": "Metronidazole",
+      "aliases": [
+        "metronidazole",
+        "मेट्रोनिडाज़ोल"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "400 mg",
+        "200 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "tinidazole",
+      "generic_name": "Tinidazole",
+      "display": "Tinidazole",
+      "aliases": [
+        "tinidazole"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ornidazole",
+      "generic_name": "Ornidazole",
+      "display": "Ornidazole",
+      "aliases": [
+        "ornidazole"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "norflox",
+      "generic_name": "Norfloxacin",
+      "display": "Norflox",
+      "aliases": [
+        "norflox",
+        "नॉरफ्लॉक्स"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "400 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "norflox_tz",
+      "generic_name": "Norfloxacin + Tinidazole",
+      "display": "Norflox-TZ",
+      "aliases": [
+        "norflox tz",
+        "नॉरफ्लॉक्स टीजेड"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "norfloxacin",
+      "generic_name": "Norfloxacin",
+      "display": "Norfloxacin",
+      "aliases": [
+        "norfloxacin"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "400 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "niftran",
+      "generic_name": "Nitrofurantoin",
+      "display": "Niftran",
+      "aliases": [
+        "niftran",
+        "nitrofurantoin"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "100 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "linezolid",
+      "generic_name": "Linezolid",
+      "display": "Linezolid",
+      "aliases": [
+        "linezolid",
+        "linospan"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "600 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "clarithromycin",
+      "generic_name": "Clarithromycin",
+      "display": "Clarithromycin",
+      "aliases": [
+        "clarithromycin",
+        "claribid"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "250 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "erythromycin",
+      "generic_name": "Erythromycin",
+      "display": "Erythromycin",
+      "aliases": [
+        "erythromycin"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "250 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "roxithromycin",
+      "generic_name": "Roxithromycin",
+      "display": "Roxithromycin",
+      "aliases": [
+        "roxithromycin",
+        "roxid"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "150 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "cotrimoxazole",
+      "generic_name": "Sulfamethoxazole + Trimethoprim",
+      "display": "Cotrimoxazole",
+      "aliases": [
+        "cotrimoxazole",
+        "septran",
+        "bactrim",
+        "सेप्ट्रान"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ceftriaxone",
+      "generic_name": "Ceftriaxone",
+      "display": "Ceftriaxone",
+      "aliases": [
+        "ceftriaxone",
+        "monocef",
+        "सेफ्ट्रिएक्सोन",
+        "मोनोसेफ",
+        "సెఫ్ట్రియాక్సోన్"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "1 gm",
+        "500 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "amikacin",
+      "generic_name": "Amikacin",
+      "display": "Amikacin",
+      "aliases": [
+        "amikacin",
+        "एमिकासिन"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "250 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "piperacillin_tazobactam",
+      "generic_name": "Piperacillin + Tazobactam",
+      "display": "Piperacillin-Tazobactam",
+      "aliases": [
+        "piperacillin tazobactam",
+        "pip taz",
+        "piptaz"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "meropenem",
+      "generic_name": "Meropenem",
+      "display": "Meropenem",
+      "aliases": [
+        "meropenem",
+        "meronem",
+        "मेरोपेनेम"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "1 gm",
+        "500 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "vancomycin",
+      "generic_name": "Vancomycin",
+      "display": "Vancomycin",
+      "aliases": [
+        "vancomycin"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "1 gm"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "gentamicin",
+      "generic_name": "Gentamicin",
+      "display": "Gentamicin",
+      "aliases": [
+        "gentamicin"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "80 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "fluconazole",
+      "generic_name": "Fluconazole",
+      "display": "Fluconazole",
+      "aliases": [
+        "fluconazole",
+        "forcan",
+        "फ्लुकोनाज़ोल"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "150 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "itraconazole",
+      "generic_name": "Itraconazole",
+      "display": "Itraconazole",
+      "aliases": [
+        "itraconazole",
+        "candiforce"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "100 mg",
+        "200 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "terbinafine",
+      "generic_name": "Terbinafine",
+      "display": "Terbinafine",
+      "aliases": [
+        "terbinafine"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "250 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "candid",
+      "generic_name": "Clotrimazole",
+      "display": "Candid",
+      "aliases": [
+        "candid",
+        "candid b",
+        "candid powder",
+        "कैंडिड",
+        "క్యాండిడ్"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "clotrimazole",
+      "generic_name": "Clotrimazole",
+      "display": "Clotrimazole",
+      "aliases": [
+        "clotrimazole"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ketoconazole",
+      "generic_name": "Ketoconazole",
+      "display": "Ketoconazole",
+      "aliases": [
+        "ketoconazole"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "luliconazole",
+      "generic_name": "Luliconazole",
+      "display": "Luliconazole",
+      "aliases": [
+        "luliconazole",
+        "lulifin"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "acyclovir",
+      "generic_name": "Acyclovir",
+      "display": "Acyclovir",
+      "aliases": [
+        "acyclovir",
+        "aciclovir",
+        "zovirax",
+        "एसाइक्लोविर"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "400 mg",
+        "800 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "valacyclovir",
+      "generic_name": "Valacyclovir",
+      "display": "Valacyclovir",
+      "aliases": [
+        "valacyclovir",
+        "valcivir"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "1000 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "oseltamivir",
+      "generic_name": "Oseltamivir",
+      "display": "Oseltamivir",
+      "aliases": [
+        "oseltamivir",
+        "tamiflu",
+        "fluvir",
+        "ओसेल्टामिविर"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "75 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "albendazole",
+      "generic_name": "Albendazole",
+      "display": "Albendazole",
+      "aliases": [
+        "albendazole",
+        "zentel",
+        "एल्बेंडाज़ोल",
+        "ఆల్బెండజోల్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "400 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ivermectin",
+      "generic_name": "Ivermectin",
+      "display": "Ivermectin",
+      "aliases": [
+        "ivermectin",
+        "ivermectol",
+        "आइवरमेक्टिन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "12 mg",
+        "6 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "hcqs",
+      "generic_name": "Hydroxychloroquine",
+      "display": "HCQS",
+      "aliases": [
+        "hcqs",
+        "hydroxychloroquine"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "200 mg",
+        "400 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "permethrin",
+      "generic_name": "Permethrin",
+      "display": "Permethrin",
+      "aliases": [
+        "permethrin",
+        "permite"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "chloroquine",
+      "generic_name": "Chloroquine",
+      "display": "Chloroquine",
+      "aliases": [
+        "chloroquine",
+        "lariago",
+        "क्लोरोक्वीन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "250 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "artesunate",
+      "generic_name": "Artesunate",
+      "display": "Artesunate",
+      "aliases": [
+        "artesunate",
+        "falcigo"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "60 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "akt",
+      "generic_name": "Anti-tuberculosis kit",
+      "display": "AKT-4",
+      "aliases": [
+        "akt",
+        "akt 4",
+        "एकेटी"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "box"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "rifampicin",
+      "generic_name": "Rifampicin",
+      "display": "Rifampicin",
+      "aliases": [
+        "rifampicin",
+        "rifampin"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "450 mg",
+        "600 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "isoniazid",
+      "generic_name": "Isoniazid",
+      "display": "Isoniazid",
+      "aliases": [
+        "isoniazid"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "300 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "pan",
+      "generic_name": "Pantoprazole",
+      "display": "Pan",
+      "aliases": [
+        "pan",
+        "पैन",
+        "పాన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "40 mg",
+        "20 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "pan_d",
+      "generic_name": "Pantoprazole + Domperidone",
+      "display": "Pan-D",
+      "aliases": [
+        "pan d",
+        "pan dsr",
+        "पैन डी",
+        "పాన్ డి"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "pantocid",
+      "generic_name": "Pantoprazole",
+      "display": "Pantocid",
+      "aliases": [
+        "pantocid",
+        "पैंटोसिड",
+        "పాంటోసిడ్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "40 mg",
+        "20 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "pantocid_dsr",
+      "generic_name": "Pantoprazole + Domperidone",
+      "display": "Pantocid-DSR",
+      "aliases": [
+        "pantocid dsr",
+        "पैंटोसिड डीएसआर"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "pantop",
+      "generic_name": "Pantoprazole",
+      "display": "Pantop",
+      "aliases": [
+        "pantop",
+        "पैंटॉप"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "40 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "pantoprazole",
+      "generic_name": "Pantoprazole",
+      "display": "Pantoprazole",
+      "aliases": [
+        "pantoprazole",
+        "pantaprazole",
+        "पैंटोप्राज़ोल",
+        "పాంటోప్రజోల్"
+      ],
+      "forms": [
+        "tablet",
+        "injection"
+      ],
+      "common_strengths": [
+        "40 mg",
+        "20 mg"
+      ],
+      "units": [
+        "strip",
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "rantac",
+      "generic_name": "Ranitidine",
+      "display": "Rantac",
+      "aliases": [
+        "rantac",
+        "रैनटैक",
+        "రాంటాక్"
+      ],
+      "forms": [
+        "tablet",
+        "injection"
+      ],
+      "common_strengths": [
+        "150 mg",
+        "300 mg"
+      ],
+      "units": [
+        "strip",
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "aciloc",
+      "generic_name": "Ranitidine",
+      "display": "Aciloc",
+      "aliases": [
+        "aciloc",
+        "एसिलोक"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "150 mg",
+        "300 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ranitidine",
+      "generic_name": "Ranitidine",
+      "display": "Ranitidine",
+      "aliases": [
+        "ranitidine",
+        "रैनिटिडिन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "150 mg",
+        "300 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "famotidine",
+      "generic_name": "Famotidine",
+      "display": "Famotidine",
+      "aliases": [
+        "famotidine"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "20 mg",
+        "40 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "omez",
+      "generic_name": "Omeprazole",
+      "display": "Omez",
+      "aliases": [
+        "omez",
+        "omez d",
+        "ओमेज़",
+        "ఒమెజ్"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "20 mg",
+        "40 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "omeprazole",
+      "generic_name": "Omeprazole",
+      "display": "Omeprazole",
+      "aliases": [
+        "omeprazole",
+        "ओमेप्राज़ोल",
+        "ఒమెప్రజోల్"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "20 mg",
+        "40 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "rabeprazole",
+      "generic_name": "Rabeprazole",
+      "display": "Rabeprazole",
+      "aliases": [
+        "rabeprazole",
+        "rablet",
+        "रैबेप्राज़ोल"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "20 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "razo",
+      "generic_name": "Rabeprazole",
+      "display": "Razo",
+      "aliases": [
+        "razo",
+        "रेज़ो"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "20 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "razo_d",
+      "generic_name": "Rabeprazole + Domperidone",
+      "display": "Razo-D",
+      "aliases": [
+        "razo d",
+        "रेज़ो डी"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "esomeprazole",
+      "generic_name": "Esomeprazole",
+      "display": "Esomeprazole",
+      "aliases": [
+        "esomeprazole",
+        "nexpro"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "40 mg",
+        "20 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "domperidone",
+      "generic_name": "Domperidone",
+      "display": "Domperidone",
+      "aliases": [
+        "domperidone",
+        "domstal",
+        "डोमपेरिडोन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ondansetron",
+      "generic_name": "Ondansetron",
+      "display": "Ondansetron",
+      "aliases": [
+        "ondansetron",
+        "emeset",
+        "ondem",
+        "ओन्डेनसेट्रॉन",
+        "ఒండాన్సెట్రాన్"
+      ],
+      "forms": [
+        "tablet",
+        "injection"
+      ],
+      "common_strengths": [
+        "4 mg",
+        "8 mg"
+      ],
+      "units": [
+        "strip",
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "avomine",
+      "generic_name": "Promethazine",
+      "display": "Avomine",
+      "aliases": [
+        "avomine",
+        "एवोमिन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "25 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "digene",
+      "generic_name": "Antacid",
+      "display": "Digene",
+      "aliases": [
+        "digene",
+        "digene gel",
+        "डाइजीन",
+        "డైజీన్"
+      ],
+      "forms": [
+        "tablet",
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip",
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "gelusil",
+      "generic_name": "Antacid",
+      "display": "Gelusil",
+      "aliases": [
+        "gelusil",
+        "gelusil mps",
+        "जेलुसिल",
+        "జెలుసిల్"
+      ],
+      "forms": [
+        "tablet",
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip",
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "eno",
+      "generic_name": "Antacid powder",
+      "display": "Eno",
+      "aliases": [
+        "eno",
+        "ईनो",
+        "ఈనో"
+      ],
+      "forms": [
+        "powder"
+      ],
+      "common_strengths": [],
+      "units": [
+        "sachet"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "cremaffin",
+      "generic_name": "Laxative",
+      "display": "Cremaffin",
+      "aliases": [
+        "cremaffin",
+        "cremaffin plus",
+        "क्रेमाफिन"
+      ],
+      "forms": [
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "dulcolax",
+      "generic_name": "Bisacodyl",
+      "display": "Dulcolax",
+      "aliases": [
+        "dulcolax",
+        "bisacodyl",
+        "डल्कोलैक्स"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "5 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "lactulose",
+      "generic_name": "Lactulose",
+      "display": "Lactulose",
+      "aliases": [
+        "lactulose",
+        "duphalac",
+        "लैक्टुलोज़"
+      ],
+      "forms": [
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "isabgol",
+      "generic_name": "Psyllium husk",
+      "display": "Isabgol",
+      "aliases": [
+        "isabgol",
+        "isabgul",
+        "sat isabgol",
+        "इसबगोल",
+        "ఇసబ్గోల్"
+      ],
+      "forms": [
+        "powder"
+      ],
+      "common_strengths": [],
+      "units": [
+        "box"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "loperamide",
+      "generic_name": "Loperamide",
+      "display": "Loperamide",
+      "aliases": [
+        "loperamide",
+        "eldoper",
+        "imodium",
+        "लोपेरामाइड"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "2 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "racecadotril",
+      "generic_name": "Racecadotril",
+      "display": "Racecadotril",
+      "aliases": [
+        "racecadotril",
+        "redotil"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "100 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ors",
+      "generic_name": "Oral rehydration salts",
+      "display": "ORS",
+      "aliases": [
+        "ors",
+        "ors powder",
+        "ors sachet",
+        "ओआरएस",
+        "ఓఆర్ఎస్"
+      ],
+      "forms": [
+        "powder"
+      ],
+      "common_strengths": [],
+      "units": [
+        "sachet"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "electral",
+      "generic_name": "Oral rehydration salts",
+      "display": "Electral",
+      "aliases": [
+        "electral",
+        "electral powder",
+        "इलेक्ट्रॉल",
+        "ఎలక్ట్రాల్"
+      ],
+      "forms": [
+        "powder"
+      ],
+      "common_strengths": [],
+      "units": [
+        "sachet"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "glucon_d",
+      "generic_name": "Glucose powder",
+      "display": "Glucon-D",
+      "aliases": [
+        "glucon d",
+        "glucond",
+        "ग्लूकॉन डी"
+      ],
+      "forms": [
+        "powder"
+      ],
+      "common_strengths": [],
+      "units": [
+        "box"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "enterogermina",
+      "generic_name": "Bacillus clausii",
+      "display": "Enterogermina",
+      "aliases": [
+        "enterogermina"
+      ],
+      "forms": [
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "sporlac",
+      "generic_name": "Lactic acid bacillus",
+      "display": "Sporlac",
+      "aliases": [
+        "sporlac"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "vizylac",
+      "generic_name": "Probiotic",
+      "display": "Vizylac",
+      "aliases": [
+        "vizylac"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "udiliv",
+      "generic_name": "Ursodeoxycholic acid",
+      "display": "Udiliv",
+      "aliases": [
+        "udiliv",
+        "ursodeoxycholic acid"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "300 mg",
+        "150 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "liv_52",
+      "generic_name": "Herbal liver tonic",
+      "display": "Liv 52",
+      "aliases": [
+        "liv 52",
+        "liv 52 ds",
+        "लिव 52",
+        "లివ్ 52"
+      ],
+      "forms": [
+        "tablet",
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip",
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "mucaine",
+      "generic_name": "Antacid + Oxetacaine",
+      "display": "Mucaine Gel",
+      "aliases": [
+        "mucaine",
+        "mucaine gel"
+      ],
+      "forms": [
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "sucralfate",
+      "generic_name": "Sucralfate",
+      "display": "Sucralfate",
+      "aliases": [
+        "sucralfate",
+        "sucrafil"
+      ],
+      "forms": [
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "allegra",
+      "generic_name": "Fexofenadine",
+      "display": "Allegra",
+      "aliases": [
+        "allegra",
+        "एलेग्रा",
+        "अलेग्रा",
+        "అల్లెగ్రా"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "120 mg",
+        "180 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "fexofenadine",
+      "generic_name": "Fexofenadine",
+      "display": "Fexofenadine",
+      "aliases": [
+        "fexofenadine",
+        "फेक्सोफेनाडाइन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "120 mg",
+        "180 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "cetzine",
+      "generic_name": "Cetirizine",
+      "display": "Cetzine",
+      "aliases": [
+        "cetzine",
+        "सेट्ज़िन",
+        "सेटज़ीन",
+        "సెట్జిన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "okacet",
+      "generic_name": "Cetirizine",
+      "display": "Okacet",
+      "aliases": [
+        "okacet",
+        "ओकासेट"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "alerid",
+      "generic_name": "Cetirizine",
+      "display": "Alerid",
+      "aliases": [
+        "alerid"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "cetirizine",
+      "generic_name": "Cetirizine",
+      "display": "Cetirizine",
+      "aliases": [
+        "cetirizine",
+        "cetrizine",
+        "citrizine",
+        "सेटिरिज़िन",
+        "सिट्रीज़िन",
+        "సెటిరిజిన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "levocet",
+      "generic_name": "Levocetirizine",
+      "display": "Levocet",
+      "aliases": [
+        "levocet",
+        "लेवोसेट"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "5 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "levocetirizine",
+      "generic_name": "Levocetirizine",
+      "display": "Levocetirizine",
+      "aliases": [
+        "levocetirizine",
+        "लेवोसेटिरिज़िन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "5 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "xyzal",
+      "generic_name": "Levocetirizine",
+      "display": "Xyzal",
+      "aliases": [
+        "xyzal"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "5 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "montair",
+      "generic_name": "Montelukast",
+      "display": "Montair",
+      "aliases": [
+        "montair",
+        "मोंटेयर",
+        "మాంటెయిర్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg",
+        "5 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "montair_lc",
+      "generic_name": "Montelukast + Levocetirizine",
+      "display": "Montair-LC",
+      "aliases": [
+        "montair lc",
+        "मोंटेयर एलसी",
+        "మాంటెయిర్ ఎల్‌సి"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "montek_lc",
+      "generic_name": "Montelukast + Levocetirizine",
+      "display": "Montek-LC",
+      "aliases": [
+        "montek lc",
+        "montek",
+        "मोंटेक एलसी"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "montelukast",
+      "generic_name": "Montelukast",
+      "display": "Montelukast",
+      "aliases": [
+        "montelukast",
+        "मोंटेलुकास्ट",
+        "మాంటెలుకాస్ట్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "avil",
+      "generic_name": "Pheniramine",
+      "display": "Avil",
+      "aliases": [
+        "avil",
+        "एविल",
+        "ఏవిల్"
+      ],
+      "forms": [
+        "tablet",
+        "injection"
+      ],
+      "common_strengths": [
+        "25 mg"
+      ],
+      "units": [
+        "strip",
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "sinarest",
+      "generic_name": "Cold tablet",
+      "display": "Sinarest",
+      "aliases": [
+        "sinarest",
+        "सिनारेस्ट",
+        "సినారెస్ట్"
+      ],
+      "forms": [
+        "tablet",
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip",
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "vicks_action_500",
+      "generic_name": "Cold tablet",
+      "display": "Vicks Action 500",
+      "aliases": [
+        "vicks action 500",
+        "vicks action",
+        "विक्स एक्शन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "vicks_vaporub",
+      "generic_name": "Vapour rub",
+      "display": "Vicks VapoRub",
+      "aliases": [
+        "vicks vaporub",
+        "vaporub",
+        "vicks",
+        "विक्स",
+        "విక్స్"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "coldact",
+      "generic_name": "Cold capsule",
+      "display": "Coldact",
+      "aliases": [
+        "coldact",
+        "कोल्डैक्ट"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "cheston_cold",
+      "generic_name": "Cold tablet",
+      "display": "Cheston Cold",
+      "aliases": [
+        "cheston cold",
+        "cheston",
+        "चेस्टन कोल्ड"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "d_cold",
+      "generic_name": "Cold tablet",
+      "display": "D Cold Total",
+      "aliases": [
+        "d cold total",
+        "d cold",
+        "dcold",
+        "डी कोल्ड"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "benadryl",
+      "generic_name": "Cough syrup",
+      "display": "Benadryl",
+      "aliases": [
+        "benadryl",
+        "बेनाड्रिल",
+        "బెనాడ్రిల్"
+      ],
+      "forms": [
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ascoril",
+      "generic_name": "Cough syrup",
+      "display": "Ascoril",
+      "aliases": [
+        "ascoril",
+        "ascoril d",
+        "एस्कोरिल",
+        "అస్కోరిల్"
+      ],
+      "forms": [
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ascoril_ls",
+      "generic_name": "Ambroxol + Levosalbutamol + Guaifenesin",
+      "display": "Ascoril LS",
+      "aliases": [
+        "ascoril ls",
+        "एस्कोरिल एलएस"
+      ],
+      "forms": [
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "grilinctus",
+      "generic_name": "Cough syrup",
+      "display": "Grilinctus",
+      "aliases": [
+        "grilinctus",
+        "ग्रिलिंक्टस"
+      ],
+      "forms": [
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "honitus",
+      "generic_name": "Herbal cough syrup",
+      "display": "Honitus",
+      "aliases": [
+        "honitus",
+        "होनिटस"
+      ],
+      "forms": [
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "koflet",
+      "generic_name": "Herbal cough syrup",
+      "display": "Koflet",
+      "aliases": [
+        "koflet",
+        "कॉफलेट"
+      ],
+      "forms": [
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ambroxol",
+      "generic_name": "Ambroxol",
+      "display": "Ambroxol",
+      "aliases": [
+        "ambroxol",
+        "mucolite",
+        "एम्ब्रोक्सोल"
+      ],
+      "forms": [
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "otrivin",
+      "generic_name": "Xylometazoline",
+      "display": "Otrivin",
+      "aliases": [
+        "otrivin",
+        "xylometazoline",
+        "ओट्रिविन",
+        "ఒట్రివిన్"
+      ],
+      "forms": [
+        "drops"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "nasivion",
+      "generic_name": "Oxymetazoline",
+      "display": "Nasivion",
+      "aliases": [
+        "nasivion",
+        "नैसिवियन"
+      ],
+      "forms": [
+        "drops"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "strepsils",
+      "generic_name": "Throat lozenges",
+      "display": "Strepsils",
+      "aliases": [
+        "strepsils",
+        "स्ट्रेप्सिल्स",
+        "స్ట్రెప్సిల్స్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "betadine",
+      "generic_name": "Povidone-iodine",
+      "display": "Betadine",
+      "aliases": [
+        "betadine",
+        "povidone iodine",
+        "बीटाडीन",
+        "బీటాడిన్"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "asthalin",
+      "generic_name": "Salbutamol",
+      "display": "Asthalin",
+      "aliases": [
+        "asthalin",
+        "asthalin inhaler",
+        "अस्थालिन",
+        "अस्थलिन",
+        "ఆస్తాలిన్"
+      ],
+      "forms": [
+        "inhaler",
+        "tablet",
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "inhaler",
+        "strip",
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "salbutamol",
+      "generic_name": "Salbutamol",
+      "display": "Salbutamol",
+      "aliases": [
+        "salbutamol",
+        "albuterol",
+        "सालबुटामोल",
+        "సాల్బుటమాల్"
+      ],
+      "forms": [
+        "inhaler"
+      ],
+      "common_strengths": [
+        "100 mcg"
+      ],
+      "units": [
+        "inhaler"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "levolin",
+      "generic_name": "Levosalbutamol",
+      "display": "Levolin",
+      "aliases": [
+        "levolin",
+        "levosalbutamol",
+        "लेवोलिन"
+      ],
+      "forms": [
+        "inhaler"
+      ],
+      "common_strengths": [],
+      "units": [
+        "inhaler"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "budecort",
+      "generic_name": "Budesonide",
+      "display": "Budecort",
+      "aliases": [
+        "budecort",
+        "बुडेकोर्ट"
+      ],
+      "forms": [
+        "inhaler"
+      ],
+      "common_strengths": [],
+      "units": [
+        "inhaler"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "budesonide",
+      "generic_name": "Budesonide",
+      "display": "Budesonide",
+      "aliases": [
+        "budesonide"
+      ],
+      "forms": [
+        "inhaler"
+      ],
+      "common_strengths": [],
+      "units": [
+        "inhaler"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "foracort",
+      "generic_name": "Formoterol + Budesonide",
+      "display": "Foracort",
+      "aliases": [
+        "foracort",
+        "फोराकोर्ट",
+        "ఫోరాకార్ట్"
+      ],
+      "forms": [
+        "inhaler"
+      ],
+      "common_strengths": [],
+      "units": [
+        "inhaler"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "seroflo",
+      "generic_name": "Salmeterol + Fluticasone",
+      "display": "Seroflo",
+      "aliases": [
+        "seroflo",
+        "सेरोफ्लो"
+      ],
+      "forms": [
+        "inhaler"
+      ],
+      "common_strengths": [],
+      "units": [
+        "inhaler"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "duolin",
+      "generic_name": "Levosalbutamol + Ipratropium",
+      "display": "Duolin",
+      "aliases": [
+        "duolin",
+        "ड्यूओलिन"
+      ],
+      "forms": [
+        "inhaler"
+      ],
+      "common_strengths": [],
+      "units": [
+        "inhaler"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "formonide",
+      "generic_name": "Formoterol + Budesonide",
+      "display": "Formonide",
+      "aliases": [
+        "formonide"
+      ],
+      "forms": [
+        "inhaler"
+      ],
+      "common_strengths": [],
+      "units": [
+        "inhaler"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "tiova",
+      "generic_name": "Tiotropium",
+      "display": "Tiova",
+      "aliases": [
+        "tiova",
+        "tiotropium"
+      ],
+      "forms": [
+        "inhaler"
+      ],
+      "common_strengths": [],
+      "units": [
+        "inhaler"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "deriphyllin",
+      "generic_name": "Etofylline + Theophylline",
+      "display": "Deriphyllin",
+      "aliases": [
+        "deriphyllin",
+        "डेरिफिलिन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "150 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "doxofylline",
+      "generic_name": "Doxofylline",
+      "display": "Doxofylline",
+      "aliases": [
+        "doxofylline",
+        "doxolin"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "400 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "telma",
+      "generic_name": "Telmisartan",
+      "display": "Telma",
+      "aliases": [
+        "telma",
+        "टेल्मा",
+        "టెల్మా"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "40 mg",
+        "20 mg",
+        "80 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "telma_h",
+      "generic_name": "Telmisartan + Hydrochlorothiazide",
+      "display": "Telma-H",
+      "aliases": [
+        "telma h",
+        "टेल्मा एच",
+        "టెల్మా హెచ్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "telma_am",
+      "generic_name": "Telmisartan + Amlodipine",
+      "display": "Telma-AM",
+      "aliases": [
+        "telma am",
+        "टेल्मा एएम",
+        "టెల్మా ఏఎం"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "telmisartan",
+      "generic_name": "Telmisartan",
+      "display": "Telmisartan",
+      "aliases": [
+        "telmisartan",
+        "टेल्मिसर्टन",
+        "టెల్మిసార్టన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "40 mg",
+        "20 mg",
+        "80 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "amlodipine",
+      "generic_name": "Amlodipine",
+      "display": "Amlodipine",
+      "aliases": [
+        "amlodipine",
+        "amlodepine",
+        "amlodipin",
+        "एम्लोडिपिन",
+        "ఆమ్లోడిపిన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "5 mg",
+        "10 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "amlong",
+      "generic_name": "Amlodipine",
+      "display": "Amlong",
+      "aliases": [
+        "amlong",
+        "एमलोंग"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "5 mg",
+        "10 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "amlokind",
+      "generic_name": "Amlodipine",
+      "display": "Amlokind",
+      "aliases": [
+        "amlokind"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "5 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "stamlo",
+      "generic_name": "Amlodipine",
+      "display": "Stamlo",
+      "aliases": [
+        "stamlo",
+        "स्टैम्लो"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "5 mg",
+        "10 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "losartan",
+      "generic_name": "Losartan",
+      "display": "Losartan",
+      "aliases": [
+        "losartan",
+        "losar",
+        "repace",
+        "लोसार्टन",
+        "లోసార్టన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "50 mg",
+        "25 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "olmesartan",
+      "generic_name": "Olmesartan",
+      "display": "Olmesartan",
+      "aliases": [
+        "olmesartan",
+        "olsar"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "20 mg",
+        "40 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "cilnidipine",
+      "generic_name": "Cilnidipine",
+      "display": "Cilnidipine",
+      "aliases": [
+        "cilnidipine",
+        "cilacar"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "metoprolol",
+      "generic_name": "Metoprolol",
+      "display": "Metoprolol",
+      "aliases": [
+        "metoprolol",
+        "metolar",
+        "मेटोप्रोलोल"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "25 mg",
+        "50 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "met_xl",
+      "generic_name": "Metoprolol",
+      "display": "Met XL",
+      "aliases": [
+        "met xl",
+        "मेट एक्सएल"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "25 mg",
+        "50 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "atenolol",
+      "generic_name": "Atenolol",
+      "display": "Atenolol",
+      "aliases": [
+        "atenolol",
+        "aten",
+        "एटेनोलोल"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "50 mg",
+        "25 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "bisoprolol",
+      "generic_name": "Bisoprolol",
+      "display": "Bisoprolol",
+      "aliases": [
+        "bisoprolol",
+        "concor"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "5 mg",
+        "10 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "nebivolol",
+      "generic_name": "Nebivolol",
+      "display": "Nebivolol",
+      "aliases": [
+        "nebivolol",
+        "nebicard"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "5 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "carvedilol",
+      "generic_name": "Carvedilol",
+      "display": "Carvedilol",
+      "aliases": [
+        "carvedilol",
+        "cardivas"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ramipril",
+      "generic_name": "Ramipril",
+      "display": "Ramipril",
+      "aliases": [
+        "ramipril",
+        "cardace"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "5 mg",
+        "10 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "enalapril",
+      "generic_name": "Enalapril",
+      "display": "Enalapril",
+      "aliases": [
+        "enalapril",
+        "envas"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "5 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "furosemide",
+      "generic_name": "Furosemide",
+      "display": "Furosemide",
+      "aliases": [
+        "furosemide",
+        "frusemide",
+        "lasix",
+        "लैसिक्स",
+        "లాసిక్స్"
+      ],
+      "forms": [
+        "tablet",
+        "injection"
+      ],
+      "common_strengths": [
+        "40 mg"
+      ],
+      "units": [
+        "strip",
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "torsemide",
+      "generic_name": "Torsemide",
+      "display": "Torsemide",
+      "aliases": [
+        "torsemide",
+        "dytor"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg",
+        "20 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "spironolactone",
+      "generic_name": "Spironolactone",
+      "display": "Spironolactone",
+      "aliases": [
+        "spironolactone",
+        "aldactone"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "25 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "hydrochlorothiazide",
+      "generic_name": "Hydrochlorothiazide",
+      "display": "Hydrochlorothiazide",
+      "aliases": [
+        "hydrochlorothiazide"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "25 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ecosprin",
+      "generic_name": "Aspirin",
+      "display": "Ecosprin",
+      "aliases": [
+        "ecosprin",
+        "इकोस्प्रिन",
+        "ఎకోస్ప్రిన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "75 mg",
+        "150 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ecosprin_av",
+      "generic_name": "Aspirin + Atorvastatin",
+      "display": "Ecosprin-AV",
+      "aliases": [
+        "ecosprin av",
+        "इकोस्प्रिन एवी",
+        "ఎకోస్ప్రిన్ ఏవీ"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "aspirin",
+      "generic_name": "Aspirin",
+      "display": "Aspirin",
+      "aliases": [
+        "aspirin",
+        "एस्पिरिन",
+        "ఆస్పిరిన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "75 mg",
+        "150 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "clopidogrel",
+      "generic_name": "Clopidogrel",
+      "display": "Clopidogrel",
+      "aliases": [
+        "clopidogrel",
+        "clopilet",
+        "deplatt",
+        "क्लोपिडोग्रेल"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "75 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "atorvastatin",
+      "generic_name": "Atorvastatin",
+      "display": "Atorvastatin",
+      "aliases": [
+        "atorvastatin",
+        "atorva",
+        "storvas",
+        "एटोरवास्टेटिन",
+        "అటోర్వాస్టాటిన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg",
+        "20 mg",
+        "40 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "rosuvastatin",
+      "generic_name": "Rosuvastatin",
+      "display": "Rosuvastatin",
+      "aliases": [
+        "rosuvastatin",
+        "rosuvas",
+        "rozavel",
+        "रोसुवास्टेटिन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg",
+        "20 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "sorbitrate",
+      "generic_name": "Isosorbide dinitrate",
+      "display": "Sorbitrate",
+      "aliases": [
+        "sorbitrate",
+        "सॉर्बिट्रेट",
+        "సార్బిట్రేట్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "5 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "warfarin",
+      "generic_name": "Warfarin",
+      "display": "Warfarin",
+      "aliases": [
+        "warfarin"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "5 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "acitrom",
+      "generic_name": "Acenocoumarol",
+      "display": "Acitrom",
+      "aliases": [
+        "acitrom",
+        "acenocoumarol",
+        "एसिट्रोम"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "2 mg",
+        "1 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "digoxin",
+      "generic_name": "Digoxin",
+      "display": "Digoxin",
+      "aliases": [
+        "digoxin",
+        "lanoxin"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "glycomet",
+      "generic_name": "Metformin",
+      "display": "Glycomet",
+      "aliases": [
+        "glycomet",
+        "ग्लाइकोमेट",
+        "గ్లైకోమెట్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "850 mg",
+        "1000 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "glycomet_gp",
+      "generic_name": "Metformin + Glimepiride",
+      "display": "Glycomet-GP",
+      "aliases": [
+        "glycomet gp",
+        "ग्लाइकोमेट जीपी",
+        "గ్లైకోమెట్ జీపీ"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "1 mg",
+        "2 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "metformin",
+      "generic_name": "Metformin",
+      "display": "Metformin",
+      "aliases": [
+        "metformin",
+        "metformine",
+        "मेटफॉर्मिन",
+        "మెట్‌ఫార్మిన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "850 mg",
+        "1000 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "glyciphage",
+      "generic_name": "Metformin",
+      "display": "Glyciphage",
+      "aliases": [
+        "glyciphage"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "janumet",
+      "generic_name": "Sitagliptin + Metformin",
+      "display": "Janumet",
+      "aliases": [
+        "janumet",
+        "जनुमेट"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "januvia",
+      "generic_name": "Sitagliptin",
+      "display": "Januvia",
+      "aliases": [
+        "januvia",
+        "जनुविया"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "100 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "sitagliptin",
+      "generic_name": "Sitagliptin",
+      "display": "Sitagliptin",
+      "aliases": [
+        "sitagliptin",
+        "सिटाग्लिप्टिन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "100 mg",
+        "50 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "galvus",
+      "generic_name": "Vildagliptin",
+      "display": "Galvus",
+      "aliases": [
+        "galvus",
+        "गैल्वस"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "50 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "galvus_met",
+      "generic_name": "Vildagliptin + Metformin",
+      "display": "Galvus Met",
+      "aliases": [
+        "galvus met",
+        "गैल्वस मेट"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "vildagliptin",
+      "generic_name": "Vildagliptin",
+      "display": "Vildagliptin",
+      "aliases": [
+        "vildagliptin"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "50 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "glimepiride",
+      "generic_name": "Glimepiride",
+      "display": "Glimepiride",
+      "aliases": [
+        "glimepiride",
+        "amaryl",
+        "ग्लिमेपिराइड",
+        "గ్లిమెపిరైడ్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "1 mg",
+        "2 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "gliclazide",
+      "generic_name": "Gliclazide",
+      "display": "Gliclazide",
+      "aliases": [
+        "gliclazide",
+        "diamicron"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "60 mg",
+        "80 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "teneligliptin",
+      "generic_name": "Teneligliptin",
+      "display": "Teneligliptin",
+      "aliases": [
+        "teneligliptin"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "20 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "dapagliflozin",
+      "generic_name": "Dapagliflozin",
+      "display": "Dapagliflozin",
+      "aliases": [
+        "dapagliflozin",
+        "forxiga"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "empagliflozin",
+      "generic_name": "Empagliflozin",
+      "display": "Empagliflozin",
+      "aliases": [
+        "empagliflozin",
+        "jardiance"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg",
+        "25 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "voglibose",
+      "generic_name": "Voglibose",
+      "display": "Voglibose",
+      "aliases": [
+        "voglibose",
+        "volix"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "pioglitazone",
+      "generic_name": "Pioglitazone",
+      "display": "Pioglitazone",
+      "aliases": [
+        "pioglitazone"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "15 mg",
+        "30 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "insulin",
+      "generic_name": "Insulin",
+      "display": "Insulin",
+      "aliases": [
+        "insulin",
+        "इंसुलिन",
+        "इन्सुलिन",
+        "ఇన్సులిన్"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "vial",
+        "pen"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "insulin_glargine",
+      "generic_name": "Insulin glargine",
+      "display": "Insulin glargine",
+      "aliases": [
+        "insulin glargine",
+        "glargine"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "pen",
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "lantus",
+      "generic_name": "Insulin glargine",
+      "display": "Lantus",
+      "aliases": [
+        "lantus",
+        "लैंटस",
+        "లాంటస్"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "pen",
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "basalog",
+      "generic_name": "Insulin glargine",
+      "display": "Basalog",
+      "aliases": [
+        "basalog",
+        "बेसालॉग"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "pen",
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "huminsulin",
+      "generic_name": "Human insulin",
+      "display": "Huminsulin",
+      "aliases": [
+        "huminsulin",
+        "huminsulin r",
+        "huminsulin n",
+        "ह्यूमिनसुलिन",
+        "హ్యూమిన్సులిన్"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "vial",
+        "pen"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "mixtard",
+      "generic_name": "Human insulin",
+      "display": "Mixtard",
+      "aliases": [
+        "mixtard",
+        "मिक्सटार्ड",
+        "మిక్స్టార్డ్"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "vial",
+        "pen"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "actrapid",
+      "generic_name": "Human insulin",
+      "display": "Actrapid",
+      "aliases": [
+        "actrapid",
+        "एक्ट्रापिड"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "novorapid",
+      "generic_name": "Insulin aspart",
+      "display": "NovoRapid",
+      "aliases": [
+        "novorapid",
+        "novo rapid",
+        "नोवोरैपिड"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "pen",
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "humalog",
+      "generic_name": "Insulin lispro",
+      "display": "Humalog",
+      "aliases": [
+        "humalog",
+        "ह्यूमालॉग"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "pen"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "tresiba",
+      "generic_name": "Insulin degludec",
+      "display": "Tresiba",
+      "aliases": [
+        "tresiba",
+        "ट्रेसिबा"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "pen"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ryzodeg",
+      "generic_name": "Insulin degludec + aspart",
+      "display": "Ryzodeg",
+      "aliases": [
+        "ryzodeg"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "pen"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "insugen",
+      "generic_name": "Human insulin",
+      "display": "Insugen",
+      "aliases": [
+        "insugen",
+        "इंसुजेन"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "wosulin",
+      "generic_name": "Human insulin",
+      "display": "Wosulin",
+      "aliases": [
+        "wosulin",
+        "वोसुलिन"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "thyronorm",
+      "generic_name": "Thyroxine",
+      "display": "Thyronorm",
+      "aliases": [
+        "thyronorm",
+        "thyronorm tablet",
+        "थायरोनॉर्म",
+        "थाइरोनॉर्म",
+        "థైరోనార్మ్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "25 mcg",
+        "50 mcg",
+        "75 mcg",
+        "100 mcg"
+      ],
+      "units": [
+        "bottle",
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "eltroxin",
+      "generic_name": "Thyroxine",
+      "display": "Eltroxin",
+      "aliases": [
+        "eltroxin",
+        "एल्ट्रोक्सिन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "50 mcg",
+        "100 mcg"
+      ],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "thyrox",
+      "generic_name": "Thyroxine",
+      "display": "Thyrox",
+      "aliases": [
+        "thyrox",
+        "थायरॉक्स"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "50 mcg",
+        "100 mcg"
+      ],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "levothyroxine",
+      "generic_name": "Thyroxine",
+      "display": "Levothyroxine",
+      "aliases": [
+        "levothyroxine",
+        "thyroxine",
+        "थायरोक्सिन",
+        "థైరాక్సిన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "50 mcg",
+        "25 mcg",
+        "75 mcg",
+        "100 mcg"
+      ],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "carbimazole",
+      "generic_name": "Carbimazole",
+      "display": "Carbimazole",
+      "aliases": [
+        "carbimazole",
+        "neomercazole",
+        "neo mercazole"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "5 mg",
+        "10 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "shelcal",
+      "generic_name": "Calcium + Vitamin D3",
+      "display": "Shelcal",
+      "aliases": [
+        "shelcal",
+        "shelcal hd",
+        "शेलकैल",
+        "शैलकैल",
+        "షెల్కాల్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "calcimax",
+      "generic_name": "Calcium + Vitamin D3",
+      "display": "Calcimax",
+      "aliases": [
+        "calcimax",
+        "calcimax forte",
+        "कैल्सिमैक्स"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "calcium",
+      "generic_name": "Calcium carbonate",
+      "display": "Calcium",
+      "aliases": [
+        "calcium",
+        "calcium tablet",
+        "कैल्शियम",
+        "కాల్షియం"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "becosules",
+      "generic_name": "Vitamin B complex",
+      "display": "Becosules",
+      "aliases": [
+        "becosules",
+        "becosule",
+        "becosule z",
+        "बीकोस्यूल्स",
+        "बिकोसूल",
+        "బీకోస్యూల్స్"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "zincovit",
+      "generic_name": "Multivitamin + Zinc",
+      "display": "Zincovit",
+      "aliases": [
+        "zincovit",
+        "ज़िंकोविट",
+        "जिंकोविट",
+        "జింకోవిట్"
+      ],
+      "forms": [
+        "tablet",
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip",
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "supradyn",
+      "generic_name": "Multivitamin",
+      "display": "Supradyn",
+      "aliases": [
+        "supradyn",
+        "सुप्राडिन",
+        "సుప్రాడిన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "revital",
+      "generic_name": "Multivitamin",
+      "display": "Revital H",
+      "aliases": [
+        "revital",
+        "revital h",
+        "रिवाइटल"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "a_to_z",
+      "generic_name": "Multivitamin",
+      "display": "A to Z",
+      "aliases": [
+        "a to z",
+        "a to z ns",
+        "ए टू ज़ेड"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "multivitamin",
+      "generic_name": "Multivitamin",
+      "display": "Multivitamin",
+      "aliases": [
+        "multivitamin",
+        "multi vitamin",
+        "मल्टीविटामिन",
+        "మల్టీవిటమిన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "neurobion",
+      "generic_name": "Vitamin B complex",
+      "display": "Neurobion Forte",
+      "aliases": [
+        "neurobion",
+        "neurobion forte",
+        "न्यूरोबियन",
+        "న్యూరోబియన్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "evion",
+      "generic_name": "Vitamin E",
+      "display": "Evion",
+      "aliases": [
+        "evion",
+        "vitamin e",
+        "एवियन",
+        "ఎవియన్"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "400 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "limcee",
+      "generic_name": "Vitamin C",
+      "display": "Limcee",
+      "aliases": [
+        "limcee",
+        "vitamin c",
+        "लिमसी",
+        "లిమ్సీ"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "celin",
+      "generic_name": "Vitamin C",
+      "display": "Celin",
+      "aliases": [
+        "celin"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "uprise_d3",
+      "generic_name": "Cholecalciferol",
+      "display": "Uprise-D3",
+      "aliases": [
+        "uprise d3",
+        "uprise"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "60000 iu"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "calcirol",
+      "generic_name": "Cholecalciferol",
+      "display": "Calcirol",
+      "aliases": [
+        "calcirol",
+        "कैल्सीरोल"
+      ],
+      "forms": [
+        "powder"
+      ],
+      "common_strengths": [
+        "60000 iu"
+      ],
+      "units": [
+        "sachet"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "d_rise",
+      "generic_name": "Cholecalciferol",
+      "display": "D-Rise",
+      "aliases": [
+        "d rise",
+        "drise"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "60000 iu"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "vitamin_d3",
+      "generic_name": "Cholecalciferol",
+      "display": "Vitamin D3",
+      "aliases": [
+        "vitamin d3",
+        "vitamin d",
+        "cholecalciferol",
+        "विटामिन डी",
+        "విటమిన్ డి"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "60000 iu"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "methylcobalamin",
+      "generic_name": "Methylcobalamin",
+      "display": "Methylcobalamin",
+      "aliases": [
+        "methylcobalamin",
+        "mecobalamin",
+        "vitamin b12",
+        "b12",
+        "nurokind",
+        "methycobal",
+        "विटामिन बी12",
+        "విటమిన్ బి12"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "1500 mcg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "folic_acid",
+      "generic_name": "Folic acid",
+      "display": "Folic acid",
+      "aliases": [
+        "folic acid",
+        "folic",
+        "folvite",
+        "फोलिक एसिड",
+        "ఫోలిక్ యాసిడ్"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "5 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "livogen",
+      "generic_name": "Iron + Folic acid",
+      "display": "Livogen",
+      "aliases": [
+        "livogen",
+        "लिवोजन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "autrin",
+      "generic_name": "Iron + Folic acid",
+      "display": "Autrin",
+      "aliases": [
+        "autrin",
+        "ऑट्रिन"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "fefol",
+      "generic_name": "Iron + Folic acid",
+      "display": "Fefol",
+      "aliases": [
+        "fefol"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "orofer",
+      "generic_name": "Iron + Folic acid",
+      "display": "Orofer XT",
+      "aliases": [
+        "orofer",
+        "orofer xt",
+        "ओरोफर"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "dexorange",
+      "generic_name": "Iron syrup",
+      "display": "Dexorange",
+      "aliases": [
+        "dexorange",
+        "डेक्सोरेंज"
+      ],
+      "forms": [
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ferrous_sulphate",
+      "generic_name": "Iron",
+      "display": "Ferrous sulphate",
+      "aliases": [
+        "ferrous sulphate",
+        "ferrous sulfate",
+        "iron tablet",
+        "आयरन की गोली"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "iron_sucrose",
+      "generic_name": "Iron sucrose",
+      "display": "Iron sucrose",
+      "aliases": [
+        "iron sucrose"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "gabapentin",
+      "generic_name": "Gabapentin",
+      "display": "Gabapentin",
+      "aliases": [
+        "gabapentin",
+        "gabapin",
+        "गाबापेंटिन"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "300 mg",
+        "100 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "pregabalin",
+      "generic_name": "Pregabalin",
+      "display": "Pregabalin",
+      "aliases": [
+        "pregabalin",
+        "प्रेगाबलिन"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "75 mg",
+        "150 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "levetiracetam",
+      "generic_name": "Levetiracetam",
+      "display": "Levetiracetam",
+      "aliases": [
+        "levetiracetam",
+        "levipil",
+        "लेवेटिरासिटम"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "250 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "phenytoin",
+      "generic_name": "Phenytoin",
+      "display": "Phenytoin",
+      "aliases": [
+        "phenytoin",
+        "eptoin",
+        "फेनिटोइन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "100 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "valproate",
+      "generic_name": "Sodium valproate",
+      "display": "Sodium valproate",
+      "aliases": [
+        "sodium valproate",
+        "valproate",
+        "valparin",
+        "encorate"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "200 mg",
+        "500 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "carbamazepine",
+      "generic_name": "Carbamazepine",
+      "display": "Carbamazepine",
+      "aliases": [
+        "carbamazepine",
+        "tegretol",
+        "कार्बामाज़ेपिन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "200 mg",
+        "400 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "oxcarbazepine",
+      "generic_name": "Oxcarbazepine",
+      "display": "Oxcarbazepine",
+      "aliases": [
+        "oxcarbazepine",
+        "oxetol"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "300 mg",
+        "600 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "sertraline",
+      "generic_name": "Sertraline",
+      "display": "Sertraline",
+      "aliases": [
+        "sertraline"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "50 mg",
+        "100 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "escitalopram",
+      "generic_name": "Escitalopram",
+      "display": "Escitalopram",
+      "aliases": [
+        "escitalopram",
+        "nexito"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg",
+        "5 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "fluoxetine",
+      "generic_name": "Fluoxetine",
+      "display": "Fluoxetine",
+      "aliases": [
+        "fluoxetine",
+        "fludac"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "20 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "amitriptyline",
+      "generic_name": "Amitriptyline",
+      "display": "Amitriptyline",
+      "aliases": [
+        "amitriptyline",
+        "tryptomer"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg",
+        "25 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "propranolol",
+      "generic_name": "Propranolol",
+      "display": "Propranolol",
+      "aliases": [
+        "propranolol",
+        "ciplar",
+        "inderal"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg",
+        "40 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "betahistine",
+      "generic_name": "Betahistine",
+      "display": "Betahistine",
+      "aliases": [
+        "betahistine",
+        "vertin",
+        "वर्टिन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "8 mg",
+        "16 mg",
+        "24 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "cinnarizine",
+      "generic_name": "Cinnarizine",
+      "display": "Cinnarizine",
+      "aliases": [
+        "cinnarizine",
+        "stugeron"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "25 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "flunarizine",
+      "generic_name": "Flunarizine",
+      "display": "Flunarizine",
+      "aliases": [
+        "flunarizine",
+        "sibelium"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg",
+        "5 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "sumatriptan",
+      "generic_name": "Sumatriptan",
+      "display": "Sumatriptan",
+      "aliases": [
+        "sumatriptan",
+        "suminat"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "50 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "prednisolone",
+      "generic_name": "Prednisolone",
+      "display": "Prednisolone",
+      "aliases": [
+        "prednisolone",
+        "wysolone",
+        "omnacortil",
+        "प्रेडनिसोलोन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "5 mg",
+        "10 mg",
+        "20 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "methylprednisolone",
+      "generic_name": "Methylprednisolone",
+      "display": "Methylprednisolone",
+      "aliases": [
+        "methylprednisolone",
+        "medrol"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "4 mg",
+        "8 mg",
+        "16 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "dexamethasone",
+      "generic_name": "Dexamethasone",
+      "display": "Dexamethasone",
+      "aliases": [
+        "dexamethasone",
+        "dexona",
+        "डेक्सामेथासोन"
+      ],
+      "forms": [
+        "tablet",
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip",
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "tamsulosin",
+      "generic_name": "Tamsulosin",
+      "display": "Tamsulosin",
+      "aliases": [
+        "tamsulosin",
+        "urimax"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "silodosin",
+      "generic_name": "Silodosin",
+      "display": "Silodosin",
+      "aliases": [
+        "silodosin",
+        "silodal"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "8 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "cital",
+      "generic_name": "Disodium hydrogen citrate",
+      "display": "Cital",
+      "aliases": [
+        "cital",
+        "सिटाल"
+      ],
+      "forms": [
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "alkasol",
+      "generic_name": "Alkalizer",
+      "display": "Alkasol",
+      "aliases": [
+        "alkasol"
+      ],
+      "forms": [
+        "syrup"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "betnovate",
+      "generic_name": "Betamethasone",
+      "display": "Betnovate",
+      "aliases": [
+        "betnovate",
+        "betnovate n",
+        "betnovate c",
+        "बेटनोवेट",
+        "బెట్నోవేట్"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "soframycin",
+      "generic_name": "Framycetin",
+      "display": "Soframycin",
+      "aliases": [
+        "soframycin",
+        "framycetin",
+        "सोफ्रामाइसिन",
+        "సోఫ్రామైసిన్"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "neosporin",
+      "generic_name": "Neomycin + Polymyxin + Bacitracin",
+      "display": "Neosporin",
+      "aliases": [
+        "neosporin",
+        "नियोस्पोरिन"
+      ],
+      "forms": [
+        "cream",
+        "powder"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "silverex",
+      "generic_name": "Silver sulfadiazine",
+      "display": "Silverex",
+      "aliases": [
+        "silverex",
+        "silver sulfadiazine",
+        "सिल्वरेक्स"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "burnol",
+      "generic_name": "Burn cream",
+      "display": "Burnol",
+      "aliases": [
+        "burnol",
+        "बर्नोल",
+        "బర్నాల్"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "boroline",
+      "generic_name": "Antiseptic cream",
+      "display": "Boroline",
+      "aliases": [
+        "boroline",
+        "बोरोलीन",
+        "బోరోలిన్"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "quadriderm",
+      "generic_name": "Steroid + Antifungal + Antibiotic cream",
+      "display": "Quadriderm",
+      "aliases": [
+        "quadriderm"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "t_bact",
+      "generic_name": "Mupirocin",
+      "display": "T-Bact",
+      "aliases": [
+        "t bact",
+        "tbact",
+        "टी बैक्ट"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "mupirocin",
+      "generic_name": "Mupirocin",
+      "display": "Mupirocin",
+      "aliases": [
+        "mupirocin"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "fucidin",
+      "generic_name": "Fusidic acid",
+      "display": "Fucidin",
+      "aliases": [
+        "fucidin",
+        "fusidic acid"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "clobetasol",
+      "generic_name": "Clobetasol",
+      "display": "Clobetasol",
+      "aliases": [
+        "clobetasol",
+        "tenovate"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "mometasone",
+      "generic_name": "Mometasone",
+      "display": "Mometasone",
+      "aliases": [
+        "mometasone",
+        "momate"
+      ],
+      "forms": [
+        "cream"
+      ],
+      "common_strengths": [],
+      "units": [
+        "tube"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "calamine",
+      "generic_name": "Calamine",
+      "display": "Calamine lotion",
+      "aliases": [
+        "calamine",
+        "calamine lotion",
+        "कैलामाइन"
+      ],
+      "forms": [
+        "lotion"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "moxifloxacin_eye",
+      "generic_name": "Moxifloxacin",
+      "display": "Moxifloxacin eye drops",
+      "aliases": [
+        "vigamox",
+        "moxicip",
+        "moxifloxacin"
+      ],
+      "forms": [
+        "drops"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "tobramycin",
+      "generic_name": "Tobramycin",
+      "display": "Tobramycin eye drops",
+      "aliases": [
+        "tobramycin",
+        "tobrex"
+      ],
+      "forms": [
+        "drops"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "refresh_tears",
+      "generic_name": "Carboxymethylcellulose",
+      "display": "Refresh Tears",
+      "aliases": [
+        "refresh tears"
+      ],
+      "forms": [
+        "drops"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "itone",
+      "generic_name": "Herbal eye drops",
+      "display": "Itone",
+      "aliases": [
+        "itone"
+      ],
+      "forms": [
+        "drops"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "candibiotic",
+      "generic_name": "Ear drops",
+      "display": "Candibiotic",
+      "aliases": [
+        "candibiotic"
+      ],
+      "forms": [
+        "drops"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "duphaston",
+      "generic_name": "Dydrogesterone",
+      "display": "Duphaston",
+      "aliases": [
+        "duphaston",
+        "dydrogesterone",
+        "डुफास्टन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "primolut_n",
+      "generic_name": "Norethisterone",
+      "display": "Primolut-N",
+      "aliases": [
+        "primolut n",
+        "primolut",
+        "norethisterone"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "5 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "i_pill",
+      "generic_name": "Levonorgestrel",
+      "display": "i-pill",
+      "aliases": [
+        "i pill",
+        "ipill",
+        "आई पिल"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "unwanted_72",
+      "generic_name": "Levonorgestrel",
+      "display": "Unwanted 72",
+      "aliases": [
+        "unwanted 72",
+        "अनवांटेड 72"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "mala_d",
+      "generic_name": "Oral contraceptive",
+      "display": "Mala-D",
+      "aliases": [
+        "mala d",
+        "माला डी"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "hydroxyzine",
+      "generic_name": "Hydroxyzine",
+      "display": "Hydroxyzine",
+      "aliases": [
+        "hydroxyzine",
+        "atarax"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "10 mg",
+        "25 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "allopurinol",
+      "generic_name": "Allopurinol",
+      "display": "Allopurinol",
+      "aliases": [
+        "allopurinol",
+        "zyloric"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "100 mg",
+        "300 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "febuxostat",
+      "generic_name": "Febuxostat",
+      "display": "Febuxostat",
+      "aliases": [
+        "febuxostat"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "40 mg",
+        "80 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "colchicine",
+      "generic_name": "Colchicine",
+      "display": "Colchicine",
+      "aliases": [
+        "colchicine"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "methotrexate",
+      "generic_name": "Methotrexate",
+      "display": "Methotrexate",
+      "aliases": [
+        "methotrexate",
+        "folitrax",
+        "मेथोट्रेक्सेट"
+      ],
+      "forms": [
+        "tablet",
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip",
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "tranexamic_acid",
+      "generic_name": "Tranexamic acid",
+      "display": "Tranexamic acid",
+      "aliases": [
+        "tranexamic acid",
+        "tranexamic"
+      ],
+      "forms": [
+        "tablet",
+        "injection"
+      ],
+      "common_strengths": [
+        "500 mg"
+      ],
+      "units": [
+        "strip",
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "mucinac",
+      "generic_name": "Acetylcysteine",
+      "display": "Mucinac",
+      "aliases": [
+        "mucinac",
+        "acetylcysteine"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "600 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "caripill",
+      "generic_name": "Papaya leaf extract",
+      "display": "Caripill",
+      "aliases": [
+        "caripill",
+        "कैरिपिल"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "tetanus",
+      "generic_name": "Tetanus toxoid",
+      "display": "Tetanus toxoid",
+      "aliases": [
+        "tetanus",
+        "tt injection",
+        "tetanus injection",
+        "tetanus toxoid",
+        "टिटनेस का इंजेक्शन",
+        "टिटनेस",
+        "టెటనస్ ఇంజెక్షన్",
+        "టెటనస్"
+      ],
+      "forms": [
+        "vaccine",
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "vial",
+        "dose"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "anti_snake_venom",
+      "generic_name": "Anti-snake venom",
+      "display": "Anti-snake venom",
+      "aliases": [
+        "anti snake venom",
+        "asv",
+        "snake bite injection",
+        "एंटी स्नेक वेनम",
+        "सांप काटने का इंजेक्शन",
+        "పాము కాటు ఇంజెక్షన్"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "adrenaline",
+      "generic_name": "Adrenaline",
+      "display": "Adrenaline",
+      "aliases": [
+        "adrenaline",
+        "epinephrine",
+        "एड्रेनालाईन"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "heparin",
+      "generic_name": "Heparin",
+      "display": "Heparin",
+      "aliases": [
+        "heparin",
+        "हेपरिन"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "enoxaparin",
+      "generic_name": "Enoxaparin",
+      "display": "Enoxaparin",
+      "aliases": [
+        "enoxaparin",
+        "clexane",
+        "एनोक्सापेरिन"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "40 mg",
+        "60 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "albumin",
+      "generic_name": "Human albumin",
+      "display": "Human albumin",
+      "aliases": [
+        "albumin",
+        "human albumin",
+        "एल्ब्यूमिन",
+        "ఆల్బుమిన్"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "normal_saline",
+      "generic_name": "Sodium chloride 0.9%",
+      "display": "Normal saline",
+      "aliases": [
+        "normal saline",
+        "saline",
+        "नॉर्मल सलाइन"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "ringer_lactate",
+      "generic_name": "Ringer lactate",
+      "display": "Ringer lactate",
+      "aliases": [
+        "ringer lactate",
+        "ringer's lactate",
+        "ringers lactate"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [],
+      "units": [
+        "bottle"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "paclitaxel",
+      "generic_name": "Paclitaxel",
+      "display": "Paclitaxel",
+      "aliases": [
+        "paclitaxel",
+        "पैक्लिटैक्सेल",
+        "ప్యాక్లిటాక్సెల్"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "100 mg",
+        "300 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "docetaxel",
+      "generic_name": "Docetaxel",
+      "display": "Docetaxel",
+      "aliases": [
+        "docetaxel",
+        "डोसेटैक्सेल"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "20 mg",
+        "80 mg",
+        "120 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "gemcitabine",
+      "generic_name": "Gemcitabine",
+      "display": "Gemcitabine",
+      "aliases": [
+        "gemcitabine",
+        "जेमसिटाबिन"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "200 mg",
+        "1 gm"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "doxorubicin",
+      "generic_name": "Doxorubicin",
+      "display": "Doxorubicin",
+      "aliases": [
+        "doxorubicin",
+        "adriamycin",
+        "डॉक्सोरूबिसिन"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "10 mg",
+        "50 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "cyclophosphamide",
+      "generic_name": "Cyclophosphamide",
+      "display": "Cyclophosphamide",
+      "aliases": [
+        "cyclophosphamide",
+        "endoxan",
+        "साइक्लोफॉस्फेमाइड"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "1 gm"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "fluorouracil",
+      "generic_name": "Fluorouracil",
+      "display": "Fluorouracil",
+      "aliases": [
+        "fluorouracil"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "500 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "capecitabine",
+      "generic_name": "Capecitabine",
+      "display": "Capecitabine",
+      "aliases": [
+        "capecitabine",
+        "xeloda"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "500 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "temozolomide",
+      "generic_name": "Temozolomide",
+      "display": "Temozolomide",
+      "aliases": [
+        "temozolomide"
+      ],
+      "forms": [
+        "capsule"
+      ],
+      "common_strengths": [
+        "100 mg",
+        "250 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "imatinib",
+      "generic_name": "Imatinib",
+      "display": "Imatinib",
+      "aliases": [
+        "imatinib",
+        "veenat",
+        "इमैटिनिब"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "400 mg",
+        "100 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "tamoxifen",
+      "generic_name": "Tamoxifen",
+      "display": "Tamoxifen",
+      "aliases": [
+        "tamoxifen",
+        "टैमोक्सीफेन"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "20 mg",
+        "10 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "letrozole",
+      "generic_name": "Letrozole",
+      "display": "Letrozole",
+      "aliases": [
+        "letrozole",
+        "letroz",
+        "लेट्रोज़ोल"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "bicalutamide",
+      "generic_name": "Bicalutamide",
+      "display": "Bicalutamide",
+      "aliases": [
+        "bicalutamide"
+      ],
+      "forms": [
+        "tablet"
+      ],
+      "common_strengths": [
+        "50 mg"
+      ],
+      "units": [
+        "strip"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "filgrastim",
+      "generic_name": "Filgrastim",
+      "display": "Filgrastim",
+      "aliases": [
+        "filgrastim",
+        "grafeel"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "300 mcg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "trastuzumab",
+      "generic_name": "Trastuzumab",
+      "display": "Trastuzumab",
+      "aliases": [
+        "trastuzumab",
+        "herclon",
+        "ट्रास्टुज़ुमैब"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "440 mg",
+        "150 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "rituximab",
+      "generic_name": "Rituximab",
+      "display": "Rituximab",
+      "aliases": [
+        "rituximab",
+        "reditux",
+        "रिटक्सीमैब"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "500 mg",
+        "100 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "bortezomib",
+      "generic_name": "Bortezomib",
+      "display": "Bortezomib",
+      "aliases": [
+        "bortezomib"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "2 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "leucovorin",
+      "generic_name": "Calcium folinate",
+      "display": "Leucovorin",
+      "aliases": [
+        "leucovorin",
+        "calcium folinate"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "50 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "etoposide",
+      "generic_name": "Etoposide",
+      "display": "Etoposide",
+      "aliases": [
+        "etoposide"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "100 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "vincristine",
+      "generic_name": "Vincristine",
+      "display": "Vincristine",
+      "aliases": [
+        "vincristine"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "1 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "zoledronic_acid",
+      "generic_name": "Zoledronic acid",
+      "display": "Zoledronic acid",
+      "aliases": [
+        "zoledronic acid",
+        "zoledronic"
+      ],
+      "forms": [
+        "injection"
+      ],
+      "common_strengths": [
+        "4 mg"
+      ],
+      "units": [
+        "vial"
+      ],
+      "confusable_with": [],
+      "restricted": false,
+      "restricted_reason": null,
+      "notes": null
+    },
+    {
+      "id": "restyl",
+      "generic_name": "Alprazolam",
+      "display": "Restyl",
+      "aliases": [
+        "restyl",
+        "restyl sr",
+        "रेस्टिल"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "trika",
+      "generic_name": "Alprazolam",
+      "display": "Trika",
+      "aliases": [
+        "trika"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "alzolam",
+      "generic_name": "Alprazolam",
+      "display": "Alzolam",
+      "aliases": [
+        "alzolam"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "rivotril",
+      "generic_name": "Clonazepam",
+      "display": "Rivotril",
+      "aliases": [
+        "rivotril",
+        "रिवोट्रिल"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "clonotril",
+      "generic_name": "Clonazepam",
+      "display": "Clonotril",
+      "aliases": [
+        "clonotril"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "lonazep",
+      "generic_name": "Clonazepam",
+      "display": "Lonazep",
+      "aliases": [
+        "lonazep"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "petril",
+      "generic_name": "Clonazepam",
+      "display": "Petril",
+      "aliases": [
+        "petril"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "zapiz",
+      "generic_name": "Clonazepam",
+      "display": "Zapiz",
+      "aliases": [
+        "zapiz"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "ativan",
+      "generic_name": "Lorazepam",
+      "display": "Ativan",
+      "aliases": [
+        "ativan"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "larpose",
+      "generic_name": "Lorazepam",
+      "display": "Larpose",
+      "aliases": [
+        "larpose"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "calmpose",
+      "generic_name": "Diazepam",
+      "display": "Calmpose",
+      "aliases": [
+        "calmpose"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "valium",
+      "generic_name": "Diazepam",
+      "display": "Valium",
+      "aliases": [
+        "valium",
+        "वैलियम"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "nitrosun",
+      "generic_name": "Nitrazepam",
+      "display": "Nitrosun",
+      "aliases": [
+        "nitrosun"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "midazolam",
+      "generic_name": "Midazolam",
+      "display": "Midazolam",
+      "aliases": [
+        "midazolam",
+        "mezolam"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "chlordiazepoxide",
+      "generic_name": "Chlordiazepoxide",
+      "display": "Chlordiazepoxide",
+      "aliases": [
+        "chlordiazepoxide",
+        "librium"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "clobazam",
+      "generic_name": "Clobazam",
+      "display": "Clobazam",
+      "aliases": [
+        "clobazam",
+        "frisium"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "zolpidem",
+      "generic_name": "Zolpidem",
+      "display": "Zolpidem",
+      "aliases": [
+        "zolpidem",
+        "zolfresh",
+        "stilnoct"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "phenobarbitone",
+      "generic_name": "Phenobarbitone",
+      "display": "Phenobarbitone",
+      "aliases": [
+        "phenobarbitone",
+        "phenobarbital",
+        "gardenal"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "ultracet",
+      "generic_name": "Tramadol + Paracetamol",
+      "display": "Ultracet",
+      "aliases": [
+        "ultracet"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "tramazac",
+      "generic_name": "Tramadol",
+      "display": "Tramazac",
+      "aliases": [
+        "tramazac"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "contramal",
+      "generic_name": "Tramadol",
+      "display": "Contramal",
+      "aliases": [
+        "contramal"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "corex",
+      "generic_name": "Codeine cough syrup",
+      "display": "Corex",
+      "aliases": [
+        "corex",
+        "कोरेक्स"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "phensedyl",
+      "generic_name": "Codeine cough syrup",
+      "display": "Phensedyl",
+      "aliases": [
+        "phensedyl",
+        "फेंसेडिल"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "tidigesic",
+      "generic_name": "Buprenorphine",
+      "display": "Tidigesic",
+      "aliases": [
+        "tidigesic"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "norphin",
+      "generic_name": "Buprenorphine",
+      "display": "Norphin",
+      "aliases": [
+        "norphin"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "addnok",
+      "generic_name": "Buprenorphine",
+      "display": "Addnok",
+      "aliases": [
+        "addnok"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "durogesic",
+      "generic_name": "Fentanyl",
+      "display": "Durogesic",
+      "aliases": [
+        "durogesic"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "pentazocine",
+      "generic_name": "Pentazocine",
+      "display": "Pentazocine",
+      "aliases": [
+        "pentazocine",
+        "fortwin"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
+    },
+    {
+      "id": "ketamine",
+      "generic_name": "Ketamine",
+      "display": "Ketamine",
+      "aliases": [
+        "ketamine"
+      ],
+      "forms": [],
+      "common_strengths": [],
+      "units": [],
+      "confusable_with": [],
+      "restricted": true,
+      "restricted_reason": "Narcotic or psychotropic substance under India's NDPS Act. Verify against the current schedules before relying on this list.",
+      "notes": null
     }
   ]
 }

@@ -13,6 +13,10 @@ units:
   bottle: ["bottle", "bottles", "botal", "बोतल", "बोतलें", "బాటిల్", "బాటిల్స్", "సీసా"]
   dose: ["dose", "doses", "डोज", "डोज़", "డోస్", "డోసులు"]
   box: ["box", "boxes", "dabba", "dibba", "डिब्बा", "बॉक्स", "బాక్స్", "డబ్బా"]
+  inhaler: ["inhaler", "inhalers", "इनहेलर", "ఇన్హేలర్"]
+  tube: ["tube", "tubes", "ट्यूब", "ట్యూబ్"]
+  sachet: ["sachet", "sachets", "packet", "packets", "pouch", "पैकेट", "पाउच", "ప్యాకెట్"]
+  pen: ["pen", "pens", "पेन", "పెన్"]
 
 # Canonical form -> words (catalog `forms`).
 forms:
@@ -21,6 +25,11 @@ forms:
   capsule: ["capsule", "capsules", "कैप्सूल", "క్యాప్సూల్"]
   syrup: ["syrup", "syp", "सिरप", "సిరప్"]
   vaccine: ["vaccine", "vaccines", "teeka", "टीका", "वैक्सीन", "వ్యాక్సిన్"]
+  cream: ["cream", "creams", "ointment", "क्रीम", "मलहम", "క్రీమ్"]
+  gel: ["gel", "जेल", "జెల్"]
+  drops: ["drops", "drop", "ड्रॉप्स", "డ్రాప్స్"]
+  powder: ["powder", "पाउडर", "పౌడర్"]
+  lotion: ["lotion", "लोशन", "లోషన్"]
 
 # Canonical strength unit -> words that follow a strength number.
 strength_units:
@@ -120,6 +129,20 @@ time_until_after: ["tak", "till", "until", "तक", "లోపు", "వరక�
 time_until_before: ["by", "before", "until", "till"]
 
 # Function words that are never part of a medicine, place or name.
+# Greetings, politeness and "I need" words: never a name, place or medicine. A message made only
+# of these ("hello", "namaste", "నాకు", "mujhe", "please") asks which medicine.
+filler_words: ["hello", "helo", "hallo", "hi", "hii", "hey", "namaste", "namastey", "namaskar",
+  "namaskaram", "pranam", "नमस्ते", "नमस्कार", "प्रणाम", "హలో", "నమస్తే", "నమస్కారం", "హాయ్", "हेलो", "हैलो",
+  "please", "pls", "plz", "kindly", "sir", "madam", "mam", "bhai", "bhaiya", "bhaisaab", "anna",
+  "akka", "garu", "గారు", "అన్నా", "भैया", "भाई", "ji", "jee", "जी", "thanks", "thank", "thankyou",
+  "dhanyavad", "dhanyawad", "shukriya", "धन्यवाद", "शुक्रिया", "ధన్యవాదాలు", "mujhe", "mujhko", "muje",
+  "hume", "humein", "मुझे", "मुझको", "हमें", "naaku", "naku", "maaku", "maku", "నాకు", "మాకు",
+  "i", "me", "my", "we", "us", "need", "needed", "want", "wanted", "require", "urgent", "urgently",
+  "jaldi", "जल्दी", "త్వరగా", "can", "could", "you", "help", "find", "get", "give", "buy", "some",
+  "any", "koi", "कोई", "ఏదైనా", "kuch", "कुछ", "kya", "क्या", "ok", "okay", "haan", "हाँ", "హా", "avunu",
+  "అవును", "good", "morning", "evening", "afternoon", "is", "are", "am", "have", "has", "do",
+  "does", "there", "this", "that", "it", "for", "of", "to", "in", "on", "with", "at", "just"]
+
 stopwords: ["chahiye", "chahie", "chaiye", "chahiyeh", "chahiye.", "hai", "hain", "hoon", "ho", "tha", "the", "a", "an", "and", "aur", "ya", "or", "ko", "se", "par", "pe", "per", "tak", "ke", "ka", "ki", "liye", "wala", "wali", "wale", "mein", "me", "mai", "ek", "do", "teen", "for", "to", "of", "in", "near", "around", "at", "i", "need", "needs", "want", "wants", "please", "pls", "plz", "mujhe", "hume", "humein", "hamen", "kripya", "zaroorat", "zarurat", "jaroorat", "urgent", "urgently", "asap", "abhi", "jaldi", "turant", "chahiyega", "dhoondo", "dhundo", "khojo", "find", "search", "looking", "look", "get", "give", "is", "are", "it", "that", "this", "with", "no", "not", "nahi", "nahin", "mat", "kya", "koi", "kuch", "bhi", "hi", "paas", "pass", "aaspaas", "nazdeek", "area", "naam", "name", "dawai", "dawa", "medicine", "injection", "mg", "vial", "shop", "dukaan", "chemist", "pharmacy", "medical", "store", "चाहिए", "चाहिये", "है", "हैं", "को", "से", "पर", "पे", "के", "का", "की", "लिए", "वाला", "वाली", "में", "पास", "और", "या", "एक", "दो", "मुझे", "दवा", "दवाई", "नाम", "కావాలి", "కావలెను", "కోసం", "లో", "దగ్గర", "దగ్గరలో", "మందు", "ఉంది", "పేరు", "మరియు", "లేదా", "ఒక", "మీద", "కు", "నుండి", "కి", "ఈ", "ఆ", "ఏ"]
 
 # Language detection for Latin-script text (Devanagari and Telugu script are detected by script).

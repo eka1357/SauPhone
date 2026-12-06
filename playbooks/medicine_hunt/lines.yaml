@@ -244,9 +244,39 @@ units:
     en-IN: { one: "box", many: "boxes" }
     kn-IN: { one: "ಬಾಕ್ಸ್", many: "ಬಾಕ್ಸ್‌ಗಳು" }
 
+  inhaler:
+    hi-IN: { one: "इनहेलर", many: "इनहेलर" }
+    hi-Latn: { one: "inhaler", many: "inhaler" }
+    te-IN: { one: "ఇన్హేలర్", many: "ఇన్హేలర్లు" }
+    en-IN: { one: "inhaler", many: "inhalers" }
+    kn-IN: { one: "ಇನ್ಹೇಲರ್", many: "ಇನ್ಹೇಲರ್‌ಗಳು" }
+  tube:
+    hi-IN: { one: "ट्यूब", many: "ट्यूब" }
+    hi-Latn: { one: "tube", many: "tube" }
+    te-IN: { one: "ట్యూబ్", many: "ట్యూబ్‌లు" }
+    en-IN: { one: "tube", many: "tubes" }
+    kn-IN: { one: "ಟ್ಯೂಬ್", many: "ಟ್ಯೂಬ್‌ಗಳು" }
+  sachet:
+    hi-IN: { one: "पैकेट", many: "पैकेट" }
+    hi-Latn: { one: "packet", many: "packet" }
+    te-IN: { one: "ప్యాకెట్", many: "ప్యాకెట్లు" }
+    en-IN: { one: "sachet", many: "sachets" }
+    kn-IN: { one: "ಪ್ಯಾಕೆಟ್", many: "ಪ್ಯಾಕೆಟ್‌ಗಳು" }
+  pen:
+    hi-IN: { one: "पेन", many: "पेन" }
+    hi-Latn: { one: "pen", many: "pen" }
+    te-IN: { one: "పెన్", many: "పెన్‌లు" }
+    en-IN: { one: "pen", many: "pens" }
+    kn-IN: { one: "ಪೆನ್", many: "ಪೆನ್‌ಗಳು" }
 forms:
   injection: { hi-IN: "इंजेक्शन", hi-Latn: "injection", te-IN: "ఇంజెక్షన్", en-IN: "injection", kn-IN: "ಇಂಜೆಕ್ಷನ್" }
   tablet: { hi-IN: "टैबलेट", hi-Latn: "tablet", te-IN: "టాబ్లెట్", en-IN: "tablet", kn-IN: "ಟ್ಯಾಬ್ಲೆಟ್" }
   capsule: { hi-IN: "कैप्सूल", hi-Latn: "capsule", te-IN: "క్యాప్సూల్", en-IN: "capsule", kn-IN: "ಕ್ಯಾಪ್ಸೂಲ್" }
   syrup: { hi-IN: "सिरप", hi-Latn: "syrup", te-IN: "సిరప్", en-IN: "syrup", kn-IN: "ಸಿರಪ್" }
   vaccine: { hi-IN: "वैक्सीन", hi-Latn: "vaccine", te-IN: "వ్యాక్సిన్", en-IN: "vaccine", kn-IN: "ವ್ಯಾಕ್ಸಿನ್" }
+  cream: { hi-IN: "क्रीम", hi-Latn: "cream", te-IN: "క్రీమ్", en-IN: "cream", kn-IN: "ಕ್ರೀಮ್" }
+  gel: { hi-IN: "जेल", hi-Latn: "gel", te-IN: "జెల్", en-IN: "gel", kn-IN: "ಜೆಲ್" }
+  drops: { hi-IN: "ड्रॉप्स", hi-Latn: "drops", te-IN: "డ్రాప్స్", en-IN: "drops", kn-IN: "ಡ್ರಾಪ್ಸ್" }
+  powder: { hi-IN: "पाउडर", hi-Latn: "powder", te-IN: "పౌడర్", en-IN: "powder", kn-IN: "ಪೌಡರ್" }
+  lotion: { hi-IN: "लोशन", hi-Latn: "lotion", te-IN: "లోషన్", en-IN: "lotion", kn-IN: "ಲೋಷನ್" }
+  inhaler: { hi-IN: "इनहेलर", hi-Latn: "inhaler", te-IN: "ఇన్హేలర్", en-IN: "inhaler", kn-IN: "ಇನ್ಹೇಲರ್" }
