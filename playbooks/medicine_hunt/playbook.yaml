@@ -12,6 +12,8 @@ languages: [hi-IN, te-IN, en-IN]
 
 files:
   intake_prompt: intake_prompt.md
+  # When the rules find no medicine: Sarvam LLM extracts the fields as JSON (validated in code).
+  intake_assist_prompt: intake_assist_prompt.md
   call_prompt: call_prompt.md
   # nearby-live with ALLOW_HOLDS=false: stock and price only, never a hold.
   call_prompt_no_hold: call_prompt_no_hold.md

@@ -158,11 +158,16 @@ Response:
     "language": "hi-IN",
     "display": "Cisplatin 50 mg injection, do vial, Ameerpet ke paas, kal subah 9 baje tak, Ravi ke naam pe. Sahi hai?"
   },
-  "parser": "rules"
+  "parser": "rules",
+  "medicine_source": "catalog"
 }
 ```
 
-`parser` is `"rules"` for the built-in keyless parser (`app/core/intake_rules.py`, driven by `playbooks/medicine_hunt/intake_lexicon.yaml`) or `"llm"` when a model-based parser is configured. `readback` is `null` while anything is missing or a `clarify` question is open. `quantity` is `null` when the person did not say it (the hunt then searches for 1). Bare answers to a clarify question ("50 mg", "Ravi") are sent with `previous` set to the current request.
+`parser` is `"rules"` for the built-in keyless parser (`app/core/intake_rules.py`, driven by `playbooks/medicine_hunt/intake_lexicon.yaml`) or `"rules+llm"` when the Sarvam LLM assist filled the medicine.
+
+`medicine_source` says where the medicine came from: `"catalog"` (an entry in `data/medicines.seed.json`), `"as_said"` (not in the catalogue: the user's own words, unit `strip` unless said), `"llm"` (the assist picked it out of a loose sentence) or `null` (no medicine yet: the clarify question asks which). For `as_said` and `llm` the page shows "Name as you said it, please check spelling" and keeps Call disabled until the user confirms the spelling. Greetings and "I need" words (`filler_words` in the lexicon: "hello", "namaste", "నాకు", "mujhe", "please") are never a medicine, a name or a place. Restricted names, and near spellings of them, answer `422 restricted_medicine` as for catalogue entries.
+
+**LLM assist.** Only when the rules found no medicine, and only with `SARVAM_API_KEY` set and `INTAKE_LLM_ENABLED=true`, the service sends the text to the Sarvam chat API with `playbooks/medicine_hunt/intake_assist_prompt.md` and asks for `{medicine, strength, quantity, unit, name, area}` as JSON (`app/core/intake_llm.py`). Every returned value is checked in code against the user's words: a medicine, name or area must be a run of at most 4 words the user said, a strength or quantity must use a number the user said, a unit must be a known unit. Anything else is dropped, so the model can never invent or substitute a medicine. Any failure (timeout, error, bad JSON) means the rules' answer is returned unchanged. `readback` is `null` while anything is missing or a `clarify` question is open. `quantity` is `null` when the person did not say it (the hunt then searches for 1). Bare answers to a clarify question ("50 mg", "Ravi") are sent with `previous` set to the current request.
 
 Spoken text objects (`readback`, `clarify.question`, `summary.spoken`, `notify.updated.message`) all have the same shape: `text` is what TTS speaks (Devanagari for Hindi, Telugu script for Telugu), `display` is what the English UI shows (Hinglish in Latin script for Hindi) or `null` to show `text`. The web sends `text` (never `display`) to `/api/tts`.
 

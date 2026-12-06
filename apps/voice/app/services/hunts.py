@@ -30,6 +30,7 @@ from app.api.errors import ApiError
 from app.core.clock import Clock, RealClock
 from app.core.dial_guard import DialCounters, ShopRecord, can_dial
 from app.core.hunt import CallState, HuntRun, iso
+from app.core.intake_rules import IntakeParser
 from app.core.orchestrator import HuntOrchestrator
 from app.core.playbook import Playbook
 from app.core.render import Renderer
@@ -422,6 +423,7 @@ class HuntManager:
     ) -> None:
         self._settings = settings
         self._playbook = playbook
+        self._intake_parser: IntakeParser | None = None
         self._provider_factory = provider_factory
         self._now_fn = now_fn or (lambda: datetime.now(UTC))
         self._entries: dict[str, _Entry] = {}
@@ -1010,7 +1012,13 @@ class HuntManager:
             self._playbook,
             require_area=not nearby,  # nearby takes the place from the confirmed list
             units=frozenset(str(u) for u in self._playbook.lexicon.get("units", {})),
+            restricted_match=self._restricted_match,
         )
+
+    def _restricted_match(self, text: str) -> Any:
+        if self._intake_parser is None:
+            self._intake_parser = IntakeParser.from_playbook(self._playbook)
+        return self._intake_parser.restricted_match(text)
 
     def _check_restricted_medicine(self, request: Mapping[str, Any] | None) -> None:
         if not isinstance(request, Mapping):

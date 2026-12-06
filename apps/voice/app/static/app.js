@@ -288,6 +288,7 @@ function problemText(error) {
 // Page state
 
 const app = {
+  spelling: { name: null, ok: false },
   config: null,
   lang: "hi-IN",
   parsed: null, // last /api/intake/parse response
@@ -625,6 +626,14 @@ function differences(request, recorded) {
   return diffs;
 }
 
+// A medicine the catalogue does not know is kept as the user said it; they confirm the spelling.
+const SPELL_CHIP = "Name as you said it, please check spelling";
+
+function isFreeText(result) {
+  const medicine = (result.request && result.request.medicine) || {};
+  return !medicine.medicine_id && Boolean(medicine.display) && ["as_said", "llm"].includes(result.medicine_source);
+}
+
 function field(label, value, { missing = false, note = "" } = {}) {
   return h(
     "div",
@@ -657,10 +666,32 @@ function renderReadback(raw) {
 
   // Fields
   const medicine = request.medicine || {};
-  const medicineText = medicine.medicine_id ? medicineLabel(medicine) : "Not understood yet";
+  const free = isFreeText(result);
+  if (!free || app.spelling.name !== medicine.display) app.spelling = { name: free ? medicine.display : null, ok: false };
+  const medicineText = medicine.medicine_id
+    ? medicineLabel(medicine)
+    : free
+      ? [
+          medicineLabel(medicine),
+          h("span", { class: "spell-chip" }, SPELL_CHIP),
+          h(
+            "label",
+            { class: "spell-ok" },
+            h("input", {
+              type: "checkbox",
+              checked: app.spelling.ok,
+              onchange: (event) => {
+                app.spelling.ok = event.target.checked;
+                renderDemoLimit(result);
+              },
+            }),
+            " The spelling is right",
+          ),
+        ]
+      : "Not understood yet";
   fill(ui.fields,
     field("Medicine", medicineText, {
-      missing: !medicine.medicine_id || missing.has("medicine") || missing.has("strength"),
+      missing: !(medicine.medicine_id || free) || missing.has("medicine") || missing.has("strength"),
     }),
     field(
       "Quantity",
@@ -745,7 +776,9 @@ function renderDemoLimit(result) {
   const waiting = Boolean(result.clarify) || (result.missing && result.missing.length > 0);
   if (isNearbyLive()) {
     const medicine = request.medicine || {};
-    ui.startBtn.disabled = waiting || !medicine.medicine_id;
+    // A catalogue medicine, or a name as said whose spelling the user has confirmed.
+    const known = Boolean(medicine.medicine_id) || (isFreeText(result) && app.spelling.ok);
+    ui.startBtn.disabled = waiting || !known;
     ui.speedSel.value = "1";
     ui.speedSel.disabled = true;
     ui.demoLimit.hidden = waiting;

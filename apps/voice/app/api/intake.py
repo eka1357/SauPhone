@@ -14,6 +14,7 @@ from fastapi import APIRouter, File, Form, Request, UploadFile
 from pydantic import BaseModel, Field
 
 from app.api.errors import ApiError
+from app.core.intake_llm import assist_extract
 from app.core.intake_rules import IntakeParser, RestrictedMedicineError, detect_language
 from app.settings import Settings
 
@@ -48,10 +49,31 @@ async def parse_request(body: ParseBody, request: Request) -> dict[str, Any]:
     parser = parser_of(request)
     if not body.text.strip():
         raise ApiError(400, "invalid_request", "Nothing to parse", "The text is empty.")
+    now = datetime.now(UTC)
+    settings: Settings = request.app.state.settings
     try:
-        return parser.parse(
-            body.text, language=body.language, previous=body.previous, now=datetime.now(UTC)
-        )
+        result = parser.parse(body.text, language=body.language, previous=body.previous, now=now)
+        if (
+            result.get("medicine_source") is None
+            and settings.intake_llm_enabled
+            and settings.has_sarvam_key
+        ):
+            # The rules found no medicine: ask the LLM, keep only words the user said.
+            assist = await assist_extract(
+                body.text,
+                api_key=settings.sarvam_api_key,
+                model=settings.sarvam_llm_model,
+                prompt=parser.assist_prompt,
+            )
+            if assist:
+                result = parser.parse(
+                    body.text,
+                    language=body.language,
+                    previous=body.previous,
+                    now=now,
+                    assist=assist,
+                )
+        return result
     except RestrictedMedicineError as exc:
         lang = detect_language(body.text, parser.lexicon, body.language)
         raise ApiError(

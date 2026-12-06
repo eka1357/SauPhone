@@ -72,6 +72,8 @@ class Settings(BaseSettings):
     sarvam_api_key: str = ""
     sarvam_stt_model: str = "saaras:v4"
     sarvam_llm_model: str = "sarvam-105b"
+    # Intake: ask the Sarvam LLM when the keyless rules find no medicine (needs SARVAM_API_KEY).
+    intake_llm_enabled: bool = True
     sarvam_tts_model: str = "bulbul:v4-flash"
     sarvam_tts_voice: str = "simran_en_customer"
     sarvam_tts_voice_hi: str = ""

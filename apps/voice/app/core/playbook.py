@@ -28,6 +28,7 @@ class Playbook:
     scenarios: dict[str, dict[str, Any]]
     needed_by_rules: dict[str, Any] = field(default_factory=dict)
     lexicon: dict[str, Any] = field(default_factory=dict)
+    intake_assist_prompt: str = ""
 
     def scenario_summaries(self) -> list[dict[str, Any]]:
         """Light listing for `/api/config`."""
@@ -82,6 +83,10 @@ def load_playbook(playbooks_dir: Path, playbook_id: str = "medicine_hunt") -> Pl
         loaded = yaml.safe_load((base / files["intake_lexicon"]).read_text(encoding="utf-8"))
         lexicon = loaded if isinstance(loaded, dict) else {}
 
+    assist_prompt = ""
+    if "intake_assist_prompt" in files:
+        assist_prompt = (base / files["intake_assist_prompt"]).read_text(encoding="utf-8")
+
     medicines = {item["id"]: item for item in catalog["medicines"]}
     shops = {item["id"]: item for item in shops_raw["shops"]}
     return Playbook(
@@ -95,4 +100,5 @@ def load_playbook(playbooks_dir: Path, playbook_id: str = "medicine_hunt") -> Pl
         scenarios=scenarios,
         needed_by_rules=dict(config.get("request", {}).get("needed_by_rules", {})),
         lexicon=lexicon,
+        intake_assist_prompt=assist_prompt,
     )

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any, Final
 
 from app.api.errors import ApiError
@@ -70,6 +70,7 @@ def resolve_live_request(
     *,
     require_area: bool,
     units: frozenset[str],
+    restricted_match: Callable[[str], Any] | None = None,
 ) -> dict[str, Any]:
     """A complete, events.schema.json-valid request, or `ApiError` before anything is dialled."""
     if not isinstance(raw, Mapping):
@@ -114,6 +115,9 @@ def resolve_live_request(
     query = query or display
     for text in (display, query):
         if restricted_by_name(text, playbook) is not None:
+            raise restricted_error()
+        # Near spellings of a restricted name ("Rivotrill") are refused too (INV-7).
+        if medicine_id is None and restricted_match is not None and restricted_match(text):
             raise restricted_error()
 
     unit = _clean(raw.get("unit"), 30)

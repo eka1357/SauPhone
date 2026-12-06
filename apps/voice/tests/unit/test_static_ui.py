@@ -265,3 +265,18 @@ def test_result_motion_is_subtle_fast_and_never_hides_anything() -> None:
         "SplitText.min.js",
         "gsap.min.js",
     ]
+
+
+def test_a_name_as_said_shows_the_spelling_chip_and_needs_confirming() -> None:
+    """Free-text medicines (rules or LLM assist) are shown with a chip; Call stays off until the
+    user ticks that the spelling is right. Catalogue medicines need no confirmation."""
+    js = read("app.js")
+    assert 'const SPELL_CHIP = "Name as you said it, please check spelling";' in js
+    assert '["as_said", "llm"].includes(result.medicine_source)' in js
+    assert "The spelling is right" in js
+    assert (
+        "const known = Boolean(medicine.medicine_id) || (isFreeText(result) && app.spelling.ok);"
+        in js
+    )
+    assert "ui.startBtn.disabled = waiting || !known;" in js
+    assert ".spell-chip {" in read("styles.css")

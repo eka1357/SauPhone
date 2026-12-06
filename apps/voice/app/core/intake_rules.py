@@ -24,6 +24,11 @@ from app.core.render import Renderer
 
 LANGUAGES: Final = ("hi-IN", "te-IN", "en-IN")
 FUZZY_CUTOFF: Final = 0.88
+# A word this close to a restricted name is refused too: "Rivotrill", "alprazolum" (INV-7).
+RESTRICTED_FUZZY_CUTOFF: Final = 0.8
+MAX_FREE_TEXT_TOKENS: Final = 3
+FREE_TEXT_UNIT: Final = "strip"
+MEDICINE_SOURCES: Final = ("catalog", "as_said", "llm")
 MAX_NAME_TOKENS: Final = 1
 DEFAULT_CLARIFY_ORDER: Final = ("medicine", "strength", "area", "requester_first_name")
 SEGMENT_BREAKS: Final = frozenset(",.;:!?।\n\r")
@@ -79,6 +84,7 @@ class Lexicon:
     until_after: frozenset[str]
     until_before: frozenset[str]
     stopwords: frozenset[str]
+    fillers: frozenset[str]
     hinglish: frozenset[str]
     english: frozenset[str]
     telugu_roman: frozenset[str]
@@ -107,6 +113,7 @@ class Lexicon:
             until_after=_word_set(data.get("time_until_after", [])),
             until_before=_word_set(data.get("time_until_before", [])),
             stopwords=_word_set(data.get("stopwords", [])),
+            fillers=_word_set(data.get("filler_words", [])),
             hinglish=_word_set(data.get("hinglish_markers", [])),
             english=_word_set(data.get("english_markers", [])),
             telugu_roman=_word_set(data.get("telugu_roman_markers", [])),
@@ -203,6 +210,8 @@ class Found:
     name_conf: float = 0.0
     needed_text: str | None = None
     anchor: int | None = None  # first token of strength / quantity / form (for unknown medicines)
+    # Not in the catalog: the user's own words are the name ("as_said"), or the LLM's copy ("llm").
+    medicine_free: str | None = None
 
     def is_empty(self) -> bool:
         return not (
@@ -258,6 +267,7 @@ class IntakeParser:
         )
         self._known = (
             self._lex.stopwords
+            | self._lex.fillers
             | self._lex.relations
             | self._lex.city_words
             | self._lex.day_words
@@ -274,6 +284,15 @@ class IntakeParser:
             | self._alias_words
         )
         self._place_words = frozenset(word for key in self._lex.places for word in key)
+        self.assist_prompt = ""  # intake_assist_prompt.md, set by from_playbook
+        self._restricted_words = sorted(
+            key[0]
+            for key, ids in self._aliases.items()
+            if len(key) == 1
+            and key[0].isascii()
+            and len(key[0]) >= 5
+            and any(medicines[i].get("restricted") for i in ids)
+        )
 
     @property
     def lexicon(self) -> Lexicon:
@@ -281,13 +300,15 @@ class IntakeParser:
 
     @classmethod
     def from_playbook(cls, playbook: Any) -> IntakeParser:
-        return cls(
+        parser = cls(
             medicines=playbook.medicines,
             lexicon=playbook.lexicon,
             lines=playbook.lines,
             config=playbook.config,
             needed_by_rules=playbook.needed_by_rules,
         )
+        parser.assist_prompt = str(getattr(playbook, "intake_assist_prompt", "") or "")
+        return parser
 
     # -- public ------------------------------------------------------------------------------
 
@@ -298,14 +319,22 @@ class IntakeParser:
         language: str | None = None,
         previous: Mapping[str, Any] | None = None,
         now: datetime | None = None,
+        assist: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Parse one utterance. Raises `RestrictedMedicineError` for restricted medicines."""
+        """Parse one utterance. Raises `RestrictedMedicineError` for restricted medicines.
+
+        `assist` is a validated LLM extraction (app/core/intake_llm.py): it only fills fields the
+        rules left empty, and its medicine still goes through the catalog and the restricted list.
+        """
         clean = unicodedata.normalize("NFC", text).strip()
         tokens = tokenize_spans(clean)
         hint = language or (str(previous.get("language")) if previous else None)
         lang = detect_language(clean, self._lex, hint)
-        found = self._extract(clean, tokens)
         base = self._found_from_request(previous) if previous else Found()
+        has_medicine = bool(base.medicine_ids or base.medicine_free)
+        found = self._extract(clean, tokens, bare_guess=not has_medicine)
+        if assist:
+            self._apply_assist(found, assist)
         if previous and found.is_empty():
             self._fill_pending(base, tokens)
             merged = base
@@ -317,7 +346,7 @@ class IntakeParser:
 
     # -- extraction --------------------------------------------------------------------------
 
-    def _extract(self, text: str, tokens: Sequence[Tok]) -> Found:
+    def _extract(self, text: str, tokens: Sequence[Tok], *, bare_guess: bool = True) -> Found:
         found = Found()
         claimed: set[int] = set()
         self._find_medicine(tokens, found, claimed)
@@ -328,24 +357,51 @@ class IntakeParser:
         self._find_area(tokens, found, claimed)
         self._find_name(tokens, found, claimed)
         if not found.medicine_ids:
-            self._guess_unknown_medicine(tokens, found, claimed)
+            self._guess_unknown_medicine(tokens, found, claimed, bare=bare_guess)
         return found
 
     def _guess_unknown_medicine(
-        self, tokens: Sequence[Tok], found: Found, claimed: set[int]
+        self, tokens: Sequence[Tok], found: Found, claimed: set[int], *, bare: bool = True
     ) -> None:
-        """Echo a medicine that is not in the catalog ("paracetamol 500 mg") for the UI."""
-        if found.anchor is None:
-            return
+        """A medicine that is not in the catalog, in the user's own words ("Xyzomab 20 mg").
+
+        First the words just before a strength, quantity or form. Without one (and only when no
+        medicine is known yet, `bare`), the first run of open words: "Xyzomab chahiye".
+        """
         words: list[Tok] = []
-        index = found.anchor - 1
-        while index >= 0 and len(words) < 3 and tokens[index].seg == tokens[found.anchor].seg:
-            if index in claimed or not self._is_open_word(tokens[index]):
-                break
-            words.insert(0, tokens[index])
-            index -= 1
+        if found.anchor is not None:
+            index = found.anchor - 1
+            seg = tokens[found.anchor].seg
+            while index >= 0 and len(words) < MAX_FREE_TEXT_TOKENS and tokens[index].seg == seg:
+                if index in claimed or not self._is_free_word(tokens[index]):
+                    break
+                words.insert(0, tokens[index])
+                index -= 1
+        if not words and bare:
+            # Only when the leftover words are one short run: "Xyzomab chahiye" is a name,
+            # "hello can you help me" is not.
+            free = [i for i, t in enumerate(tokens) if i not in claimed and self._is_free_word(t)]
+            contiguous = all(
+                b == a + 1 and tokens[a].seg == tokens[b].seg
+                for a, b in zip(free, free[1:], strict=False)
+            )
+            if 1 <= len(free) <= MAX_FREE_TEXT_TOKENS and contiguous:
+                words = [tokens[i] for i in free]
         if words:
             found.medicine_text = " ".join(t.text for t in words)
+            found.medicine_free = "as_said"
+            found.medicine_conf = 0.4
+            claimed.update(tokens.index(t) for t in words)
+
+    def _is_free_word(self, token: Tok) -> bool:
+        """A word that can be part of a medicine name the catalog does not know."""
+        return (
+            self._is_open_word(token)
+            and token.norm not in self._place_words
+            and token.norm not in self._lex.hinglish
+            and token.norm not in self._lex.english
+            and token.norm not in self._lex.telugu_roman
+        )
 
     def _find_medicine(self, tokens: Sequence[Tok], found: Found, claimed: set[int]) -> None:
         norms = [t.norm for t in tokens]
@@ -682,10 +738,12 @@ class IntakeParser:
         medicine = request.get("medicine") or {}
         needed = request.get("needed_by") or {}
         medicine_id = medicine.get("medicine_id")
+        free_name = None if medicine_id else (medicine.get("display") or None)
         return Found(
             medicine_ids=[str(medicine_id)] if medicine_id else [],
-            medicine_text=medicine.get("query"),
-            medicine_conf=0.95 if medicine_id else 0.0,
+            medicine_text=str(free_name) if free_name else medicine.get("query"),
+            medicine_conf=0.95 if medicine_id else (0.4 if free_name else 0.0),
+            medicine_free="as_said" if free_name else None,
             strength=medicine.get("strength"),
             strength_conf=0.97 if medicine.get("strength") else 0.0,
             form=medicine.get("form"),
@@ -700,10 +758,17 @@ class IntakeParser:
 
     def _merge(self, base: Found, new: Found) -> Found:
         medicine_changed = bool(new.medicine_ids) and new.medicine_ids != base.medicine_ids
-        if medicine_changed:
+        free_changed = (
+            not new.medicine_ids
+            and bool(new.medicine_free and new.medicine_text)
+            and not base.medicine_ids
+            and new.medicine_text != base.medicine_text
+        )
+        if medicine_changed or free_changed:
             base.medicine_ids = new.medicine_ids
             base.medicine_text = new.medicine_text
             base.medicine_conf = new.medicine_conf
+            base.medicine_free = new.medicine_free
             base.strength, base.strength_conf = None, 0.0
             base.form, base.unit = None, None
         if new.strength:
@@ -755,7 +820,8 @@ class IntakeParser:
         missing: list[str] = []
         for field_name in self._order:
             if field_name == "medicine" and len(found.medicine_ids) != 1:
-                missing.append("medicine")
+                if not (found.medicine_free and found.medicine_text and not found.medicine_ids):
+                    missing.append("medicine")
             elif (
                 field_name == "strength"
                 and len(found.medicine_ids) == 1
@@ -771,11 +837,20 @@ class IntakeParser:
 
     def _build(self, found: Found, lang: str, text: str, now: datetime | None) -> dict[str, Any]:
         medicine: Mapping[str, Any] = {}
+        for candidate in found.medicine_ids:
+            entry = self._medicines[candidate]
+            if entry.get("restricted"):
+                raise RestrictedMedicineError(
+                    str(entry["id"]), str(entry["display"]), entry.get("restricted_reason")
+                )
         if len(found.medicine_ids) == 1:
             medicine = self._medicines[found.medicine_ids[0]]
-            if medicine.get("restricted"):
+        free = bool(found.medicine_free and found.medicine_text and not found.medicine_ids)
+        if free and found.medicine_text:
+            hit = self.restricted_match(found.medicine_text)
+            if hit is not None:
                 raise RestrictedMedicineError(
-                    str(medicine["id"]), str(medicine["display"]), medicine.get("restricted_reason")
+                    str(hit["id"]), str(hit["display"]), hit.get("restricted_reason")
                 )
         medicine_id = str(medicine["id"]) if medicine else None
         form = found.form
@@ -786,6 +861,9 @@ class IntakeParser:
         if medicine and not unit and medicine.get("units"):
             unit = str(medicine["units"][0])
         display = str(medicine["display"]) if medicine else None
+        if free and found.medicine_text:
+            display = _title(found.medicine_text)[:80]  # as said; the page asks to check spelling
+            unit = unit or FREE_TEXT_UNIT
         query_parts = [found.medicine_text or display or "", found.strength or "", form or ""]
         needed_text = found.needed_text or self._default_needed_text(lang, text)
         needed_at = resolve_needed_by(needed_text, now or datetime.now().astimezone(), self._rules)
@@ -809,7 +887,7 @@ class IntakeParser:
         }
         missing = self._missing(found)
         confidence: dict[str, float] = {}
-        if medicine_id:
+        if medicine_id or free:
             confidence["medicine"] = found.medicine_conf
         if found.strength:
             confidence["strength"] = found.strength_conf
@@ -831,7 +909,10 @@ class IntakeParser:
             "missing": missing,
             "clarify": clarify,
             "readback": readback,
-            "parser": "rules",
+            "parser": "rules+llm" if found.medicine_free == "llm" else "rules",
+            "medicine_source": (
+                "catalog" if medicine_id else (found.medicine_free if free else None)
+            ),
         }
 
     def _default_needed_text(self, lang: str, text: str) -> str:
@@ -866,6 +947,59 @@ class IntakeParser:
         else:
             question = renderer.spoken("user", "ask_name", lang, lambda _v: {})
         return {"field": field_name, "question": question, "options": options}
+
+    def restricted_match(self, text: str) -> Mapping[str, Any] | None:
+        """The restricted entry a free-text name is, or is a near spelling of; else None."""
+        tokens = tokenize_spans(unicodedata.normalize("NFC", text))
+        norms = [t.norm for t in tokens]
+        for length in self._alias_lengths:
+            for start in range(len(norms) - length + 1):
+                for medicine_id in self._aliases.get(tuple(norms[start : start + length]), []):
+                    if self._medicines[medicine_id].get("restricted"):
+                        return self._medicines[medicine_id]
+        for word in norms:
+            if len(word) < 5 or not word.isascii():
+                continue
+            close = difflib.get_close_matches(
+                word, self._restricted_words, n=1, cutoff=RESTRICTED_FUZZY_CUTOFF
+            )
+            if close:
+                return self._medicines[self._aliases[(close[0],)][0]]
+        return None
+
+    def _apply_assist(self, found: Found, assist: Mapping[str, Any]) -> None:
+        """Fill what the rules left empty from a validated LLM extraction."""
+        name = assist.get("medicine")
+        if name and not found.medicine_ids:
+            ids: list[str] = []
+            words = TOKEN_RE.findall(normalize_text(str(name)))
+            for length in self._alias_lengths:
+                for start in range(len(words) - length + 1):
+                    for medicine_id in self._aliases.get(tuple(words[start : start + length]), []):
+                        if medicine_id not in ids:
+                            ids.append(medicine_id)
+                if ids:
+                    break
+            spans = tokenize_spans(unicodedata.normalize("NFC", str(name)))
+            if ids:
+                found.medicine_ids, found.medicine_conf = ids, 0.8 if len(ids) == 1 else 0.5
+                found.medicine_text, found.medicine_free = str(name), None
+            elif any(self._is_free_word(token) for token in spans):
+                # Not in the catalogue: kept as said, and only if it is more than filler words.
+                found.medicine_text, found.medicine_free = str(name), "llm"
+                found.medicine_conf = 0.5
+        if assist.get("strength") and not found.strength:
+            found.strength, found.strength_conf = str(assist["strength"]), 0.7
+        if assist.get("quantity") and not found.quantity:
+            found.quantity = int(assist["quantity"])
+        if assist.get("unit") and not found.unit:
+            found.unit = str(assist["unit"])
+        if assist.get("name") and str(assist["name"]).casefold() in self._lex.fillers:
+            assist = {**assist, "name": None}
+        if assist.get("name") and not found.name:
+            found.name, found.name_conf = _title(str(assist["name"])), 0.7
+        if assist.get("area") and not found.area:
+            found.area, found.area_conf = _title(str(assist["area"])), 0.7
 
     def restricted_message(self, lang: str) -> dict[str, Any]:
         """The spoken refusal for restricted medicines (INV-7)."""
