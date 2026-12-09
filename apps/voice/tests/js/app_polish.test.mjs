@@ -556,13 +556,25 @@ test("P0-2: proof panel shows only server-verified read-back/reply and flags mis
   });
 
   const tiles = byId.get("tiles").querySelectorAll(".tile");
-  const cityProof = tiles[0].querySelector(".proof");
-  assert.ok(cityProof, "expected proof section on City Chemist");
+  // P1-7: proof lives in #convoDialog (never inline on tiles) to keep tile heights stable.
+  assert.equal(tiles[0].querySelector(".proof"), null);
+  assert.equal(tiles[1].querySelector(".proof"), null);
+
+  // Open City Chemist proof dialog via "View evidence".
+  const cityBtn = tiles[0].querySelector(".convo-btn");
+  assert.equal(cityBtn.textContent, "View evidence");
+  cityBtn.click();
+  const cityProof = byId.get("convoProof").querySelector(".proof");
+  assert.ok(cityProof, "expected proof section in dialog for City Chemist");
   assert.match(cityProof.textContent, /No verified reply/);
   assert.doesNotMatch(cityProof.textContent, /Haan hai shayad/);
   assert.doesNotMatch(cityProof.textContent, /Is it 420/);
 
-  const saiProof = tiles[1].querySelector(".proof");
+  // Open Sai Medicals proof dialog via "View evidence".
+  const saiBtn = tiles[1].querySelector(".convo-btn");
+  assert.equal(saiBtn.textContent, "View evidence");
+  saiBtn.click();
+  const saiProof = byId.get("convoProof").querySelector(".proof");
   assert.ok(saiProof);
   assert.match(saiProof.textContent, /So 2 vials, 420 rupees\. Right\?/);
   assert.match(saiProof.textContent, /Yes, correct\./);
@@ -968,4 +980,91 @@ test("P1-6: Sarvam wording, localized copy table (EN/HI/TE) and exhausted real c
 
   assert.equal(byId.get("resultTitle").textContent, "No shop confirmed stock");
   assert.equal(byId.get("resultCounts").textContent, "1 no stock · 1 no answer · 1 needs check · 1 declined");
+});
+
+test("P1-7: sample chips omit winner name, result facts lead with medicine/qty/price, and View evidence opens dialog", async () => {
+  const { byId, eventSources } = await bootApp({
+    search: "?demo=found&speed=4",
+    config: {
+      mode: "demo",
+      live_available: false,
+      live_reasons: [],
+      hybrid_live: false,
+      nearby_live: false,
+      allow_holds: true,
+      live_mode: "demo",
+      call_backend: "vobiz",
+      demo_scenarios: [{ ...FOUND_SAMPLE, title: "Cisplatin 50 mg, found at Sai Medicals" }],
+    },
+    routes: {
+      "/api/intake/parse": PARSE_FOUND,
+      "/api/hunts": {
+        status: 201,
+        body: { hunt_id: "h-p7", view_token: "tok", share_id: "sh-p7", status: "dialing", stream_url: "/api/hunts/h-p7/events?token=tok" },
+      },
+    },
+  });
+
+  // Sample chip labels save Sai's name for the result.
+  const firstChip = byId.get("sampleChips").querySelector(".chip");
+  assert.match(firstChip.textContent, /Cisplatin 50 mg · 2 vials/);
+  assert.doesNotMatch(firstChip.textContent, /Sai Medicals/);
+
+  eventSources[0].emit("hunt.snapshot", {
+    v: 1,
+    seq: 1,
+    type: "hunt.snapshot",
+    at: "2026-12-09T10:00:25Z",
+    data: {
+      last_seq: 1,
+      hunt: {
+        id: "h-p7",
+        status: "found",
+        mode: "demo",
+        request: FOUND_SAMPLE.request,
+        requested_quantity: 2,
+        held_quantity: 2,
+        winner_call_id: "c-sai",
+        started_at: "2026-12-09T10:00:00Z",
+        ended_at: "2026-12-09T10:00:25Z",
+        summary: {
+          best_call_id: "c-sai",
+          holds: ["c-sai"],
+          available: [],
+          referrals: [],
+          needs_check: [],
+          spoken: { text: "Mil gaya.", display: "Mil gaya.", language: "hi-IN" },
+        },
+      },
+      calls: [
+        {
+          id: "c-sai",
+          seq: 1,
+          worker: "demo",
+          shop: { id: "s1", name: "Sai Medicals", area: "Ameerpet", address: "Shop 4", is_demo: true },
+          status: "confirmed",
+          end_reason: "completed",
+          language: "hi-IN",
+          line_wait: false,
+          captions: [
+            { caption_id: "k1", speaker: "agent", text: "Cisplatin 50 mg, 2 vials, 420 each?", language: "hi-IN", at: "2026-12-09T10:00:20Z" },
+            { caption_id: "k2", speaker: "shop", text: "Haan ji, bilkul sahi.", language: "hi-IN", at: "2026-12-09T10:00:23Z" },
+          ],
+          result: { in_stock: true, quantity_available: 2, unit: "vial", price_inr: 420, price_basis: "per_unit", hold_agreed: true, hold_quantity: 2, hold_until_text: "kal subah 9 baje tak" },
+          verification: { decision: "confirmed", reasons: [], deterministic: { readback_affirmed: true, numbers_match: true, evidence_found: true }, evidence: [] },
+        },
+      ],
+    },
+  });
+
+  // First fact leads with "Cisplatin 50 mg · 2 vials · ₹420 each".
+  const firstFactDd = byId.get("resultFacts").querySelector("dd");
+  assert.equal(firstFactDd.textContent, "Cisplatin 50 mg · 2 vials · ₹420 each");
+
+  // Receipt "View evidence" opens the dialog with verified proof.
+  assert.equal(byId.get("resultEvidenceBtn").hidden, false);
+  byId.get("resultEvidenceBtn").click();
+  assert.equal(byId.get("convoDialog").open, true);
+  assert.equal(byId.get("convoProof").hidden, false);
+  assert.match(byId.get("convoProof").textContent, /Haan ji, bilkul sahi\./);
 });

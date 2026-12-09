@@ -33,11 +33,11 @@ const PULSE_COLOR = {
   no_stock: "--line-strong",
 };
 
-/** "What the shop confirmed": a short fade and rise, the first time a tile shows it. */
+/** "What the shop confirmed": a short fade and rise, the first time a panel shows. */
 function revealProof(panel) {
-  const tile = panel.closest(".tile");
-  if (!tile || tile.dataset.proofShown) return;
-  tile.dataset.proofShown = "1";
+  const host = panel.closest(".tile") || panel;
+  if (!host || host.dataset.proofShown) return;
+  host.dataset.proofShown = "1";
   gsap.fromTo(
     panel,
     { opacity: FLOOR, y: 6 },
@@ -94,6 +94,8 @@ function observeConversation() {
         { opacity: FLOOR, y: 8 },
         { opacity: 1, y: 0, duration: FAST, ease: "power2.out", clearProps: "transform,opacity" },
       );
+      const proof = dialog.querySelector(".proof");
+      if (proof) revealProof(proof);
     }
     wasOpen = dialog.open;
   });

@@ -168,10 +168,15 @@ def test_each_result_shows_what_the_shop_confirmed() -> None:
     assert 'e.field === "readback"' in quotes and 'e.field === "readback_reply"' in quotes
     assert "String(result.price_inr)" not in quotes  # never match a price substring client-side
     assert '"English translation"' in panel  # Sarvam transcripts are the provider's English
-    assert "fill(view.foot, ...footLines(call, winner), proofPanel(call))" in script
+    assert (
+        'view.fullBtn.textContent = hasProof ? "View evidence" : "View full conversation";'
+        in script
+    )
+    assert "fill(ui.convoProof, proof);" in script
     assert 'PROOF_STATUSES = new Set(["confirmed", "available", "needs_check"])' in script
-    # A needs-check tile still shows its reason above the panel, never hidden by it.
+    # A needs-check tile still shows its reason on the tile and first inside the proof dialog.
     assert "Needs a check before you rely on it" in script
+    assert "proof-reason" in panel
     assert "English translation of the call" in read("index.html")
     assert "${money(result.price_inr)} each" in script
     assert "(unit price not confirmed)" in script
@@ -365,3 +370,23 @@ def test_p1_honest_wording_copy_table_and_footer() -> None:
     ):
         assert phrase in js, phrase
     assert "No shop has it right now" not in js
+
+
+def test_p1_projector_layout_stable_tiles_and_state_palette() -> None:
+    """P1-7: >1440px widens to 1760px with projector type scale, stable tile heights,
+    state colour table with 4px left edge, full terminal opacity, and medicine-first facts."""
+    css = read("styles.css")
+    assert "@media (min-width: 1441px)" in css
+    assert "max-width: 1760px;" in css
+    assert "font-size: 52px;" in css and "font-size: 22px;" in css
+    assert "font-size: 36px;" in css and "font-size: 24px;" in css
+    assert "border-left: 4px solid" in css
+    assert "opacity: 0.56" not in css
+    assert ".tile:has(.proof)" not in css
+    for hex_val in ("#475569", "#F1F5F9", "#1557B0", "#EBF3FE", "#14532D", "#DCFCE7",
+                    "#3730A3", "#EEF2FF", "#78350F", "#FEF3C7", "#334155", "#E2E8F0",
+                    "#991B1B", "#FEE2E2"):  # fmt: skip
+        assert hex_val in css, hex_val
+    js = read("app.js")
+    assert 'fact("Medicine", leadValue, true)' in js
+    assert "function sampleChipLabel(scenario)" in js

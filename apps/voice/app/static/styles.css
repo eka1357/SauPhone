@@ -67,18 +67,18 @@
   --surface-soft: #F3F3F0;
   --surface-hover: #EFEFEC;
   --text: #1A1A1A;
-  --muted: #6B6B6B;
-  --faint: #767672;
+  --muted: #475569;
+  --faint: #52525B;
   --line: #E7E7E4;
-  --line-strong: #D6D6D1;
+  --line-strong: #CBD5E1;
 
-  /* Brand and semantic accents (WCAG AA checked) */
+  /* Brand and semantic accents (astra.md state colour table, WCAG AA >= 4.5:1) */
   --ink-btn: #1A1A19;
   --ink-btn-hover: #2E2E2C;
   --blue: #1A73E8;
   --blue-text: #1557B0;
   --blue-soft: #EBF3FE;
-  --blue-line: #CFE0FC;
+  --blue-line: #BFDBFE;
 
   --green: #16A34A;
   --green-text: #14532D;
@@ -91,14 +91,20 @@
   --indigo-line: #C7D2FE;
 
   --amber: #D97706;
-  --amber-text: #92400E;
+  --amber-text: #78350F;
   --amber-soft: #FEF3C7;
   --amber-line: #F59E0B;
 
+  --slate-text: #475569;
+  --slate-soft: #F1F5F9;
+  --slate-line: #CBD5E1;
+  --nostock-text: #334155;
+  --nostock-soft: #E2E8F0;
+
   --red: #DC2626;
-  --red-text: #B91C1C;
-  --red-soft: #FEF2F2;
-  --red-line: #FECACA;
+  --red-text: #991B1B;
+  --red-soft: #FEE2E2;
+  --red-line: #FCA5A5;
 
   /* Elevation and radii */
   --shadow-sm: 0 1px 2px rgba(26, 26, 26, 0.04), 0 4px 14px rgba(26, 26, 26, 0.03);
@@ -1306,10 +1312,11 @@ textarea:focus {
 
 .pill-queued,
 .pill-stopped,
-.pill-cancelled {
-  background: var(--surface-soft);
-  color: var(--muted);
-  border-color: var(--line);
+.pill-cancelled,
+.pill-exhausted {
+  background: var(--slate-soft);
+  color: var(--slate-text);
+  border-color: var(--slate-line);
 }
 
 .pill-dialing,
@@ -1330,7 +1337,7 @@ textarea:focus {
 .pill-confirmed::before {
   content: "\2713";
   font-weight: 700;
-  color: var(--green);
+  color: var(--green-text);
 }
 
 .pill-available {
@@ -1339,11 +1346,16 @@ textarea:focus {
   border-color: var(--indigo-line);
 }
 
-.pill-no_stock,
+.pill-no_stock {
+  background: var(--nostock-soft);
+  color: var(--nostock-text);
+  border-color: var(--slate-line);
+}
+
 .pill-no_answer {
-  background: var(--surface-soft);
-  color: var(--muted);
-  border-color: var(--line);
+  background: var(--slate-soft);
+  color: var(--slate-text);
+  border-color: var(--slate-line);
 }
 
 .pill-needs_check {
@@ -1455,9 +1467,22 @@ textarea:focus {
   }
 }
 
+/* 4 px coloured left edge per call status (astra.md state colour table) */
+.tile[data-status="queued"],
+.tile[data-status="stopped"],
+.tile[data-status="no_answer"] {
+  border-left: 4px solid var(--slate-text);
+}
+
+.tile[data-status="ringing"],
+.tile[data-status="talking"] {
+  border-left: 4px solid var(--blue-text);
+}
+
 /* Confirmed: green border, faint green wash */
 .tile[data-status="confirmed"] {
   border-color: var(--green);
+  border-left: 4px solid var(--green-text);
   background: linear-gradient(180deg, var(--green-soft) 0%, #FFFFFF 56%);
   box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.14), 0 8px 24px rgba(22, 163, 74, 0.09);
 }
@@ -1465,29 +1490,35 @@ textarea:focus {
 /* Available (in stock, no hold): indigo accent distinct from confirmed green */
 .tile[data-status="available"] {
   border-color: var(--indigo-line);
+  border-left: 4px solid var(--indigo-text);
   background: linear-gradient(180deg, var(--indigo-soft) 0%, #FFFFFF 48%);
 }
 
 /* Needs check */
 .tile[data-status="needs_check"] {
   border-color: var(--amber-line);
+  border-left: 4px solid var(--amber-text);
 }
 
-/* Muted terminal outcomes */
+.tile[data-status="no_stock"] {
+  border-left: 4px solid var(--nostock-text);
+}
+
+.tile[data-status="failed"] {
+  border-color: var(--red-line);
+  border-left: 4px solid var(--red-text);
+}
+
+/* Terminal outcomes stay at full opacity (>= 4.5:1 contrast on projectors) */
 .tile[data-status="no_stock"],
 .tile[data-status="no_answer"],
 .tile[data-status="stopped"] {
-  opacity: 0.56;
+  opacity: 1;
 }
 
 .tile[data-status="stopped"] {
   border-style: dashed;
-}
-
-.tile[data-status="no_stock"]:hover,
-.tile[data-status="no_answer"]:hover,
-.tile[data-status="stopped"]:hover {
-  opacity: 0.85;
+  border-left-style: solid;
 }
 
 .tile-head {
@@ -1723,58 +1754,60 @@ textarea:focus {
   outline-offset: 0;
 }
 
-/* A tile with a result grows to show its proof in full; its transcript keeps a fixed scroll box. */
-.tile:has(.proof) {
-  height: auto;
-  min-height: 344px;
+/* Full proof lives inside #convoDialog so every tile keeps a stable height. */
+.convo-proof {
+  padding: 14px 16px 0;
 }
 
-.tile:has(.proof) .caps {
-  flex: 0 0 auto;
-  height: 150px;
-}
-
-/* "What the shop confirmed": the proof behind a result (read-back, reply, numbers, hold). */
-.tile-foot .proof {
-  flex-basis: 100%;
-  margin-top: 6px;
-  padding: 10px 12px;
+.proof {
+  padding: 20px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface-soft);
+}
+
+.proof-reason {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--amber-soft);
+  color: var(--amber-text);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .proof h4 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin: 0 0 6px;
-  font-size: 12.5px;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 14px;
   font-weight: 650;
   color: var(--text);
 }
 
 .proof .translated {
-  padding: 1px 7px;
+  padding: 2px 9px;
   border: 1px solid var(--blue-line);
   border-radius: 999px;
   background: var(--blue-soft);
   color: var(--blue-text);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .proof dl {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 3px 10px;
+  gap: 6px 14px;
   margin: 0;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .proof dt {
   color: var(--muted);
+  font-weight: 600;
 }
 
 .proof dd {
@@ -1785,7 +1818,10 @@ textarea:focus {
 }
 
 .proof q {
-  font-style: italic;
+  font-style: normal;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 500;
 }
 
 @media (max-width: 420px) {
@@ -1999,6 +2035,102 @@ textarea:focus {
   margin-top: 4px;
   color: var(--faint);
   font-size: 12px;
+}
+
+/* =========================================================================
+   Projector layout (> 1440 px, 1920x1080 stage visibility per astra.md)
+   ========================================================================= */
+@media (min-width: 1441px) {
+  .top-inner,
+  .honesty-wrap,
+  main {
+    max-width: 1760px;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .hero {
+    max-width: 960px;
+  }
+
+  #askTitle {
+    font-size: 52px;
+    line-height: 60px;
+  }
+
+  .composer {
+    padding: 24px;
+  }
+
+  .composer-note {
+    font-size: 18px;
+    line-height: 26px;
+  }
+
+  #utterance {
+    font-size: 22px;
+    line-height: 32px;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .tile {
+    padding: 16px;
+    height: 372px;
+  }
+
+  .tile-head h3 {
+    font-size: 22px;
+    line-height: 28px;
+  }
+
+  .cap {
+    font-size: 18px;
+    line-height: 26px;
+  }
+
+  .pill,
+  .sim,
+  .real {
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  #result {
+    max-width: 1120px;
+    padding: 32px;
+  }
+
+  #resultTitle {
+    font-size: 36px;
+    line-height: 44px;
+  }
+
+  .facts dt {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .facts dd {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .convo {
+    width: min(880px, calc(100vw - 24px));
+  }
+
+  .proof q {
+    font-size: 24px;
+    line-height: 34px;
+  }
+
+  .proof .translated {
+    font-size: 16px;
+  }
 }
 
 /* =========================================================================

@@ -66,6 +66,7 @@ const ui = {
   convo: $("convoDialog"),
   convoTitle: $("convoTitle"),
   convoNote: $("convoNote"),
+  convoProof: $("convoProof"),
   convoList: $("convoList"),
   convoClose: $("convoClose"),
   resultEyebrow: $("resultEyebrow"),
@@ -76,6 +77,7 @@ const ui = {
   resultFacts: $("resultFacts"),
   resultExtra: $("resultExtra"),
   resultCallBtn: $("resultCallBtn"),
+  resultEvidenceBtn: $("resultEvidenceBtn"),
   speakBtn: $("speakBtn"),
   againBtn: $("againBtn"),
   shareBtn: $("shareBtn"),
@@ -106,7 +108,7 @@ const HUNT_LABEL = {
 const HUNT_PILL = {
   dialing: "talking",
   found: "found",
-  exhausted: "needs_check",
+  exhausted: "exhausted",
   cancelled: "cancelled",
   failed: "failed",
 };
@@ -681,6 +683,17 @@ function renderConfig() {
   }
 }
 
+function sampleChipLabel(scenario) {
+  const req = scenario && scenario.request;
+  const med = req && req.medicine;
+  if (med && med.display) {
+    const name = [med.display, med.strength].filter(Boolean).join(" ");
+    const qty = req.quantity ? quantityLabel(req.quantity, req.unit) : "";
+    return [name, qty].filter(Boolean).join(" \u00b7 ");
+  }
+  return scenario.title;
+}
+
 function renderSamples() {
   fill(ui.chips);
   const items = [];
@@ -689,7 +702,7 @@ function renderSamples() {
   } else {
     for (const scenario of app.config.demo_scenarios) {
       if (scenario.sample_utterance) {
-        items.push({ label: scenario.title, lang: "hi-IN", text: scenario.sample_utterance });
+        items.push({ label: sampleChipLabel(scenario), lang: "hi-IN", text: scenario.sample_utterance });
       }
     }
     items.push(...EXTRA_SAMPLES);
@@ -1650,30 +1663,37 @@ function updateTile(view, call, winner) {
   if (fresh.length && app.convoCallId === call.id) {
     appendCaptions(ui.convoList, fresh.map((caption) => captionNode(caption, call)), app.convoPinned);
   }
-  view.fullBtn.hidden = call.captions.length === 0;
+  const hasProof = Boolean(PROOF_STATUSES.has(call.status) && call.result);
+  view.fullBtn.textContent = hasProof ? "View evidence" : "View full conversation";
+  view.fullBtn.hidden = !hasProof && call.captions.length === 0;
 
   view.hold.hidden = !call.line_wait || CALL_TERMINAL.has(call.status);
 
   const key = JSON.stringify([call.status, call.end_reason, call.result, call.verification, winner && winner.id]);
   if (key !== view.footKey) {
     view.footKey = key;
-    fill(view.foot, ...footLines(call, winner), proofPanel(call));
+    fill(view.foot, ...footLines(call, winner));
   }
 }
 
-/** The whole transcript of one call in a larger dialog (Esc or Close returns to the tile). */
+/** Full proof and transcript of one call in a larger dialog (Esc or Close returns to the tile). */
 function openConversation(callId) {
   const call = app.state.calls.find((c) => c.id === callId);
   if (!call || !ui.convo) return;
   app.convoCallId = callId;
   app.convoPinned = true;
-  ui.convoTitle.textContent = `Conversation with ${call.shop.name}`;
+  const proof = proofPanel(call);
+  ui.convoTitle.textContent = proof ? `Evidence: ${call.shop.name}` : `Conversation with ${call.shop.name}`;
   ui.convoNote.hidden = !(isSarvamBackend() && call.worker === "live");
+  if (ui.convoProof) {
+    fill(ui.convoProof, proof);
+    ui.convoProof.hidden = !proof;
+  }
   fill(ui.convoList);
   appendCaptions(ui.convoList, call.captions.map((caption) => captionNode(caption, call)), true);
   if (typeof ui.convo.showModal === "function") ui.convo.showModal();
   else ui.convo.setAttribute("open", "");
-  ui.convoList.scrollTop = ui.convoList.scrollHeight;
+  ui.convoList.scrollTop = proof ? 0 : ui.convoList.scrollHeight;
   ui.convoClose.focus();
 }
 
@@ -1773,10 +1793,15 @@ function proofPanel(call) {
   const row = (label, ...value) => [h("dt", {}, label), h("dd", {}, ...value)];
   const qty = result.hold_quantity || result.quantity_available;
   const heading = call.status === "needs_check" ? copyFor().needsCheckHeading : "What the shop confirmed";
+  const reasons =
+    call.status === "needs_check"
+      ? ((call.verification && call.verification.reasons) || []).map((r) => REASON[r] || r)
+      : [];
   return h(
     "section",
     { class: "proof", "aria-label": `${heading}: ${call.shop.name}` },
     h("h4", {}, heading, tag),
+    reasons.length ? h("p", { class: "proof-reason" }, `Why: ${reasons.join("; ")}`) : null,
     h(
       "dl",
       {},
@@ -1959,6 +1984,19 @@ function renderResult(state) {
       ui.speakBtn.className = "btn primary shimmer";
     }
   }
+  if (ui.resultEvidenceBtn) {
+    const evidenceCall =
+      best && PROOF_STATUSES.has(best.status) && best.result
+        ? best
+        : calls.find((c) => c.status === "needs_check" && c.result) || null;
+    if (evidenceCall) {
+      ui.resultEvidenceBtn.hidden = false;
+      ui.resultEvidenceBtn.onclick = () => openConversation(evidenceCall.id);
+    } else {
+      ui.resultEvidenceBtn.hidden = true;
+      ui.resultEvidenceBtn.onclick = null;
+    }
+  }
   ui.speakBtn.hidden = !spoken || !support.synthesis;
 
   if (!app.announced.has("result")) {
@@ -2030,15 +2068,17 @@ function resultFacts(state, best) {
   if (best && best.result) {
     const result = best.result;
     const qty = result.hold_quantity || result.quantity_available;
+    const med = (hunt.request && hunt.request.medicine) || {};
+    const medLead = [med.display || med.query, med.strength].filter(Boolean).join(" ");
+    const qtyPart = qty ? quantityLabel(qty, result.unit) : "";
+    const pricePart = result.price_inr ? `${money(result.price_inr)} ${basis(result)}`.trim() : "";
+    const leadValue = [medLead, qtyPart, pricePart].filter(Boolean).join(" \u00b7 ");
+    if (leadValue) facts.push(fact("Medicine", leadValue, true));
+    if (result.price_inr && result.price_basis === "per_unit" && qty > 1) {
+      facts.push(fact("Total", money(result.price_inr * qty)));
+    }
     facts.push(fact("Shop", best.shop.name));
     facts.push(fact("Where", best.shop.address || best.shop.area || "", true));
-    if (qty) facts.push(fact(result.hold_agreed ? "Held" : "In stock", quantityLabel(qty, result.unit)));
-    if (result.price_inr) {
-      facts.push(fact("Price", `${money(result.price_inr)} ${basis(result)}`.trim()));
-      if (result.price_basis === "per_unit" && qty > 1) {
-        facts.push(fact("Total", money(result.price_inr * qty)));
-      }
-    }
     if (result.hold_until_text) facts.push(fact("Held until", result.hold_until_text));
     if (result.hold_agreed && hunt.request.requester_first_name) {
       facts.push(fact("Under the name", hunt.request.requester_first_name));
@@ -2074,7 +2114,22 @@ function resultExtra(state) {
     const call = calls.find((c) => c.id === id);
     return call ? call.shop.name : "a shop";
   };
+  const best = calls.find((c) => c.id === summary.best_call_id);
+  if (best && best.status === "available" && best.result) {
+    const wanted = hunt.requested_quantity || 1;
+    const have = reportedQuantity(best.result);
+    if (have < wanted) {
+      lines.push(
+        h(
+          "p",
+          { class: "badge-partial" },
+          `${have} of ${wanted} ${plural(wanted, best.result.unit || "")} reported`.trim(),
+        ),
+      );
+    }
+  }
   for (const id of summary.available || []) {
+    if (best && id === best.id) continue;
     const call = calls.find((c) => c.id === id);
     const result = (call && call.result) || {};
     lines.push(h("p", {}, h("b", {}, `${shopOf(id)}: `), `in stock, ${quantityLabel(result.quantity_available, result.unit)}${priceText(result)}, no hold agreed.`));
