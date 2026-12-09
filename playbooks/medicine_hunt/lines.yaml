@@ -199,11 +199,11 @@ user:
     en-IN: "Near which area?"
     kn-IN: "ಯಾವ ಏರಿಯಾ ಹತ್ತಿರ ಬೇಕು?"
   ask_name:
-    hi-IN: "किस नाम पे रखवाना है?"
-    hi-Latn: "Kis naam pe rakhwaana hai?"
-    te-IN: "ఎవరి పేరు మీద ఉంచమని చెప్పాలి?"
-    en-IN: "Whose first name should they keep it under?"
-    kn-IN: "ಯಾರ ಹೆಸರಲ್ಲಿ ಇಡೋಕೆ ಹೇಳಬೇಕು?"
+    hi-IN: "दुकान वाले को आपका कौन सा नाम बताऊँ? पहला नाम काफ़ी है।"
+    hi-Latn: "Dukaan wale ko aapka kaun sa naam bataaun? Pehla naam kaafi hai."
+    te-IN: "షాపు వాళ్లకు మీ పేరు ఏమని చెప్పాలి? ఇంటిపేరు అవసరం లేదు."
+    en-IN: "What first name should I give the shop?"
+    kn-IN: "ಅಂಗಡಿಯವರಿಗೆ ನಿಮ್ಮ ಯಾವ ಹೆಸರು ಹೇಳಬೇಕು? ಮೊದಲ ಹೆಸರು ಸಾಕು."
   ask_strength:
     hi-IN: "कितने mg वाली? {options}"
     hi-Latn: "Kitne mg wali? {options}"

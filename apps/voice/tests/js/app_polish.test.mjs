@@ -855,3 +855,117 @@ test("P1-5: zero shops never claims 8, GPS + missing name still asks a question,
   assert.equal(second.byId.get("resultCallBtn").textContent, "Call Arogya Pharmacy");
   assert.equal(second.byId.get("resultCallBtn").getAttribute("href"), "tel:+910000000001");
 });
+
+test("P1-6: Sarvam wording, localized copy table (EN/HI/TE) and exhausted real counts", async () => {
+  const sarvamConfig = {
+    mode: "live",
+    live_available: true,
+    live_reasons: [],
+    hybrid_live: true,
+    nearby_live: false,
+    allow_holds: true,
+    live_mode: "hybrid",
+    call_backend: "sarvam",
+    demo_scenarios: [FOUND_SAMPLE],
+  };
+
+  const { byId, eventSources } = await bootApp({
+    search: "?code=stage-secret",
+    config: sarvamConfig,
+    routes: {
+      "/api/intake/parse": PARSE_FOUND,
+      "/api/hunts": {
+        status: 201,
+        body: { hunt_id: "h-p6", view_token: "tok", share_id: "sh-p6", status: "dialing", stream_url: "/api/hunts/h-p6/events?token=tok" },
+      },
+    },
+  });
+
+  // Language switcher updates #understandBtn across HI -> TE -> EN.
+  assert.equal(byId.get("understandBtn").textContent, "विवरण जाँचें");
+  const teBtn = globalThis.document.querySelectorAll(".lang-btn").find((b) => b.dataset.lang === "te-IN");
+  const enBtn = globalThis.document.querySelectorAll(".lang-btn").find((b) => b.dataset.lang === "en-IN");
+  teBtn.click();
+  assert.equal(byId.get("understandBtn").textContent, "వివరాలు చూసుకోండి");
+  enBtn.click();
+  assert.equal(byId.get("understandBtn").textContent, "Review details");
+
+  // Start a Sarvam live hunt and verify "Stop new calls" and "Call placed · mm:ss · notes appear when the call ends".
+  byId.get("utterance").value = FOUND_SAMPLE.sample_utterance;
+  byId.get("understandBtn").click();
+  for (let i = 0; i < 6; i += 1) await new Promise((r) => setTimeout(r, 5));
+  byId.get("startBtn").click();
+  for (let i = 0; i < 6; i += 1) await new Promise((r) => setTimeout(r, 5));
+  assert.equal(byId.get("cancelBtn").textContent, "Stop new calls");
+
+  const es = eventSources[0];
+  es.emit("hunt.snapshot", {
+    v: 1,
+    seq: 1,
+    type: "hunt.snapshot",
+    at: "2026-12-09T10:00:10Z",
+    data: {
+      last_seq: 1,
+      hunt: {
+        id: "h-p6",
+        status: "dialing",
+        mode: "live",
+        request: { ...FOUND_SAMPLE.request, language: "en-IN" },
+        requested_quantity: 2,
+        held_quantity: 0,
+        winner_call_id: null,
+        started_at: "2026-12-09T10:00:00Z",
+      },
+      calls: [
+        {
+          id: "c-live",
+          seq: 1,
+          worker: "live",
+          shop: { id: "s1", name: "Sai Medicals", area: "Ameerpet", address: "Bus stop", is_demo: false },
+          status: "talking",
+          end_reason: null,
+          language: "en-IN",
+          line_wait: false,
+          dialed_at: new Date(Date.now() - 15000).toISOString(),
+          captions: [],
+          result: null,
+          verification: null,
+        },
+      ],
+    },
+  });
+  const liveTile = byId.get("tiles").querySelectorAll(".tile")[0];
+  assert.match(liveTile.querySelector(".pill").textContent, /^Call placed · \d\d:\d\d · notes appear when the call ends$/);
+
+  // Exhausted hunt: title is "No shop confirmed stock" + real counts (no stock / no answer / needs check / declined).
+  es.emit("hunt.snapshot", {
+    v: 1,
+    seq: 2,
+    type: "hunt.snapshot",
+    at: "2026-12-09T10:00:40Z",
+    data: {
+      last_seq: 2,
+      hunt: {
+        id: "h-p6",
+        status: "exhausted",
+        mode: "live",
+        request: { ...FOUND_SAMPLE.request, language: "en-IN" },
+        requested_quantity: 2,
+        held_quantity: 0,
+        winner_call_id: null,
+        started_at: "2026-12-09T10:00:00Z",
+        ended_at: "2026-12-09T10:00:40Z",
+        summary: { best_call_id: null, holds: [], available: [], referrals: [], needs_check: ["c3"], spoken: null },
+      },
+      calls: [
+        { id: "c1", seq: 1, worker: "live", shop: { id: "s1", name: "S1", area: "A", address: "A", is_demo: false }, status: "no_stock", end_reason: "completed", language: "en-IN", line_wait: false, captions: [], result: { in_stock: false }, verification: null },
+        { id: "c2", seq: 2, worker: "live", shop: { id: "s2", name: "S2", area: "A", address: "A", is_demo: false }, status: "no_answer", end_reason: "no_answer", language: "en-IN", line_wait: false, captions: [], result: null, verification: null },
+        { id: "c3", seq: 3, worker: "live", shop: { id: "s3", name: "S3", area: "A", address: "A", is_demo: false }, status: "needs_check", end_reason: "hung_up", language: "en-IN", line_wait: false, captions: [], result: { in_stock: true }, verification: { decision: "needs_check", reasons: ["readback_not_affirmed"], evidence: [] } },
+        { id: "c4", seq: 4, worker: "live", shop: { id: "s4", name: "S4", area: "A", address: "A", is_demo: false }, status: "no_answer", end_reason: "declined", language: "en-IN", line_wait: false, captions: [], result: null, verification: null },
+      ],
+    },
+  });
+
+  assert.equal(byId.get("resultTitle").textContent, "No shop confirmed stock");
+  assert.equal(byId.get("resultCounts").textContent, "1 no stock · 1 no answer · 1 needs check · 1 declined");
+});

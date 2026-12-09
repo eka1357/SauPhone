@@ -140,16 +140,17 @@ async def test_config_reports_the_active_mode(client: AsyncClient) -> None:
     assert cfg["nearby_live"] is False
 
 
-def test_sarvam_backend_tiles_say_call_submitted_then_result_received() -> None:
-    """ADR-021: Sarvam calls report only at the end, and the page says so: the tile shows the
-    time since the call was submitted until the webhook lands, then "Result received"."""
+def test_sarvam_backend_tiles_say_call_placed_then_result_received() -> None:
+    """ADR-021 + P1-6: Sarvam calls report only at the end, and the page says so: the tile shows
+    'Call placed · mm:ss · notes appear when the call ends', and cancel says 'Stop new calls'."""
     script = read("app.js")
     assert 'app.config.call_backend === "sarvam"' in script
-    assert r"`Call submitted \u00b7 ${formatClock(" in script and "elapsed`" in script
+    assert r"`Call placed \u00b7 ${clock} \u00b7 notes appear when the call ends`" in script
     assert "Date.parse(call.dialed_at" in script  # counted from submission, not a fake answer
     assert '"Dialing"' not in script and "`Talking ${formatClock(" not in script
     assert 'const RESULT_RECEIVED = "Result received";' in script
-    assert "Transcript appears when each call ends." in script
+    assert '"Stop new calls"' in script
+    assert "Notes appear when each call ends." in script
     assert '"REAL CALL"' in script
 
 
@@ -342,3 +343,25 @@ def test_p1_visible_bugs_fixed() -> None:
     assert "No real nearby pharmacy can be called right now." in js
     assert "CONSENT_LABEL[call.end_reason]" in js
     assert "function telButton(shop" in js
+
+
+def test_p1_honest_wording_copy_table_and_footer() -> None:
+    """P1-6: localized copy table (EN/HI/TE), honest exhausted counts, Sarvam wording,
+    and footer does not claim server voice."""
+    html = read("index.html")
+    js = read("app.js")
+    assert "With a Sarvam key the server can do it instead" not in html
+    assert "Voice in and out uses your browser" in html
+    for phrase in (
+        "Review details",
+        "विवरण जाँचें",
+        "వివరాలు చూసుకోండి",
+        "What still needs checking",
+        "किस बात की पुष्टि बाकी है",
+        "ఇంకా ఏం నిర్ధారించాలి?",
+        "No shop confirmed stock",
+        "किसी दुकान से स्टॉक की पुष्टि नहीं मिली",
+        "మందు ఉందని ఏ షాపూ నిర్ధారించలేదు",
+    ):
+        assert phrase in js, phrase
+    assert "No shop has it right now" not in js

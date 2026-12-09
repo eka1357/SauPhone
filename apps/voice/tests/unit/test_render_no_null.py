@@ -80,3 +80,15 @@ def test_spoken_display_is_none_not_text_for_telugu() -> None:
     renderer = Renderer(yaml.safe_load(Path(LINES_PATH).read_text(encoding="utf-8")))
     spoken = renderer.spoken("user", "ask_medicine", "te-IN", lambda _v: {})
     assert spoken == {"text": "ఏ మందు కావాలి?", "language": "te-IN", "display": None}
+
+
+def test_ask_name_lines_work_without_assuming_holds() -> None:
+    """P1-6: ask_name asks for a first name to give the shop in EN, HI and TE."""
+    renderer = Renderer(yaml.safe_load(Path(LINES_PATH).read_text(encoding="utf-8")))
+    en = renderer.spoken("user", "ask_name", "en-IN", lambda _v: {})
+    hi = renderer.spoken("user", "ask_name", "hi-IN", lambda _v: {})
+    te = renderer.spoken("user", "ask_name", "te-IN", lambda _v: {})
+    assert en["text"] == "What first name should I give the shop?"
+    assert hi["text"] == "दुकान वाले को आपका कौन सा नाम बताऊँ? पहला नाम काफ़ी है।"
+    assert hi["display"] == "Dukaan wale ko aapka kaun sa naam bataaun? Pehla naam kaafi hai."
+    assert te["text"] == "షాపు వాళ్లకు మీ పేరు ఏమని చెప్పాలి? ఇంటిపేరు అవసరం లేదు."

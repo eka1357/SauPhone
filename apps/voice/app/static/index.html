@@ -141,7 +141,7 @@
         <textarea id="utterance" rows="2" spellcheck="false" autocomplete="off" autofocus
           placeholder="For example: Papa ke liye Cisplatin 50 mg injection chahiye, do vial, apne ilake ke paas, kal subah tak. Naam Ravi."></textarea>
         <div class="row composer-foot">
-          <button id="understandBtn" class="btn primary shimmer" type="button">Understand my request</button>
+          <button id="understandBtn" class="btn primary shimmer" type="button">Review details</button>
           <label class="voice-toggle"><input id="speakAloud" type="checkbox"> <span>Speak answers aloud</span></label>
           <span class="hint">Press Enter to continue</span>
         </div>
@@ -235,6 +235,7 @@
           <div>
             <p class="eyebrow" id="resultEyebrow">Result</p>
             <h2 id="resultTitle"></h2>
+            <p id="resultCounts" class="sub result-counts" hidden></p>
           </div>
         </div>
         <blockquote id="resultText" class="readback"></blockquote>
@@ -266,7 +267,7 @@
     <p>Sau Phone is an AI that says it is an AI on every call, gives shops only a first name, offers no medical advice
       and never shows a result as confirmed until the shop has said yes to a read-back. Built for the Scaler x Wispr Flow
       Build for Bharat hackathon by team ARmy ANts.</p>
-    <p class="muted">Voice in and out uses your browser (Chrome or Edge work best). With a Sarvam key the server can do it instead.</p>
+    <p class="muted">Voice in and out uses your browser (Chrome or Edge work best). Dictation with Wispr Flow or typing works in any browser.</p>
   </footer>
 
   <script src="vendor/gsap.min.js" defer></script>

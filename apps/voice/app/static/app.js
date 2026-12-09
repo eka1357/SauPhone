@@ -70,6 +70,7 @@ const ui = {
   convoClose: $("convoClose"),
   resultEyebrow: $("resultEyebrow"),
   resultTitle: $("resultTitle"),
+  resultCounts: $("resultCounts"),
   resultText: $("resultText"),
   resultSub: $("resultSub"),
   resultFacts: $("resultFacts"),
@@ -98,7 +99,7 @@ const CALL_LABEL = {
 const HUNT_LABEL = {
   dialing: "Calling",
   found: "Found",
-  exhausted: "Not found",
+  exhausted: "No confirmed stock",
   cancelled: "Stopped",
   failed: "Failed",
 };
@@ -348,12 +349,37 @@ function setSpeakAloud(value, { persist = false } = {}) {
   }
 }
 
+const UI_COPY = {
+  "en-IN": {
+    review: "Review details",
+    needsCheckHeading: "What still needs checking",
+    noConfirmedStock: "No shop confirmed stock",
+  },
+  "hi-IN": {
+    review: "विवरण जाँचें",
+    needsCheckHeading: "किस बात की पुष्टि बाकी है",
+    noConfirmedStock: "किसी दुकान से स्टॉक की पुष्टि नहीं मिली",
+  },
+  "te-IN": {
+    review: "వివరాలు చూసుకోండి",
+    needsCheckHeading: "ఇంకా ఏం నిర్ధారించాలి?",
+    noConfirmedStock: "మందు ఉందని ఏ షాపూ నిర్ధారించలేదు",
+  },
+};
+
+function copyFor(lang = app.lang) {
+  return UI_COPY[lang] || UI_COPY["en-IN"];
+}
+
 function setLang(lang) {
   app.lang = lang;
   for (const button of ui.langBtns) {
     const on = button.dataset.lang === lang;
     button.setAttribute("aria-checked", String(on));
     button.tabIndex = on ? 0 : -1;
+  }
+  if (ui.understandBtn && !ui.understandBtn.disabled) {
+    ui.understandBtn.textContent = copyFor(lang).review;
   }
 }
 
@@ -383,21 +409,23 @@ function isSarvamBackend() {
   return Boolean(!app.forceDemo && app.config && app.config.call_backend === "sarvam" && app.config.live_mode !== "demo");
 }
 
-const SARVAM_NOTE = "Transcript appears when each call ends.";
+const SARVAM_NOTE = "Notes appear when each call ends.";
 const SARVAM_WAITING = new Set(["ringing", "talking"]);
 const RESULT_RECEIVED = "Result received";
 
-/** Pill text: "Call submitted, 0:42 elapsed" for Sarvam calls, the usual labels otherwise. */
+/** Pill text: "Call placed · mm:ss · notes appear when the call ends" for Sarvam calls. */
 function pillLabel(call) {
   if (call.status === "no_answer" && CONSENT_LABEL[call.end_reason]) return CONSENT_LABEL[call.end_reason];
   if (isSarvamBackend() && call.worker === "live" && SARVAM_WAITING.has(call.status)) {
-    // The hosted agent reports only when the call ends: until then all we know is the time.
     const since = Date.parse(call.dialed_at || "");
-    return Number.isFinite(since)
-      ? `Call submitted \u00b7 ${formatClock(Math.max(0, (Date.now() - since) / 1000))} elapsed`
-      : "Call submitted";
+    const clock = Number.isFinite(since) ? formatClock(Math.max(0, (Date.now() - since) / 1000)) : "00:00";
+    return `Call placed \u00b7 ${clock} \u00b7 notes appear when the call ends`;
   }
   return CALL_LABEL[call.status] || call.status;
+}
+
+function stopButtonLabel() {
+  return isSarvamBackend() && !app.replay && !app.forceDemo ? "Stop new calls" : "Stop all calls";
 }
 
 function isNearbyLive() {
@@ -1121,7 +1149,7 @@ function showHunt({ replay = false, demo = false } = {}) {
   ui.hunt.hidden = false;
   ui.cancelBtn.hidden = replay;
   ui.cancelBtn.disabled = false;
-  ui.cancelBtn.textContent = "Stop all calls";
+  ui.cancelBtn.textContent = stopButtonLabel();
   ui.againBtn.textContent = replay ? "Try your own search" : "Search again";
   ui.shareBtn.hidden = replay;
   // The ask and read-back steps just closed, so the board starts at the top of the page. Jump there
@@ -1344,7 +1372,8 @@ async function startHunt({ forceDemo = false } = {}) {
 async function cancelHunt() {
   if (!app.hunt) return;
   ui.cancelBtn.disabled = true;
-  ui.cancelBtn.textContent = "Stopping the calls";
+  ui.cancelBtn.textContent =
+    isSarvamBackend() && !app.replay && !app.forceDemo ? "Stopping new calls" : "Stopping the calls";
   try {
     await api(`/api/hunts/${app.hunt.id}/cancel?token=${encodeURIComponent(app.hunt.token)}`, {
       method: "POST",
@@ -1352,7 +1381,7 @@ async function cancelHunt() {
   } catch (error) {
     showNotice(problemText(error));
     ui.cancelBtn.disabled = false;
-    ui.cancelBtn.textContent = "Stop all calls";
+    ui.cancelBtn.textContent = stopButtonLabel();
   }
 }
 
@@ -1471,7 +1500,7 @@ function renderHead(state) {
   if (!HUNT_TERMINAL.has(hunt.status)) title = `Calling ${calls.length} shops at the same time`;
   else if (!done) title = "Wrapping up the other calls";
   else if (hunt.status === "found") title = "Done: found it";
-  else if (hunt.status === "exhausted") title = "Done: no shop has it";
+  else if (hunt.status === "exhausted") title = copyFor().noConfirmedStock;
   else if (hunt.status === "cancelled") title = "Search stopped";
   else title = "The search could not finish";
   ui.huntTitle.textContent = title;
@@ -1743,10 +1772,11 @@ function proofPanel(call) {
   const lang = translated ? "en" : (call.language || "en-IN").slice(0, 2);
   const row = (label, ...value) => [h("dt", {}, label), h("dd", {}, ...value)];
   const qty = result.hold_quantity || result.quantity_available;
+  const heading = call.status === "needs_check" ? copyFor().needsCheckHeading : "What the shop confirmed";
   return h(
     "section",
-    { class: "proof", "aria-label": `What ${call.shop.name} confirmed` },
-    h("h4", {}, "What the shop confirmed", tag),
+    { class: "proof", "aria-label": `${heading}: ${call.shop.name}` },
+    h("h4", {}, heading, tag),
     h(
       "dl",
       {},
@@ -1889,6 +1919,11 @@ function renderResult(state) {
   ui.result.classList.toggle("cancelled", hunt.status === "cancelled");
   ui.resultEyebrow.textContent = confirmedWin ? "Confirmed hold" : availableWin ? "In stock" : found ? "Found" : "Result";
   ui.resultTitle.textContent = resultTitle(hunt, best);
+  if (ui.resultCounts) {
+    const countsText = hunt.status === "exhausted" ? outcomeSummaryText(calls) : "";
+    ui.resultCounts.textContent = countsText;
+    ui.resultCounts.hidden = !countsText;
+  }
 
   ui.resultText.hidden = !spoken;
   ui.resultSub.hidden = !spoken;
@@ -1938,12 +1973,49 @@ function renderResult(state) {
   }
 }
 
+function outcomeCounts(calls) {
+  let noStock = 0;
+  let noAnswer = 0;
+  let needsCheck = 0;
+  let declined = 0;
+  let noConsent = 0;
+  let automated = 0;
+  let stopped = 0;
+  let failed = 0;
+  for (const call of calls) {
+    if (call.status === "no_stock") noStock += 1;
+    else if (call.status === "needs_check") needsCheck += 1;
+    else if (call.status === "stopped") stopped += 1;
+    else if (call.status === "failed") failed += 1;
+    else if (call.status === "no_answer") {
+      if (call.end_reason === "declined") declined += 1;
+      else if (call.end_reason === "no_consent") noConsent += 1;
+      else if (call.end_reason === "automated_line") automated += 1;
+      else noAnswer += 1;
+    }
+  }
+  return { noStock, noAnswer, needsCheck, declined, noConsent, automated, stopped, failed };
+}
+
+function outcomeSummaryText(calls) {
+  const c = outcomeCounts(calls);
+  const parts = [];
+  if (c.noStock) parts.push(`${c.noStock} no stock`);
+  if (c.noAnswer) parts.push(`${c.noAnswer} no answer`);
+  if (c.needsCheck) parts.push(`${c.needsCheck} needs check`);
+  if (c.declined) parts.push(`${c.declined} declined`);
+  if (c.noConsent) parts.push(`${c.noConsent} no consent`);
+  if (c.automated) parts.push(`${c.automated} automated line`);
+  if (c.failed) parts.push(`${c.failed} failed`);
+  return parts.join(" \u00b7 ");
+}
+
 function resultTitle(hunt, best) {
   if (hunt.status === "found" && best) {
     return best.status === "confirmed" ? `Held for you at ${best.shop.name}` : `In stock at ${best.shop.name}`;
   }
   if (hunt.status === "found") return "Found";
-  if (hunt.status === "exhausted") return "No shop has it right now";
+  if (hunt.status === "exhausted") return copyFor().noConfirmedStock;
   if (hunt.status === "cancelled") return "You stopped the search";
   return "The search could not finish";
 }
@@ -1977,15 +2049,18 @@ function resultFacts(state, best) {
     return facts;
   }
   facts.push(fact("Shops called", String(calls.length)));
+  const c = outcomeCounts(calls);
   const rows = [
-    ["no_stock", "No stock"],
-    ["no_answer", "No answer"],
-    ["needs_check", "Needs a check"],
-    ["stopped", "Stopped early"],
-    ["failed", "Failed"],
+    [c.noStock, "No stock"],
+    [c.noAnswer, "No answer"],
+    [c.needsCheck, "Needs a check"],
+    [c.declined, "Declined"],
+    [c.noConsent, "No consent"],
+    [c.automated, "Automated line"],
+    [c.stopped, "Stopped early"],
+    [c.failed, "Failed"],
   ];
-  for (const [status, label] of rows) {
-    const count = calls.filter((call) => call.status === status).length;
+  for (const [count, label] of rows) {
     if (count) facts.push(fact(label, String(count)));
   }
   return facts;
