@@ -1068,3 +1068,83 @@ test("P1-7: sample chips omit winner name, result facts lead with medicine/qty/p
   assert.equal(byId.get("convoProof").hidden, false);
   assert.match(byId.get("convoProof").textContent, /Haan ji, bilkul sahi\./);
 });
+
+test("P1-8: stopped tiles show 'Stopped: <shop> already has it' with elapsed time after confirmed or available win", async () => {
+  const { byId, eventSources } = await bootApp({
+    search: "?demo=found&speed=4",
+    config: {
+      mode: "demo",
+      live_available: false,
+      live_reasons: [],
+      hybrid_live: false,
+      nearby_live: false,
+      allow_holds: false,
+      live_mode: "demo",
+      call_backend: "vobiz",
+      demo_scenarios: [FOUND_SAMPLE],
+    },
+    routes: {
+      "/api/intake/parse": PARSE_FOUND,
+      "/api/hunts": {
+        status: 201,
+        body: { hunt_id: "h-p8", view_token: "tok", share_id: "sh-p8", status: "dialing", stream_url: "/api/hunts/h-p8/events?token=tok" },
+      },
+    },
+  });
+
+  eventSources[0].emit("hunt.snapshot", {
+    v: 1,
+    seq: 1,
+    type: "hunt.snapshot",
+    at: "2026-12-09T10:00:26.500Z",
+    data: {
+      last_seq: 1,
+      hunt: {
+        id: "h-p8",
+        status: "found",
+        mode: "demo",
+        request: FOUND_SAMPLE.request,
+        requested_quantity: 2,
+        held_quantity: 0,
+        winner_call_id: "c-win",
+        started_at: "2026-12-09T10:00:00.000Z",
+        ended_at: "2026-12-09T10:00:26.500Z",
+        summary: { best_call_id: "c-win", holds: [], available: ["c-win"], referrals: [], needs_check: [], spoken: null },
+      },
+      calls: [
+        {
+          id: "c-win",
+          seq: 1,
+          worker: "demo",
+          shop: { id: "s1", name: "Sai Medicals", area: "Ameerpet", address: "Shop 4", is_demo: true },
+          status: "available",
+          end_reason: "completed",
+          language: "hi-IN",
+          line_wait: false,
+          ended_at: "2026-12-09T10:00:25.000Z",
+          captions: [],
+          result: { in_stock: true, quantity_available: 2, unit: "vial", price_inr: 420, price_basis: "per_unit", hold_agreed: false },
+          verification: { decision: "available", reasons: [], evidence: [] },
+        },
+        {
+          id: "c-stop",
+          seq: 2,
+          worker: "demo",
+          shop: { id: "s2", name: "Gupta Medical Store", area: "Ameerpet", address: "ATM", is_demo: true },
+          status: "stopped",
+          end_reason: "early_stop",
+          language: "en-IN",
+          line_wait: false,
+          ended_at: "2026-12-09T10:00:26.500Z",
+          captions: [],
+          result: null,
+          verification: null,
+        },
+      ],
+    },
+  });
+
+  const tiles = byId.get("tiles").querySelectorAll(".tile");
+  assert.match(tiles[0].textContent, /25\.0 s/);
+  assert.equal(tiles[1].querySelector(".stop-note").textContent, "Stopped: Sai Medicals already has it · 26.5 s");
+});

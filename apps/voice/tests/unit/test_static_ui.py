@@ -390,3 +390,10 @@ def test_p1_projector_layout_stable_tiles_and_state_palette() -> None:
     js = read("app.js")
     assert 'fact("Medicine", leadValue, true)' in js
     assert "function sampleChipLabel(scenario)" in js
+
+
+def test_p1_early_stop_cue_shows_winner_and_time() -> None:
+    """P1-8: stopped tiles show 'Stopped: <shop> already has it' with the elapsed time."""
+    js = read("app.js")
+    assert "Stopped: ${winner.shop.name} already has it" in js
+    assert "function elapsedLabel(iso)" in js

@@ -1541,7 +1541,11 @@ function renderHead(state) {
 }
 
 function renderTiles(state) {
-  const winner = state.calls.find((call) => call.id === state.hunt.winner_call_id);
+  const winner =
+    state.calls.find((call) => call.id === state.hunt.winner_call_id) ||
+    (state.hunt.summary && state.calls.find((call) => call.id === state.hunt.summary.best_call_id)) ||
+    state.calls.find((call) => call.status === "confirmed" || call.status === "available") ||
+    null;
   for (const call of state.calls) {
     let view = tileViews.get(call.id);
     if (!view) {
@@ -1669,7 +1673,15 @@ function updateTile(view, call, winner) {
 
   view.hold.hidden = !call.line_wait || CALL_TERMINAL.has(call.status);
 
-  const key = JSON.stringify([call.status, call.end_reason, call.result, call.verification, winner && winner.id]);
+  const key = JSON.stringify([
+    call.status,
+    call.end_reason,
+    call.ended_at,
+    call.result,
+    call.verification,
+    winner && winner.id,
+    winner && winner.ended_at,
+  ]);
   if (key !== view.footKey) {
     view.footKey = key;
     fill(view.foot, ...footLines(call, winner));
@@ -1821,6 +1833,14 @@ function reportedQuantity(result) {
   return Number.isInteger(value) && value >= 1 ? value : 1;
 }
 
+function elapsedLabel(iso) {
+  const hunt = app.state && app.state.hunt;
+  const endMs = Date.parse(iso || "");
+  if (!hunt || !Number.isFinite(endMs)) return "";
+  const secs = Math.max(0, (endMs - huntStartMs(hunt)) / 1000);
+  return secs < 60 ? `${secs.toFixed(1)} s` : formatClock(secs);
+}
+
 function footLines(call, winner) {
   const result = call.result || {};
   const lines = [];
@@ -1828,13 +1848,27 @@ function footLines(call, winner) {
   switch (call.status) {
     case "confirmed": {
       const qty = result.hold_quantity || result.quantity_available;
+      const winTime = elapsedLabel(call.ended_at);
       lines.push(h("span", { class: "fact" }, `${quantityLabel(qty, unit)}${priceText(result)}`.trim()));
       if (result.hold_until_text) lines.push(h("span", {}, `Held until ${result.hold_until_text}`));
-      lines.push(h("span", { class: "badge-ok" }, "Read back and confirmed by the shop"));
+      lines.push(
+        h(
+          "span",
+          { class: "badge-ok" },
+          winTime ? `Read back and confirmed by the shop \u00b7 ${winTime}` : "Read back and confirmed by the shop",
+        ),
+      );
       break;
     }
     case "available": {
-      lines.push(h("span", { class: "fact" }, `${quantityLabel(result.quantity_available, unit)} in stock${priceText(result)}`.trim()));
+      const winTime = elapsedLabel(call.ended_at);
+      lines.push(
+        h(
+          "span",
+          { class: "fact" },
+          `${quantityLabel(result.quantity_available, unit)} in stock${priceText(result)}${winTime ? ` \u00b7 ${winTime}` : ""}`.trim(),
+        ),
+      );
       const wanted = (app.state && app.state.hunt && app.state.hunt.requested_quantity) || 1;
       const have = reportedQuantity(result);
       if (have < wanted) lines.push(h("span", { class: "badge-partial" }, `${have} of ${wanted} reported available`));
@@ -1871,12 +1905,22 @@ function footLines(call, winner) {
       }
       break;
     }
-    case "stopped":
-      lines.push(h("span", { class: "stop-note" }, winner ? `Stopped early: ${winner.shop.name} had already confirmed` : "Stopped early"));
+    case "stopped": {
+      const stopTime = elapsedLabel(call.ended_at);
+      const sarvamLive = isSarvamBackend() && call.worker === "live";
+      let stopText;
+      if (winner) {
+        const suffix = stopTime ? (sarvamLive ? ` \u00b7 new dials stopped at ${stopTime}` : ` \u00b7 ${stopTime}`) : "";
+        stopText = `Stopped: ${winner.shop.name} already has it${suffix}`;
+      } else {
+        stopText = stopTime ? `Stopped early \u00b7 ${stopTime}` : "Stopped early";
+      }
+      lines.push(h("span", { class: "stop-note" }, stopText));
       if (result.in_stock && result.price_inr) {
         lines.push(h("span", {}, `It had ${quantityLabel(result.quantity_available, unit)}${priceText(result)}, not confirmed`));
       }
       break;
+    }
     case "failed":
       lines.push(h("span", {}, `The call failed: ${END_REASON[call.end_reason] || "technical error"}`));
       break;
