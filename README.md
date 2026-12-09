@@ -1,6 +1,6 @@
 # Sau Phone
 
-**Ek baar bolo, sau jagah phone.** Say once which medicine you need and where. Sau Phone phones the chemists near you at the same time, in Hindi, Telugu or English, and tells you who has it, at what price, and who will keep it for you.
+**Ek baar bolo, sau jagah phone.** Say once which medicine you need and where. Sau Phone phones the chemists near you at the same time, in Hindi, Telugu or English, and tells you who has it and at what price (and asks for a hold when holds are enabled).
 
 Built by team **ARmy ANts** (Hyderabad) for the Scaler x Wispr Flow hackathon, Round 2: Build for Bharat.
 
@@ -50,12 +50,22 @@ Demo mode is labelled on every screen. The shops, their voices and their stock a
 |---|---|
 | Intake parser: Hindi, Telugu, English and mixed script, quantity, strength, area, deadline, name, follow-up questions, restricted-medicine refusal | Real. Rule based, driven by a lexicon in `playbooks/medicine_hunt/intake_lexicon.yaml`. No model key needed. |
 | Hunt engine: up to 8 calls in parallel, per-call state machine, early stop, time limits, cancel, event log | Real (`apps/voice/app/core/`). |
-| Verification: a shop is `confirmed` only after it affirms a read-back and deterministic checks pass | Real (`verify_rules.py`), tested. |
+| Verification: a shop is `confirmed` or `available` only after it affirms a read-back and deterministic checks pass | Real (`verify_rules.py`, `transcript_evidence.py`), tested. Live calls use deterministic checks on the transcript (read-back affirmation and number matching), with no LLM verifier. |
 | Live updates to the page over Server-Sent Events, replay and share links | Real. The event contract is `packages/contracts/events.schema.json`. |
 | Shop calls in the demo | Simulated. Two recorded searches (Cisplatin found, rabies immunoglobulin not found) are replayed through the engine. Other medicines parse correctly but cannot start a demo hunt, and the page says so. |
 | Voice in and out in the browser | Browser speech (Chrome or Edge work best). Typing and Wispr Flow always work. |
 | Real phone calls (Vobiz) | Provider, dial guard, signed callbacks and a supervised dial test are built and tested, and were used for the real calls on 29 and 30 Nov 2026. Switched off in the image. |
-| Speech pipeline for a live shop conversation (Sarvam speech-to-text, LLM, text-to-speech over Pipecat) | Built (M1.2). First real call on 29 Nov 2026, to our own phone: a full Hindi conversation with the AI disclosure first, the language model's first token in 0.24 to 0.59 s per turn, the answers saved as data, and a clean hang-up. On 30 Nov it ran inside the parallel hunt (hybrid live mode): one tile was a real call to our own phone, the other seven were labelled simulations. The AI disclosed itself, asked for stock, price and a hold, and read the order back. It did not hear a clear yes to the read-back, so the call stayed "needs a check" instead of turning green. Making that yes reliable on real calls is the open item. Switched off in the image. |
+| Speech pipeline for a live shop conversation (Sarvam speech-to-text, LLM, text-to-speech over Pipecat, plus hosted Sarvam Voice Agents) | Built (M1.2, M1.2b, nearby-live, ADR-021). First real call on 29 Nov 2026, to our own phone: a full Hindi conversation with the AI disclosure first, the language model's first token in 0.24 to 0.59 s per turn, the answers saved as data, and a clean hang-up. In hybrid live mode (1 real call + 7 simulated tiles), the real call completed the Hindi read-back, received a verified yes, turned green with verbatim transcript proof, and early-stopped the other calls. Live calls use deterministic verification checks, with no LLM verifier. Switched off in the image. |
+
+## Field results
+
+Counts only (no shop names or phone numbers are published). Live calls use deterministic checks on the transcript (read-back affirmation and number match), with no LLM verifier.
+
+| Run | Real shops dialled | Outcomes (counts) | False greens |
+|---|---:|---|---:|
+| Hybrid stage demo (1 real call + 7 simulated) | 1 | 1 confirmed with verified read-back proof (remaining calls early-stopped) | 0 |
+| Ameerpet, Hyderabad (`nearby-live`) | 8 | 2 no stock (including 1 referral to another chemist), 5 no answer, 1 needs check | 0 |
+| Tirupati (`nearby-live`) | 5 | 2 no stock, 1 busy, 1 declined (added to do-not-call list), 1 no consent (call stopped) | 0 |
 
 ## How it works
 
@@ -119,7 +129,7 @@ GitHub Actions runs the same checks on every push (`.github/workflows/ci.yml`), 
 
 ## Live mode (real phone calls)
 
-Off in the Docker image on purpose. The pieces that exist: the Vobiz provider (`app/telephony/vobiz_provider.py`), the dial guard, signed webhook callbacks (`app/api/vobiz_webhooks.py`), the live Pipecat and Sarvam conversation pipeline (`app/voice/pipeline.py`, wired to `WS /vobiz/media`), and `app/tools/dial_test.py` for one supervised test call to your own allowlisted number. Real calls need `APP_MODE=live`, `LIVE_DIAL_ENABLED=true`, Vobiz credentials, `SARVAM_API_KEY`, a Bulbul v4-flash voice for the call language (`SARVAM_TTS_VOICE_HI`, `SARVAM_TTS_VOICE_TE`, or `SARVAM_TTS_VOICE`), a public `PUBLIC_BASE_URL` and consenting numbers in `data/allowlist.csv` (gitignored; format in `data/allowlist.example.csv`). Read [SECURITY.md](SECURITY.md) and [docs/SETUP_ACCOUNTS.md](docs/SETUP_ACCOUNTS.md) first. The first real test call (29 Nov 2026, to our own phone) ran the whole conversation end to end. On 30 Nov the hybrid hunt ran live: set `LIVE_SHOP_ID` to an allowlisted volunteer and one tile becomes a real call to that number, labelled REAL CALL, while the other seven stay labelled simulations. Making the read-back yes reliable on real calls is the next step.
+Off in the Docker image on purpose. The pieces that exist: the Vobiz provider (`app/telephony/vobiz_provider.py`), the dial guard, signed webhook callbacks (`app/api/vobiz_webhooks.py`), the live Pipecat and Sarvam conversation pipeline (`app/voice/pipeline.py`, wired to `WS /vobiz/media`), the hosted Sarvam Voice Agents backend (`app/telephony/sarvam_va_provider.py`, ADR-021), and `app/tools/dial_test.py` for one supervised test call to your own allowlisted number. Real calls need `APP_MODE=live`, `LIVE_DIAL_ENABLED=true`, Vobiz credentials (or Sarvam Voice Agent credentials when `CALL_BACKEND=sarvam`), `SARVAM_API_KEY`, a Bulbul v4-flash voice for the call language (`SARVAM_TTS_VOICE_HI`, `SARVAM_TTS_VOICE_TE`, or `SARVAM_TTS_VOICE`), a public `PUBLIC_BASE_URL` and consenting numbers in `data/allowlist.csv` (gitignored; format in `data/allowlist.example.csv`). Read [SECURITY.md](SECURITY.md) and [docs/SETUP_ACCOUNTS.md](docs/SETUP_ACCOUNTS.md) first. The first real test call (29 Nov 2026, to our own phone) ran the whole conversation end to end. In hybrid live mode (`LIVE_SHOP_ID` set to an allowlisted volunteer), one tile is a real call labelled REAL CALL while the other seven stay labelled simulations; the real call completed the read-back, received a verified yes, turned green with verbatim transcript proof, and early-stopped the other calls. Live calls use deterministic verification checks on the transcript, with no LLM verifier.
 
 Set `LIVE_ACCESS_CODE` in `.env` whenever the tunnel is running, and open the page with `?code=<LIVE_ACCESS_CODE>` so only your browser can start a live hunt.
 
@@ -144,7 +154,7 @@ LIVE_ACCESS_CODE=<long random code>
 PUBLIC_BASE_URL=https://<tunnel>.trycloudflare.com
 VOBIZ_AUTH_ID=... VOBIZ_AUTH_TOKEN=... VOBIZ_FROM_NUMBER=+91...
 SARVAM_API_KEY=... SARVAM_TTS_VOICE_HI=... SARVAM_TTS_VOICE_TE=...
-APP_SECRET=... ADMIN_TOKEN=...
+APP_SECRET=...
 ```
 
 **3. nearby-live (up to 8 real pharmacies near the user, each asked for permission first).** Same as hybrid, plus:
@@ -168,7 +178,7 @@ Steps on the day:
 5. For `nearby-live`, the badge reads `LIVE: NEARBY SHOPS`. Press **Use my location** (above the composer box; the browser asks first), or say or type the area. Your location wins over an area named in the request; if they are different places, the page shows both and asks which to use.
 6. After **Yes, find the shops to call**, the page lists the shops (name, area, distance, last 4 digits of the number). Nothing is dialled until you press **Call these N shops**. Afterwards, **Call more shops nearby?** appears only if nearby shops remain that were not called today.
 7. **10-second stage fallback (never dials):** if a live call does not ring within 10 seconds or venue Wi-Fi stalls, open `/?demo=found&speed=2` (same host or `http://127.0.0.1:8000/?demo=found&speed=2`). The `?demo=<scenario>` shortcut always creates a `mode="demo"` hunt with zero live dialing and switches the top badge and honesty banner to `DEMO MODE` even on a live/hybrid host. A saved replay (`/?replay=<share_id>`) always labels both the badge and banner `REPLAY`.
-8. Keep the kill switch ready: `curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" $PUBLIC_BASE_URL/api/admin/kill` ends Vobiz calls at once (on Sarvam it stops new dials).
+8. Stopping a live run: press **Stop all calls** on the hunt page (Vobiz: ends connected and ringing calls) or **Stop new calls** (Sarvam: prevents further dials; Sarvam cannot end an already-connected call, so active calls finish on their own). To halt the service immediately, press Ctrl+C on the server (or `docker compose down`).
 9. Switch back to demo: set `APP_MODE=demo` (or delete `.env`), restart, and close the tunnel.
 
 **Call backend: Vobiz (default) or Sarvam Voice Agents.** Hybrid and nearby-live can place their real calls through the hosted Sarvam agent "Sau Phone shop caller" instead of our own Vobiz pipeline ([docs/SARVAM_AGENT.md](docs/SARVAM_AGENT.md), ADR-021). Use `CALL_BACKEND=vobiz` when you want live streaming captions and real mid-call early stop on stage; use `CALL_BACKEND=sarvam` for the hosted Sarvam agent:
@@ -197,7 +207,7 @@ nearby-live phones real shops that never signed up, so consent is asked on every
 - **Silence or an unclear reply twice.** The agent says goodbye. The tile shows **No consent**.
 - **An automated line** (no human speech within 8 seconds, or "press 1" menus). The call ends at once. The tile shows **Automated line**.
 - **Only after a clear yes** does the agent ask about stock, quantity and price. With `ALLOW_HOLDS=false` it never asks for a hold. The result is "Available at <shop>, <price>", with the shop's own public number and "Call the shop to reserve".
-- **Never green without proof (INV-3).** "Available" needs the shop's yes to a read-back whose numbers match what was recorded, plus a price. Anything less is "Needs a check".
+- **Never green without proof (INV-3).** "Available" needs the shop's yes to a read-back whose numbers match what was recorded, plus a price. Live calls use deterministic checks on the transcript, with no LLM verifier. Anything less is "Needs a check".
 - **Limits, stored on disk.** At most 1 call per number per day, 09:00 to 21:30 IST only, at most 8 calls at once, `NEARBY_MAX_HUNTS_PER_DAY` searches a day (default 5), and `LIVE_ACCESS_CODE` is required. When one shop has the medicine, the other calls say goodbye and hang up.
 - **Privacy.** Shops hear only the first name. No call audio is stored. Transcripts stay in memory only and are deleted after 24 hours. Logs show only the last 4 digits of a phone number. Shared replays drop shop phone numbers.
 - **Which shops.** Pharmacies come from Google Places Nearby Search (or OpenStreetMap without a key). Toll-free numbers, landlines from another STD area and chain call-centre lines are skipped. Shops that are open now come first, then independent shops before chains, then the nearest.

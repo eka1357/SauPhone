@@ -1148,3 +1148,37 @@ test("P1-8: stopped tiles show 'Stopped: <shop> already has it' with elapsed tim
   assert.match(tiles[0].textContent, /25\.0 s/);
   assert.equal(tiles[1].querySelector(".stop-note").textContent, "Stopped: Sai Medicals already has it · 26.5 s");
 });
+
+test("A6: home subtitle omits 'who will hold it for you' when holds are off", async () => {
+  assert.doesNotMatch(INDEX_HTML, /who will hold it for you/);
+  const off = await bootApp({
+    config: {
+      mode: "demo",
+      live_available: false,
+      live_reasons: [],
+      hybrid_live: false,
+      nearby_live: false,
+      allow_holds: false,
+      live_mode: "demo",
+      call_backend: "vobiz",
+      demo_scenarios: [FOUND_SAMPLE],
+    },
+  });
+  assert.doesNotMatch(off.byId.get("lead").textContent, /hold it for you/);
+  assert.match(off.byId.get("lead").textContent, /who has it and the price\./);
+
+  const on = await bootApp({
+    config: {
+      mode: "live",
+      live_available: true,
+      live_reasons: [],
+      hybrid_live: true,
+      nearby_live: false,
+      allow_holds: true,
+      live_mode: "hybrid",
+      call_backend: "vobiz",
+      demo_scenarios: [FOUND_SAMPLE],
+    },
+  });
+  assert.match(on.byId.get("lead").textContent, /who will hold it for you\./);
+});

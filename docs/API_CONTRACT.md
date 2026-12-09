@@ -311,11 +311,11 @@ Approved summary fields only (`public_replay` in `app/services/hunts.py`): statu
 
 Demo shop list for the scenario (public view, no phones): `{ "scenario": "found", "shops": [ Shop ] }`.
 
-### Admin (Bearer `ADMIN_TOKEN`)
+### Stopping live runs
 
-- `POST /api/admin/kill` returns `{"cancelled_hunts": 1, "ended_calls": 4, "live_dial_enabled": false}`.
-- `GET /api/admin/metrics` returns per-hunt and per-call metrics (`ARCHITECTURE.md` section 13).
-- `POST /api/admin/allowlist/reload` returns `{"loaded": 3, "rejected": [{"row": 4, "reason": "consent_at missing"}]}`.
+No admin kill endpoint is implemented in this build. To stop an active hunt, call `POST /api/hunts/{hunt_id}/cancel?token=...` (the UI button **Stop all calls** on Vobiz, or **Stop new calls** on Sarvam; Sarvam cannot end an already-connected call, so connected calls finish on their own), or stop the server with Ctrl+C and set `LIVE_DIAL_ENABLED=false`.
+
+Live calls use deterministic checks on the transcript (read-back affirmation and number matching), with no LLM verifier.
 
 ### Vobiz (called by Vobiz only)
 

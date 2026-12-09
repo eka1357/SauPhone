@@ -64,7 +64,7 @@ Rules:
 - Every refusal is logged (masked) and returned as a reason, never silently skipped.
 - The allowlist loader rejects rows without consent fields or with invalid numbers, and reports them at `/readyz` and `POST /api/admin/allowlist/reload`.
 - Tests, the simulator and CI never use real numbers; the example allowlist uses invalid placeholders (`+910000000001`) that the loader rejects.
-- **Kill switch:** `POST /api/admin/kill` (Bearer `ADMIN_TOKEN`) ends every active call, cancels ringing ones and sets the runtime kill flag until restart. Rehearse it.
+- **Stopping live runs:** Use **Stop all calls** on the hunt page (Vobiz: ends connected and ringing calls through `POST /api/hunts/{hunt_id}/cancel`) or **Stop new calls** (Sarvam: stops further dials; Sarvam cannot end a connected call, so already-connected calls finish on their own). To stop all dialing immediately, press Ctrl+C on the server (or stop the container).
 - Vobiz is prepaid: keep the balance small (the trial has ₹25) and check the console's call logs after every session.
 
 ### nearby-live (ADR-020)
@@ -73,7 +73,7 @@ Real pharmacies near the user are not on the allowlist. `can_dial_nearby` in the
 
 ### Sarvam backend (ADR-021)
 
-With `CALL_BACKEND=sarvam` the same guards (`can_dial` or `can_dial_nearby`) run before every call; only the provider changes. The Sarvam outbounds endpoint appears in exactly one file (`app/telephony/sarvam_va_provider.py`), checked by `tests/integration/test_no_unguarded_dial.py`. `POST /sarvam/webhook` accepts only payloads carrying our HMAC (`APP_SECRET`) and is processed once per `attempt_id`; its body (transcript, numbers) is never logged, and errors from Sarvam are logged with numbers masked to the last 4 digits. Sarvam cannot end a running call, so the kill switch stops new calls but connected Sarvam calls finish on their own.
+With `CALL_BACKEND=sarvam` the same guards (`can_dial` or `can_dial_nearby`) run before every call; only the provider changes. The Sarvam outbounds endpoint appears in exactly one file (`app/telephony/sarvam_va_provider.py`), checked by `tests/integration/test_no_unguarded_dial.py`. `POST /sarvam/webhook` accepts only payloads carrying our HMAC (`APP_SECRET`) and is processed once per `attempt_id`; its body (transcript, numbers) is never logged, and errors from Sarvam are logged with numbers masked to the last 4 digits. Sarvam cannot end a running call, so **Stop new calls** (or Ctrl+C on the server) prevents new dials while already-connected Sarvam calls finish on their own.
 
 ## 5. Consent protocol for real people
 
@@ -115,7 +115,7 @@ For volunteers (team, friends) and for the pre-finale chemist pilot:
 - Tools are the agent's only actions and none can read data, dial, or reveal secrets.
 - Disclosure, early-stop and goodbye lines are fixed text (INV-2).
 - Restricted medicines refused before any call (INV-7).
-- The verifier treats transcripts as untrusted data; evidence quotes must exist verbatim in the transcript.
+- Live calls use deterministic checks on the transcript (read-back affirmation and number matching), with no LLM verifier. Transcripts are treated as untrusted data and evidence quotes must exist verbatim in the transcript.
 - Prompt or tool changes must pass the simulator, including the nosy, advice-seeking and hostile personas.
 
 ## 10. Logging and monitoring
@@ -131,7 +131,7 @@ For volunteers (team, friends) and for the pre-finale chemist pilot:
 
 ## 12. Incident response
 
-1. **Stop:** `POST /api/admin/kill`, set `LIVE_DIAL_ENABLED=false`, redeploy.
+1. **Stop:** Press **Stop new calls** (or **Stop all calls** on Vobiz) in the UI, press Ctrl+C on the server (or stop the container), set `LIVE_DIAL_ENABLED=false`, and redeploy. On the Sarvam backend, already-connected calls cannot be ended remotely and finish on their own.
 2. **Contain:** rotate the Vobiz auth token, the Sarvam key and `APP_SECRET`; check Vobiz call logs for unexpected numbers.
 3. **Notify:** tell any affected volunteer or shop personally and apologize.
 4. **Learn:** write what happened and the fix in `docs/DECISIONS.md`; add a test.
@@ -140,6 +140,6 @@ For volunteers (team, friends) and for the pre-finale chemist pilot:
 
 - [ ] `LIVE_DIAL_ENABLED` true only for the session; back to false after.
 - [ ] Allowlist has only consenting people for this session; consent notes current.
-- [ ] Call window and caps set; kill switch tested once.
+- [ ] Call window and caps set; **Stop all calls** / **Stop new calls** and server Ctrl+C stop rehearsed once.
 - [ ] Vobiz balance small; call logs checked after the session.
 - [ ] Team member watching logs; volunteers know a call is coming.

@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Literal
 from zoneinfo import ZoneInfo
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -90,6 +90,16 @@ class Settings(BaseSettings):
     # Which service places live calls (ADR-021): vobiz (our Pipecat agent) or sarvam (a hosted
     # Sarvam Voice Agent, the "Sau Phone shop caller"; results arrive on POST /sarvam/webhook).
     call_backend: Literal["vobiz", "sarvam"] = "vobiz"
+
+    @field_validator("call_backend", mode="before")
+    @classmethod
+    def _default_blank_call_backend(cls, value: object) -> object:
+        if value is None:
+            return "vobiz"
+        if isinstance(value, str) and not value.strip():
+            return "vobiz"
+        return value
+
     sarvam_va_api_key: str = ""
     sarvam_va_org_id: str = ""
     sarvam_va_workspace_id: str = ""

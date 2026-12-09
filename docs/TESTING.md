@@ -116,7 +116,7 @@ Record every run in `docs/SPIKE_NOTES.md` (date, people, numbers masked, results
 | LT-2 Early stop | 3 phones; vol-01 has it, vol-02 slow, vol-03 says no | start a live hunt from the UI | vol-01 confirmed; vol-02 hears the early-stop line and ends within 5 s; vol-03 `no_stock` |
 | LT-3 Language | 1 phone answering in Telugu, then asking for English | live hunt | agent switches; captions in both scripts |
 | LT-4 Line wait | 1 phone says "hold karo", waits 40 s | live hunt | one acknowledgement, silence, resumes; no idle re-prompt during wait |
-| LT-5 Kill switch | 3 phones ringing or talking | `POST /api/admin/kill` | all end within 5 s; new live hunt refused |
+| LT-5 Stop live run | 3 phones ringing or talking | **Stop all calls** / **Stop new calls**, or Ctrl+C on server | Vobiz calls end within 5 s; on Sarvam no new dials go out (connected calls finish on their own) |
 | LT-6 No answer and busy | 1 phone not answered, 1 rejecting | live hunt | `no_answer` with `no_answer` and `busy` reasons |
 | LT-7 Noise | volunteer in a noisy place (fan, traffic) | P01 script | still correct or `needs_check`, never a wrong green |
 

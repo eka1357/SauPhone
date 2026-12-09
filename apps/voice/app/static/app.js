@@ -612,8 +612,18 @@ function isHybridScenario(scenario) {
   return Boolean(isHybridLive() && scenario && scenario.id === "found");
 }
 
+function renderLead() {
+  if (!ui.lead) return;
+  ui.lead.textContent = app.config.allow_holds
+    ? "Sau Phone phones nearby chemists at the same time, in Hindi, Telugu or English, " +
+      "and tells you who has it, the price, and who will hold it for you."
+    : "Sau Phone phones nearby chemists at the same time, in Hindi, Telugu or English, " +
+      "and tells you who has it and the price.";
+}
+
 function renderConfig() {
   const { mode } = app.config;
+  renderLead();
   if (app.replay) {
     setReplayBanner();
     ui.nearbyBox.hidden = true;
@@ -641,11 +651,6 @@ function renderConfig() {
     ui.modeBadge.title = "Real calls to pharmacies near you, each asked for permission first";
     ui.honesty.classList.add("honesty-live");
     setNearbyBanner(8);
-    if (!app.config.allow_holds) {
-      ui.lead.textContent =
-        "Sau Phone phones nearby chemists at the same time, in Hindi, Telugu or English, " +
-        "and tells you who has it and the price.";
-    }
     ui.utterance.placeholder = utterancePlaceholder();
     ui.clarifyInput.placeholder = "For example: the area or a landmark near you";
     ui.startBtn.textContent = "Yes, find the shops to call";

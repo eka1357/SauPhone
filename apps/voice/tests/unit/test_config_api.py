@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from pydantic import ValidationError
 
 from app.main import create_app
 from app.settings import Settings
@@ -82,3 +83,15 @@ def test_live_mode_refuses_startup_with_missing_keys(tmp_path: Path) -> None:
     )
     with pytest.raises(RuntimeError, match="APP_MODE=live"):
         settings.validate_startup(allowlist_count=0)
+
+
+def test_empty_call_backend_falls_back_to_vobiz(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CALL_BACKEND", "")
+    assert Settings(_env_file=None).call_backend == "vobiz"  # type: ignore[call-arg]
+    monkeypatch.setenv("CALL_BACKEND", "   ")
+    assert Settings(_env_file=None).call_backend == "vobiz"  # type: ignore[call-arg]
+    monkeypatch.setenv("CALL_BACKEND", "sarvam")
+    assert Settings(_env_file=None).call_backend == "sarvam"  # type: ignore[call-arg]
+    monkeypatch.setenv("CALL_BACKEND", "unknown")
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)  # type: ignore[call-arg]
