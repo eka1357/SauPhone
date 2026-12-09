@@ -431,3 +431,120 @@ test("P0-1: ?replay=<id> shows Replay in #modeBadge and #honesty even on a live/
   assert.match(byId.get("honesty").textContent, /^Replay\./);
   assert.equal(byId.get("honesty").classList.contains("honesty-live"), false);
 });
+
+test("P0-2: proof panel shows only server-verified read-back/reply and flags missing price basis", async () => {
+  const { byId, eventSources } = await bootApp({
+    search: "?demo=found&speed=4",
+    config: {
+      mode: "demo",
+      live_available: false,
+      live_reasons: [],
+      hybrid_live: false,
+      nearby_live: false,
+      allow_holds: false,
+      live_mode: "demo",
+      call_backend: "vobiz",
+      demo_scenarios: [FOUND_SAMPLE],
+    },
+    routes: {
+      "/api/intake/parse": PARSE_FOUND,
+      "/api/hunts": {
+        status: 201,
+        body: { hunt_id: "h-p2", view_token: "tok", share_id: "sh-p2", status: "dialing", stream_url: "/api/hunts/h-p2/events?token=tok" },
+      },
+    },
+  });
+
+  const es = eventSources[0];
+  assert.ok(es, "expected EventSource");
+  es.emit("hunt.snapshot", {
+    v: 1,
+    seq: 1,
+    type: "hunt.snapshot",
+    at: "2026-12-09T10:00:00Z",
+    data: {
+      last_seq: 1,
+      hunt: {
+        id: "h-p2",
+        status: "found",
+        mode: "demo",
+        request: FOUND_SAMPLE.request,
+        requested_quantity: 2,
+        held_quantity: 0,
+        winner_call_id: "c-sarvam",
+        started_at: "2026-12-09T10:00:00Z",
+        ended_at: "2026-12-09T10:00:30Z",
+        summary: {
+          best_call_id: "c-sarvam",
+          holds: [],
+          available: ["c-sarvam"],
+          referrals: [],
+          needs_check: ["c-city"],
+          spoken: { text: "Available at Sai, 420 rupees, unit price not confirmed.", display: null, language: "en-IN" },
+        },
+      },
+      calls: [
+        {
+          id: "c-city",
+          seq: 1,
+          worker: "demo",
+          shop: { id: "s1", name: "City Chemist", area: "Ameerpet", address: "Corner", is_demo: true },
+          status: "needs_check",
+          end_reason: "hung_up",
+          language: "hi-IN",
+          line_wait: false,
+          captions: [
+            { caption_id: "k1", speaker: "agent", text: "Is it 420?", language: "en-IN", at: "2026-12-09T10:00:10Z" },
+            { caption_id: "k2", speaker: "shop", text: "Haan hai shayad... kitne...", language: "hi-IN", at: "2026-12-09T10:00:12Z" },
+          ],
+          result: { in_stock: true, price_inr: 420, price_basis: null, quantity_available: 2, unit: "vial", hold_agreed: null },
+          verification: {
+            decision: "needs_check",
+            reasons: ["readback_not_affirmed"],
+            evidence: [{ field: "in_stock", speaker: "shop", quote: "Haan hai shayad... kitne..." }],
+          },
+        },
+        {
+          id: "c-sarvam",
+          seq: 2,
+          worker: "live",
+          shop: { id: "s2", name: "Sai Medicals", area: "Ameerpet", address: "Bus stop", is_demo: false },
+          status: "available",
+          end_reason: "completed",
+          language: "en-IN",
+          line_wait: false,
+          captions: [
+            { caption_id: "k3", speaker: "agent", text: "So 2 vials, 420 rupees. Right?", language: "en-IN", at: "2026-12-09T10:00:20Z" },
+            { caption_id: "k4", speaker: "shop", text: "Yes, correct.", language: "en-IN", at: "2026-12-09T10:00:22Z" },
+          ],
+          result: { in_stock: true, price_inr: 420, price_basis: null, quantity_available: 2, unit: "vial", hold_agreed: false },
+          verification: {
+            decision: "available",
+            reasons: [],
+            evidence: [
+              { field: "in_stock", speaker: "shop", quote: "Yes, correct." },
+              { field: "readback", speaker: "agent", quote: "So 2 vials, 420 rupees. Right?" },
+              { field: "readback_reply", speaker: "shop", quote: "Yes, correct." },
+            ],
+          },
+        },
+      ],
+    },
+  });
+
+  const tiles = byId.get("tiles").querySelectorAll(".tile");
+  const cityProof = tiles[0].querySelector(".proof");
+  assert.ok(cityProof, "expected proof section on City Chemist");
+  assert.match(cityProof.textContent, /No verified reply/);
+  assert.doesNotMatch(cityProof.textContent, /Haan hai shayad/);
+  assert.doesNotMatch(cityProof.textContent, /Is it 420/);
+
+  const saiProof = tiles[1].querySelector(".proof");
+  assert.ok(saiProof);
+  assert.match(saiProof.textContent, /So 2 vials, 420 rupees\. Right\?/);
+  assert.match(saiProof.textContent, /Yes, correct\./);
+  assert.match(saiProof.textContent, /unit price not confirmed/i);
+  assert.doesNotMatch(saiProof.textContent, /each/);
+  assert.doesNotMatch(byId.get("resultFacts").textContent, /each/);
+  assert.match(byId.get("resultFacts").textContent, /unit price not confirmed/i);
+});

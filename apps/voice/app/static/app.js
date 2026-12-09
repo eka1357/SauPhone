@@ -1541,26 +1541,38 @@ const PROOF_STATUSES = new Set(["confirmed", "available", "needs_check"]);
 // Shared replays carry statuses and numbers only, never the words said on a call.
 const NOT_SHARED = "Not shared in replays";
 
-/** The agent's read-back and the shop's answer to it (the next turn, if it is the shop's), as
- * the server's check reads them; verifier quotes only when the captions do not have it. */
+/** Only the server-verified read-back and shop reply pair: from verification.evidence
+ * (`readback` / `readback_reply`), or the server-affirmed final agent/shop turn pair when
+ * `verification.deterministic.readback_affirmed` is true (pinned demo fixtures). Never a
+ * client-side price substring match or unrelated in_stock quote. */
 function proofQuotes(call) {
-  const evidence = (call.verification && call.verification.evidence) || [];
+  const verification = call.verification || {};
+  const evidence = verification.evidence || [];
   const caps = call.captions || [];
-  const result = call.result || {};
-  const cited = (evidence.find((e) => e.speaker === "agent") || {}).quote || "";
-  let index = -1;
-  for (let i = caps.length - 1; i >= 0 && index < 0; i -= 1) {
-    if (caps[i].speaker !== "agent") continue;
-    const text = caps[i].text;
-    if ((cited && text.includes(cited)) || (result.readback_text && text === result.readback_text)) index = i;
+  const readbackItem = evidence.find((e) => e.field === "readback" && e.speaker === "agent");
+  const replyItem = evidence.find((e) => e.field === "readback_reply" && e.speaker === "shop");
+  let readback = readbackItem ? readbackItem.quote : null;
+  let reply = replyItem ? replyItem.quote : null;
+  let replyCaption = null;
+
+  if (readback && reply) {
+    for (let i = caps.length - 1; i >= 0; i -= 1) {
+      if (caps[i].speaker === "shop" && caps[i].text.includes(reply)) {
+        replyCaption = caps[i];
+        break;
+      }
+    }
+  } else if (!readback && !reply && verification.deterministic && verification.deterministic.readback_affirmed) {
+    // Pinned demo fixtures prove readback_affirmed=true server-side without duplicating the pair in evidence.
+    for (let i = caps.length - 1; i >= 1; i -= 1) {
+      if (caps[i].speaker === "shop" && caps[i - 1].speaker === "agent") {
+        readback = caps[i - 1].text;
+        reply = caps[i].text;
+        replyCaption = caps[i];
+        break;
+      }
+    }
   }
-  for (let i = caps.length - 1; i >= 0 && index < 0; i -= 1) {
-    if (caps[i].speaker === "agent" && result.price_inr && caps[i].text.includes(String(result.price_inr))) index = i;
-  }
-  const readback = index >= 0 ? caps[index].text : cited || null;
-  const next = index >= 0 ? caps[index + 1] : null;
-  const replyCaption = next && next.speaker === "shop" ? next : null;
-  const reply = replyCaption ? replyCaption.text : (evidence.find((e) => e.speaker === "shop") || {}).quote || null;
   return { readback, reply, replyCaption };
 }
 
@@ -1574,11 +1586,12 @@ function holdStatus(result) {
 
 function unitPrice(result) {
   if (!result.price_inr) return "No price given";
+  if (result.price_basis === "per_unit") return `${money(result.price_inr)} each`;
   if (result.price_basis === "total") {
     const qty = result.hold_quantity || result.quantity_available;
     return qty ? `${money(Math.round(result.price_inr / qty))} each (${money(result.price_inr)} in total)` : `${money(result.price_inr)} in total`;
   }
-  return `${money(result.price_inr)} each`;
+  return `${money(result.price_inr)} (unit price not confirmed)`;
 }
 
 function clockTime(iso) {
@@ -1605,10 +1618,10 @@ function proofPanel(call) {
       "dl",
       {},
       row("Read back", readback ? h("q", { lang }, readback) : app.replay ? NOT_SHARED : "No read-back was heard"),
-      row("Shop replied", reply ? h("q", { lang }, reply) : app.replay ? NOT_SHARED : "No clear reply"),
+      row("Shop replied", reply ? h("q", { lang }, reply) : app.replay ? NOT_SHARED : "No verified reply"),
       row("Time", clockTime(replyCaption && replyCaption.at) || clockTime(call.ended_at) || "Not known"),
       row("Quantity", qty ? quantityLabel(qty, result.unit) : "Not said"),
-      row("Price per unit", unitPrice(result)),
+      row(result.price_basis === "per_unit" ? "Price per unit" : "Price", unitPrice(result)),
       row("Hold", holdStatus(result)),
     ),
   );
@@ -1689,7 +1702,7 @@ function telLink(e164) {
 function basis(result) {
   if (result.price_basis === "per_unit") return "each";
   if (result.price_basis === "total") return "in total";
-  return "";
+  return "(unit price not confirmed)";
 }
 
 /** "at \u20B9420 each", or nothing when the shop gave no price. */

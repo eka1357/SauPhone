@@ -154,14 +154,18 @@ def test_sarvam_backend_tiles_say_call_submitted_then_result_received() -> None:
 
 
 def test_each_result_shows_what_the_shop_confirmed() -> None:
-    """Read-back, shop reply, time, quantity, per-unit price and hold, as text (no innerHTML)."""
+    """Read-back, shop reply, time, quantity, price and hold, using server-verified quotes only."""
     script = read("app.js")
     panel = script.split("function proofPanel(call) {", 1)[1].split("\n}\n", 1)[0]
+    quotes = script.split("function proofQuotes(call) {", 1)[1].split("\n}\n", 1)[0]
     assert '"What the shop confirmed"' in panel
     for label in ('"Read back"', '"Shop replied"', '"Time"', '"Quantity"', '"Price per unit"',
                   '"Hold"'):  # fmt: skip
         assert label in panel, label
     assert 'h("q", { lang }, readback)' in panel and 'h("q", { lang }, reply)' in panel
+    assert '"No verified reply"' in panel
+    assert 'e.field === "readback"' in quotes and 'e.field === "readback_reply"' in quotes
+    assert "String(result.price_inr)" not in quotes  # never match a price substring client-side
     assert '"English translation"' in panel  # Sarvam transcripts are the provider's English
     assert "fill(view.foot, ...footLines(call, winner), proofPanel(call))" in script
     assert 'PROOF_STATUSES = new Set(["confirmed", "available", "needs_check"])' in script
@@ -169,6 +173,7 @@ def test_each_result_shows_what_the_shop_confirmed() -> None:
     assert "Needs a check before you rely on it" in script
     assert "English translation of the call" in read("index.html")
     assert "${money(result.price_inr)} each" in script
+    assert "(unit price not confirmed)" in script
 
 
 def test_nearby_page_confirms_the_shop_list_before_any_call() -> None:

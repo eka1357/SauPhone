@@ -295,7 +295,12 @@ class Renderer:
                 "held_until": held,
             }
 
-        return self.spoken("user", "found", lang, variables)
+        key = (
+            "found_unconfirmed"
+            if result.get("price_inr") and not result.get("price_basis")
+            else "found"
+        )
+        return self.spoken("user", key, lang, variables)
 
     def partial_suffix(self, remaining: int, lang: str) -> str:
         return fill_template(
@@ -315,11 +320,16 @@ class Renderer:
     def available_reserve(
         self, shop: Mapping[str, Any], result: Mapping[str, Any], lang: str
     ) -> dict[str, Any]:
-        """nearby-live, holds off: "Available at <shop>, <price> each. Call the shop to reserve"."""
+        """nearby-live, holds off: never claim 'each' when price_basis is missing."""
         price = result.get("price_inr", "")
-        return self.spoken(
-            "user", "available_reserve", lang, lambda _v: {"shop": shop["name"], "price": price}
-        )
+        basis = result.get("price_basis")
+        if basis == "per_unit":
+            key = "available_reserve"
+        elif basis == "total":
+            key = "available_reserve_total"
+        else:
+            key = "available_reserve_unconfirmed"
+        return self.spoken("user", key, lang, lambda _v: {"shop": shop["name"], "price": price})
 
     def not_found(self, shops_called: int, referral: str | None, lang: str) -> dict[str, Any]:
         def variables(variant: str) -> dict[str, Any]:

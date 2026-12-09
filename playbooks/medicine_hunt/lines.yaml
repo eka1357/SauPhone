@@ -124,6 +124,12 @@ user:
     te-IN: "దొరికింది. {shop}, {landmark}, {quantity_words} {unit}, ఒక్కొక్కటి {price} రూపాయలు, {held_until} వరకు మీ పేరు మీద ఉంచారు."
     en-IN: "Found it. {shop}, {landmark}, {quantity_words} {unit}, {price} rupees each, held in your name until {held_until}."
     kn-IN: "ಸಿಕ್ಕಿತು. {shop}, {landmark}, {quantity_words} {unit}, ಒಂದಕ್ಕೆ {price} ರೂಪಾಯಿ, {held_until} ವರೆಗೆ ನಿಮ್ಮ ಹೆಸರಲ್ಲಿ ಇಟ್ಟಿದ್ದಾರೆ."
+  found_unconfirmed:
+    hi-IN: "मिल गया। {shop}, {landmark}, {quantity_words} {unit}, {price} रुपये, एक यूनिट की क़ीमत कन्फ़र्म नहीं है, {held_until} तक आपके नाम पे।"
+    hi-Latn: "Mil gaya. {shop}, {landmark}, {quantity_words} {unit}, {price} rupaye, unit price not confirmed, {held_until} tak aapke naam pe."
+    te-IN: "దొరికింది. {shop}, {landmark}, {quantity_words} {unit}, {price} రూపాయలు, ఒక్కో యూనిట్ ధర నిర్ధారించలేదు, {held_until} వరకు మీ పేరు మీద ఉంచారు."
+    en-IN: "Found it. {shop}, {landmark}, {quantity_words} {unit}, {price} rupees, unit price not confirmed, held in your name until {held_until}."
+    kn-IN: "ಸಿಕ್ಕಿತು. {shop}, {landmark}, {quantity_words} {unit}, {price} ರೂಪಾಯಿ, ಪ್ರತಿ ಯೂನಿಟ್ ಬೆಲೆ ಖಚಿತವಾಗಿಲ್ಲ, {held_until} ವರೆಗೆ ನಿಮ್ಮ ಹೆಸರಲ್ಲಿ ಇಟ್ಟಿದ್ದಾರೆ."
   found_partial_suffix:
     hi-IN: "बाक़ी {remaining} के लिए और दुकानें देखी जा रही हैं।"
     hi-Latn: "Baaki {remaining} ke liye aur dukaanein dekhi ja rahi hain."
@@ -150,6 +156,18 @@ user:
     te-IN: "{shop} దగ్గర ఉంది, ఒక్కొక్కటి {price} రూపాయలు. ఉంచమని చెప్పడానికి షాపుకు ఫోన్ చేయండి."
     en-IN: "Available at {shop}, {price} rupees each. Call the shop to reserve."
     kn-IN: "{shop} ಹತ್ರ ಇದೆ, ಒಂದಕ್ಕೆ {price} ರೂಪಾಯಿ. ಇಟ್ಟುಕೊಳ್ಳೋಕೆ ಅಂಗಡಿಗೆ ಫೋನ್ ಮಾಡಿ."
+  available_reserve_total:
+    hi-IN: "{shop} के पास है, कुल {price} रुपये। रखवाने के लिए दुकान को फ़ोन कीजिए।"
+    hi-Latn: "{shop} ke paas hai, kul {price} rupaye. Rakhwane ke liye dukaan ko phone kijiye."
+    te-IN: "{shop} దగ్గర ఉంది, మొత్తం {price} రూపాయలు. ఉంచమని చెప్పడానికి షాపుకు ఫోన్ చేయండి."
+    en-IN: "Available at {shop}, {price} rupees in total. Call the shop to reserve."
+    kn-IN: "{shop} ಹತ್ರ ಇದೆ, ಒಟ್ಟು {price} ರೂಪಾಯಿ. ಇಟ್ಟುಕೊಳ್ಳೋಕೆ ಅಂಗಡಿಗೆ ಫೋನ್ ಮಾಡಿ."
+  available_reserve_unconfirmed:
+    hi-IN: "{shop} के पास है, {price} रुपये, एक यूनिट की क़ीमत कन्फ़र्म नहीं है। रखवाने के लिए दुकान को फ़ोन कीजिए।"
+    hi-Latn: "{shop} ke paas hai, {price} rupaye, unit price not confirmed. Rakhwane ke liye dukaan ko phone kijiye."
+    te-IN: "{shop} దగ్గర ఉంది, {price} రూపాయలు, ఒక్కో యూనిట్ ధర నిర్ధారించలేదు. ఉంచమని చెప్పడానికి షాపుకు ఫోన్ చేయండి."
+    en-IN: "Available at {shop}, {price} rupees, unit price not confirmed. Call the shop to reserve."
+    kn-IN: "{shop} ಹತ್ರ ಇದೆ, {price} ರೂಪಾಯಿ, ಪ್ರತಿ ಯೂನಿಟ್ ಬೆಲೆ ಖಚಿತವಾಗಿಲ್ಲ. ಇಟ್ಟುಕೊಳ್ಳೋಕೆ ಅಂಗಡಿಗೆ ಫೋನ್ ಮಾಡಿ."
   not_found:
     hi-IN: "{n} दुकानों में नहीं मिला। {referral_sentence} अगली {n} दुकानों को कॉल करूँ?"
     hi-Latn: "{n} dukaanon mein nahi mila. {referral_sentence} Agli {n} dukaanon ko call karoon?"

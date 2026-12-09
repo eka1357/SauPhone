@@ -120,3 +120,56 @@ def test_the_hybrid_hunt_uses_transcript_evidence() -> None:
 
     source = inspect.getsource(hunts.build_hybrid_run)
     assert "use_transcript_evidence=True" in source
+
+
+def test_transcript_evidence_returns_server_matched_readback_pair() -> None:
+    """P0-2: transcript_evidence returns both readback (agent) and readback_reply (shop),
+    and returns None when no read-back was spoken (City Chemist case)."""
+    captions = _captions(("shop", "Yes, correct."))
+    proof = transcript_evidence(_record(), captions)
+    assert proof is not None
+    fields = {(item["field"], item["speaker"]): item["quote"] for item in proof["evidence"]}
+    assert fields[("readback", "agent")] == READBACK
+    assert fields[("readback_reply", "shop")] == "Yes, correct."
+
+    # City Chemist case: no read-back was spoken, only an early uncertain shop turn.
+    city_captions = [
+        {"speaker": "agent", "text": "Do you have Rabies immunoglobulin?"},
+        {"speaker": "shop", "text": "Haan hai shayad... kitne..."},
+    ]
+    city_record = {"in_stock": "yes", "hold_agreed": "unknown", "readback_confirmed": False}
+    assert transcript_evidence(city_record, city_captions) is None
+
+
+def test_spoken_price_says_unit_price_not_confirmed_when_basis_missing() -> None:
+    """P0-2: Sarvam omits price_basis; never speak 'each' unless price_basis is 'per_unit'."""
+    from app.core.playbook import load_playbook
+    from app.core.render import Renderer
+    from app.settings import REPO_ROOT
+
+    renderer = Renderer(load_playbook(REPO_ROOT / "playbooks").lines)
+    shop = {"name": "Sai Medicals", "address": "Ameerpet"}
+    per_unit = renderer.available_reserve(
+        shop, {"price_inr": 420, "price_basis": "per_unit"}, "en-IN"
+    )
+    assert "420 rupees each" in per_unit["text"]
+
+    missing_basis = renderer.available_reserve(
+        shop, {"price_inr": 420, "price_basis": None}, "en-IN"
+    )
+    assert "each" not in missing_basis["text"].lower()
+    assert "unit price not confirmed" in missing_basis["text"].lower()
+
+    missing_hi = renderer.available_reserve(shop, {"price_inr": 420}, "hi-IN")
+    assert "रुपये एक" not in missing_hi["text"]
+    assert "unit price not confirmed" in (missing_hi["display"] or "").lower()
+
+    req = {"needed_by": {"text": "tomorrow 9 am"}}
+    found_missing = renderer.found(
+        req,
+        shop,
+        {"hold_quantity": 2, "unit": "vial", "price_inr": 420, "price_basis": None},
+        "en-IN",
+    )
+    assert "each" not in found_missing["text"].lower()
+    assert "unit price not confirmed" in found_missing["text"].lower()

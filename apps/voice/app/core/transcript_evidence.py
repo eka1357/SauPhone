@@ -42,5 +42,6 @@ def transcript_evidence(
         "evidence": [
             {"field": "in_stock", "speaker": "shop", "quote": reply.strip()[:_MAX_QUOTE]},
             {"field": "readback", "speaker": "agent", "quote": readback.strip()[:_MAX_QUOTE]},
+            {"field": "readback_reply", "speaker": "shop", "quote": reply.strip()[:_MAX_QUOTE]},
         ],
     }
