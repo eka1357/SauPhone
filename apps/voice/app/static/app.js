@@ -2210,9 +2210,6 @@ function resultExtra(state) {
       lines.push(h("p", {}, h("b", {}, `${call.shop.name} offered ${substitute}. `), "Ask your doctor before using any substitute."));
     }
   }
-  if (hunt.status === "exhausted" && summary.spoken && !isNearbyLive()) {
-    lines.push(h("p", {}, "This demo does not call a second batch of shops."));
-  }
   if (notify && notify.status === "sent") {
     lines.push(h("p", {}, "Report sent to this browser."));
   }

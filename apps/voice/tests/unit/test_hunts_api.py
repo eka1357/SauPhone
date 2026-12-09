@@ -160,7 +160,9 @@ async def test_scenario_is_inferred_from_the_requested_medicine(client: AsyncCli
     assert events[0]["data"]["hunt"]["scenario"] == "not_found"
     final = [e for e in events if e["type"] == "hunt.updated"][-1]
     assert final["data"]["status"] == "exhausted"
-    assert "nahi mila" in final["data"]["summary"]["spoken"]["display"]
+    display = final["data"]["summary"]["spoken"]["display"]
+    assert "stock ki pushti nahi mili" in display
+    assert "nahi mila" not in display
 
 
 async def test_unknown_scenario_and_medicine_are_bad_requests(client: AsyncClient) -> None:

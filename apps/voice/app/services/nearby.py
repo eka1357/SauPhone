@@ -261,6 +261,7 @@ def build_nearby_run(
     view_token_hash: str = "",
     share_id: str = "",
     client_ip_hash: str = "",
+    can_call_more: bool = False,
 ) -> tuple[HuntRun, HuntOrchestrator, list[CallWorker]]:
     """One live call per shop, every one of them asking consent first."""
     language = call_language(settings, location.language)
@@ -286,6 +287,7 @@ def build_nearby_run(
         stop_on_available=not holds,
         use_transcript_evidence=True,
         reserve_summary=not holds,
+        can_call_more=can_call_more,
     )
     workers: list[CallWorker] = []
     for index, shop in enumerate(shops, start=1):

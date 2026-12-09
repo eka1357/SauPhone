@@ -3757,9 +3757,9 @@
        "ID0006"
       ],
       "spoken": {
-       "text": "8 दुकानों में नहीं मिला। एक दुकान ने Gandhi Medical Hall बताया। अगली 8 दुकानों को कॉल करूँ?",
+       "text": "8 दुकानों से स्टॉक की पुष्टि नहीं मिली। 5 में स्टॉक नहीं, 2 ने फ़ोन नहीं उठाया, 1 की जाँच ज़रूरी। एक दुकान ने Gandhi Medical Hall बताया।",
        "language": "hi-IN",
-       "display": "8 dukaanon mein nahi mila. Ek dukaan ne Gandhi Medical Hall bataya. Agli 8 dukaanon ko call karoon?"
+       "display": "8 dukaanon se stock ki pushti nahi mili. 5 mein stock nahi, 2 ne phone nahi uthaya, 1 ki jaanch zaroori. Ek dukaan ne Gandhi Medical Hall bataya."
       }
      }
     }
@@ -3774,9 +3774,9 @@
      "channel": "browser",
      "status": "sent",
      "message": {
-      "text": "8 दुकानों में नहीं मिला। एक दुकान ने Gandhi Medical Hall बताया। अगली 8 दुकानों को कॉल करूँ?",
+      "text": "8 दुकानों से स्टॉक की पुष्टि नहीं मिली। 5 में स्टॉक नहीं, 2 ने फ़ोन नहीं उठाया, 1 की जाँच ज़रूरी। एक दुकान ने Gandhi Medical Hall बताया।",
       "language": "hi-IN",
-      "display": "8 dukaanon mein nahi mila. Ek dukaan ne Gandhi Medical Hall bataya. Agli 8 dukaanon ko call karoon?"
+      "display": "8 dukaanon se stock ki pushti nahi mili. 5 mein stock nahi, 2 ne phone nahi uthaya, 1 ki jaanch zaroori. Ek dukaan ne Gandhi Medical Hall bataya."
      }
     }
    },
@@ -3831,9 +3831,9 @@
         "ID0006"
        ],
        "spoken": {
-        "text": "8 दुकानों में नहीं मिला। एक दुकान ने Gandhi Medical Hall बताया। अगली 8 दुकानों को कॉल करूँ?",
+        "text": "8 दुकानों से स्टॉक की पुष्टि नहीं मिली। 5 में स्टॉक नहीं, 2 ने फ़ोन नहीं उठाया, 1 की जाँच ज़रूरी। एक दुकान ने Gandhi Medical Hall बताया।",
         "language": "hi-IN",
-        "display": "8 dukaanon mein nahi mila. Ek dukaan ne Gandhi Medical Hall bataya. Agli 8 dukaanon ko call karoon?"
+        "display": "8 dukaanon se stock ki pushti nahi mili. 5 mein stock nahi, 2 ne phone nahi uthaya, 1 ki jaanch zaroori. Ek dukaan ne Gandhi Medical Hall bataya."
        }
       }
      },

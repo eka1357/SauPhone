@@ -25,6 +25,7 @@ from app.core.states import (
     CALL_FAILED,
     CALL_NEEDS_CHECK,
     CALL_NO_ANSWER,
+    CALL_NO_STOCK,
     CALL_QUEUED,
     CALL_RINGING,
     CALL_STOPPED,
@@ -56,6 +57,35 @@ def reported_quantity(result: Mapping[str, Any] | None) -> int:
     return 1
 
 
+def _not_found_counts(calls: Sequence[CallState]) -> dict[str, int]:
+    counts: dict[str, int] = {
+        "no_stock": 0,
+        "no_answer": 0,
+        "needs_check": 0,
+        "declined": 0,
+        "no_consent": 0,
+        "automated": 0,
+        "failed": 0,
+    }
+    for call in calls:
+        if call.status == CALL_NO_STOCK:
+            counts["no_stock"] += 1
+        elif call.status == CALL_NEEDS_CHECK:
+            counts["needs_check"] += 1
+        elif call.status == CALL_FAILED:
+            counts["failed"] += 1
+        elif call.status == CALL_NO_ANSWER:
+            if call.end_reason == "declined":
+                counts["declined"] += 1
+            elif call.end_reason == "no_consent":
+                counts["no_consent"] += 1
+            elif call.end_reason == "automated_line":
+                counts["automated"] += 1
+            else:
+                counts["no_answer"] += 1
+    return counts
+
+
 class HuntOrchestrator:
     """Runs one hunt: dial plan, call events, verification, early stop, summary."""
 
@@ -70,6 +100,7 @@ class HuntOrchestrator:
         stop_on_available: bool = False,
         use_transcript_evidence: bool = False,
         reserve_summary: bool = False,
+        can_call_more: bool = False,
     ) -> None:
         self._run = run
         self._clock = clock
@@ -83,6 +114,7 @@ class HuntOrchestrator:
         self._stop_on_available = stop_on_available
         self._use_transcript_evidence = use_transcript_evidence
         self._reserve_summary = reserve_summary
+        self._can_call_more = can_call_more
 
     # -- lifecycle -------------------------------------------------------------------------
 
@@ -396,7 +428,13 @@ class HuntOrchestrator:
                 spoken["display"] = None
         else:
             referral = referrals[0]["name"] if referrals else None
-            spoken = self._renderer.not_found(len(run.calls), referral, language)
+            spoken = self._renderer.not_found(
+                len(run.calls),
+                referral,
+                language,
+                counts=_not_found_counts(run.calls),
+                can_call_more=self._can_call_more,
+            )
 
         return {
             "best_call_id": best.id if best else None,

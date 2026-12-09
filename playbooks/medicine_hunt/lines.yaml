@@ -169,11 +169,17 @@ user:
     en-IN: "Available at {shop}, {price} rupees, unit price not confirmed. Call the shop to reserve."
     kn-IN: "{shop} ಹತ್ರ ಇದೆ, {price} ರೂಪಾಯಿ, ಪ್ರತಿ ಯೂನಿಟ್ ಬೆಲೆ ಖಚಿತವಾಗಿಲ್ಲ. ಇಟ್ಟುಕೊಳ್ಳೋಕೆ ಅಂಗಡಿಗೆ ಫೋನ್ ಮಾಡಿ."
   not_found:
-    hi-IN: "{n} दुकानों में नहीं मिला। {referral_sentence} अगली {n} दुकानों को कॉल करूँ?"
-    hi-Latn: "{n} dukaanon mein nahi mila. {referral_sentence} Agli {n} dukaanon ko call karoon?"
-    te-IN: "{n} షాపుల్లో దొరకలేదు. {referral_sentence} ఇంకో {n} షాపులకు కాల్ చేయాలా?"
-    en-IN: "Not found in {n} shops. {referral_sentence} Shall I call the next {n}?"
-    kn-IN: "{n} ಅಂಗಡಿಗಳಲ್ಲಿ ಸಿಗಲಿಲ್ಲ. {referral_sentence} ಇನ್ನೂ {n} ಅಂಗಡಿಗಳಿಗೆ ಕಾಲ್ ಮಾಡ್ಲಾ?"
+    hi-IN: "{n} दुकानों से स्टॉक की पुष्टि नहीं मिली। {counts_sentence} {referral_sentence} {next_batch_sentence}"
+    hi-Latn: "{n} dukaanon se stock ki pushti nahi mili. {counts_sentence} {referral_sentence} {next_batch_sentence}"
+    te-IN: "{n} షాపులలో స్టాక్ నిర్ధారణ కాలేదు. {counts_sentence} {referral_sentence} {next_batch_sentence}"
+    en-IN: "Stock was not confirmed at {n} shops. {counts_sentence} {referral_sentence} {next_batch_sentence}"
+    kn-IN: "{n} ಅಂಗಡಿಗಳಿಂದ ಸ್ಟಾಕ್ ಖಚಿತವಾಗಿಲ್ಲ. {counts_sentence} {referral_sentence} {next_batch_sentence}"
+  not_found_next_batch:
+    hi-IN: "अगली दुकानों को कॉल करूँ?"
+    hi-Latn: "Agli dukaanon ko call karoon?"
+    te-IN: "ఇంకో షాపులకు కాల్ చేయాలా?"
+    en-IN: "Shall I call more shops nearby?"
+    kn-IN: "ಇನ್ನೂ ಹತ್ತಿರದ ಅಂಗಡಿಗಳಿಗೆ ಕಾಲ್ ಮಾಡ್ಲಾ?"
   referral_sentence:
     hi-IN: "एक दुकान ने {referral_name} बताया।"
     hi-Latn: "Ek dukaan ne {referral_name} bataya."
@@ -298,3 +304,47 @@ forms:
   powder: { hi-IN: "पाउडर", hi-Latn: "powder", te-IN: "పౌడర్", en-IN: "powder", kn-IN: "ಪೌಡರ್" }
   lotion: { hi-IN: "लोशन", hi-Latn: "lotion", te-IN: "లోషన్", en-IN: "lotion", kn-IN: "ಲೋಷನ್" }
   inhaler: { hi-IN: "इनहेलर", hi-Latn: "inhaler", te-IN: "ఇన్హేలర్", en-IN: "inhaler", kn-IN: "ಇನ್ಹೇಲರ್" }
+
+not_found_counts:
+  no_stock:
+    hi-IN: "{k} में स्टॉक नहीं"
+    hi-Latn: "{k} mein stock nahi"
+    te-IN: "{k} లో స్టాక్ లేదు"
+    en-IN: "{k} no stock"
+    kn-IN: "{k} ರಲ್ಲಿ ಸ್ಟಾಕ್ ಇಲ್ಲ"
+  no_answer:
+    hi-IN: "{k} ने फ़ोन नहीं उठाया"
+    hi-Latn: "{k} ne phone nahi uthaya"
+    te-IN: "{k} ఫోన్ ఎత్తలేదు"
+    en-IN: "{k} no answer"
+    kn-IN: "{k} ಫೋನ್ ಎತ್ತಲಿಲ್ಲ"
+  needs_check:
+    hi-IN: "{k} की जाँच ज़रूरी"
+    hi-Latn: "{k} ki jaanch zaroori"
+    te-IN: "{k} తనిఖీ అవసరం"
+    en-IN: "{k} needs check"
+    kn-IN: "{k} ಪರಿಶೀಲನೆ ಬೇಕು"
+  declined:
+    hi-IN: "{k} ने मना किया"
+    hi-Latn: "{k} ne mana kiya"
+    te-IN: "{k} నిరాకరించాయి"
+    en-IN: "{k} declined"
+    kn-IN: "{k} ನಿರಾಕರಿಸಿದವು"
+  no_consent:
+    hi-IN: "{k} से अनुमति नहीं मिली"
+    hi-Latn: "{k} se anumati nahi mili"
+    te-IN: "{k} అనుమతి ఇవ్వలేదు"
+    en-IN: "{k} no consent"
+    kn-IN: "{k} ಅನುಮತಿ ಸಿಗಲಿಲ್ಲ"
+  automated:
+    hi-IN: "{k} ऑटोमेटेड लाइन"
+    hi-Latn: "{k} automated line"
+    te-IN: "{k} ఆటోమేటెడ్ లైన్"
+    en-IN: "{k} automated line"
+    kn-IN: "{k} ಆಟೋಮೇಟೆಡ್ ಲೈನ್"
+  failed:
+    hi-IN: "{k} कॉल नहीं लगी"
+    hi-Latn: "{k} call nahi lagi"
+    te-IN: "{k} కాల్ కలవలేదు"
+    en-IN: "{k} could not connect"
+    kn-IN: "{k} ಕಾಲ್ ಆಗಲಿಲ್ಲ"

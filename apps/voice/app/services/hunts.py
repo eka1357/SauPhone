@@ -86,6 +86,7 @@ class _NearbyPlan:
     shops: tuple[NearbyShop, ...]
     basis: Literal["gps", "area"]
     created: float
+    has_more: bool = False
 
 
 def _script_ends_in_stock(scripted: Mapping[str, Any]) -> bool:
@@ -560,8 +561,11 @@ class HuntManager:
         if self.nearby_dialer.store.hunts_today() >= self._settings.nearby_max_hunts_per_day:
             picked = []  # the hunt would be refused: do not offer a list that cannot be called
         if picked:
+            has_more = len(pick_shops(found.shops, self.nearby_dialer, limit=limit + 1)) > len(
+                picked
+            )
             plan_id = self._store_plan(
-                _NearbyPlan(found.location, tuple(picked), basis, time.monotonic())
+                _NearbyPlan(found.location, tuple(picked), basis, time.monotonic(), has_more)
             )
         else:
             unavailable = unavailable_reason(
@@ -703,6 +707,8 @@ class HuntManager:
             view_token_hash=_digest(token),
             share_id=share_id,
             client_ip_hash=_digest(client_ip),
+            can_call_more=plan.has_more
+            and dialer.store.hunts_today() < settings.nearby_max_hunts_per_day,
         )
         self._store(_Entry(run, orchestrator))
         self._shares[share_id] = run.id

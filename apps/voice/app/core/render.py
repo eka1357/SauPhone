@@ -331,18 +331,62 @@ class Renderer:
             key = "available_reserve_unconfirmed"
         return self.spoken("user", key, lang, lambda _v: {"shop": shop["name"], "price": price})
 
-    def not_found(self, shops_called: int, referral: str | None, lang: str) -> dict[str, Any]:
+    def _not_found_counts_sentence(self, counts: Mapping[str, int] | None, variant: str) -> str:
+        if not counts:
+            return ""
+        order = (
+            "no_stock",
+            "no_answer",
+            "needs_check",
+            "declined",
+            "no_consent",
+            "automated",
+            "failed",
+        )
+        parts: list[str] = []
+        table = self._lines.get("not_found_counts", {})
+        for key in order:
+            value = int(counts.get(key) or 0)
+            if value <= 0:
+                continue
+            entry = table.get(key, {})
+            template = str(entry.get(variant) or entry.get("en-IN") or "")
+            if template:
+                parts.append(fill_template(template, {"k": value}))
+        if not parts:
+            return ""
+        end = "।" if variant == "hi-IN" else "."
+        return ", ".join(parts) + end
+
+    def not_found(
+        self,
+        shops_called: int,
+        referral: str | None,
+        lang: str,
+        *,
+        counts: Mapping[str, int] | None = None,
+        can_call_more: bool = False,
+    ) -> dict[str, Any]:
         def variables(variant: str) -> dict[str, Any]:
-            sentence = ""
+            counts_sentence = self._not_found_counts_sentence(counts, variant)
+            referral_sentence = ""
             if referral:
-                sentence = fill_template(
+                referral_sentence = fill_template(
                     self.template("user", "referral_sentence", variant),
                     {"referral_name": referral},
                 )
-            return {"n": shops_called, "referral_sentence": sentence}
+            next_batch_sentence = (
+                self.template("user", "not_found_next_batch", variant) if can_call_more else ""
+            )
+            return {
+                "n": shops_called,
+                "counts_sentence": counts_sentence,
+                "referral_sentence": referral_sentence,
+                "next_batch_sentence": next_batch_sentence,
+            }
 
         spoken = self.spoken("user", "not_found", lang, variables)
-        # Collapse the double space left behind when there is no referral sentence.
+        # Collapse extra spaces left behind when optional sentences are empty.
         spoken["text"] = " ".join(spoken["text"].split())
         if spoken["display"]:
             spoken["display"] = " ".join(spoken["display"].split())

@@ -92,3 +92,39 @@ def test_ask_name_lines_work_without_assuming_holds() -> None:
     assert hi["text"] == "दुकान वाले को आपका कौन सा नाम बताऊँ? पहला नाम काफ़ी है।"
     assert hi["display"] == "Dukaan wale ko aapka kaun sa naam bataaun? Pehla naam kaafi hai."
     assert te["text"] == "షాపు వాళ్లకు మీ పేరు ఏమని చెప్పాలి? ఇంటిపేరు అవసరం లేదు."
+
+
+def test_not_found_summary_is_honest_with_real_counts_and_drops_next_batch_when_unavailable() -> (
+    None
+):
+    """A2: never claim shops don't have stock when they did not answer; drop next-batch ask."""
+    renderer = Renderer(yaml.safe_load(Path(LINES_PATH).read_text(encoding="utf-8")))
+    counts = {"no_stock": 2, "no_answer": 5, "needs_check": 1}
+
+    hi = renderer.not_found(8, "Gandhi Medical Hall", "hi-IN", counts=counts, can_call_more=False)
+    assert "8 दुकानों से स्टॉक की पुष्टि नहीं मिली" in hi["text"]
+    assert "नहीं मिला" not in hi["text"]
+    assert "2 में स्टॉक नहीं" in hi["text"]
+    assert "5 ने फ़ोन नहीं उठाया" in hi["text"]
+    assert "1 की जाँच ज़रूरी" in hi["text"]
+    assert "अगली" not in hi["text"]
+    assert hi["display"] is not None
+    assert "nahi mila" not in hi["display"]
+    assert "2 mein stock nahi" in hi["display"]
+    assert "5 ne phone nahi uthaya" in hi["display"]
+    assert "Agli" not in hi["display"]
+
+    en = renderer.not_found(8, "Gandhi Medical Hall", "en-IN", counts=counts, can_call_more=False)
+    assert "Stock was not confirmed at 8 shops." in en["text"]
+    assert "Not found in" not in en["text"]
+    assert "2 no stock, 5 no answer, 1 needs check." in en["text"]
+    assert "Shall I call" not in en["text"]
+
+    te = renderer.not_found(8, None, "te-IN", counts={"no_answer": 3, "declined": 2})
+    assert "8 షాపులలో స్టాక్ నిర్ధారణ కాలేదు." in te["text"]
+    assert "దొరకలేదు" not in te["text"]
+    assert "3 ఫోన్ ఎత్తలేదు, 2 నిరాకరించాయి." in te["text"]
+    assert "ఇంకో" not in te["text"]
+
+    with_more = renderer.not_found(8, None, "en-IN", counts=counts, can_call_more=True)
+    assert "Shall I call more shops nearby?" in with_more["text"]
