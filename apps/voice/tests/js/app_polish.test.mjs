@@ -1182,3 +1182,169 @@ test("A6: home subtitle omits 'who will hold it for you' when holds are off", as
   });
   assert.match(on.byId.get("lead").textContent, /who will hold it for you\./);
 });
+
+test("A4: evidence panel shows English gloss under Hindi and Telugu read-back and reply quotes", async () => {
+  const { byId, eventSources } = await bootApp({
+    search: "?demo=found&speed=4",
+    config: {
+      mode: "demo",
+      live_available: false,
+      live_reasons: [],
+      hybrid_live: false,
+      nearby_live: false,
+      allow_holds: true,
+      live_mode: "demo",
+      call_backend: "vobiz",
+      demo_scenarios: [FOUND_SAMPLE],
+    },
+    routes: {
+      "/api/intake/parse": PARSE_FOUND,
+      "/api/hunts": {
+        status: 201,
+        body: { hunt_id: "h-a4", view_token: "tok", share_id: "sh-a4", status: "dialing", stream_url: "/api/hunts/h-a4/events?token=tok" },
+      },
+    },
+  });
+
+  eventSources[0].emit("hunt.snapshot", {
+    v: 1,
+    seq: 1,
+    type: "hunt.snapshot",
+    at: "2026-12-09T10:00:25.000Z",
+    data: {
+      last_seq: 1,
+      hunt: {
+        id: "h-a4",
+        status: "found",
+        mode: "demo",
+        request: FOUND_SAMPLE.request,
+        requested_quantity: 2,
+        held_quantity: 2,
+        winner_call_id: "c-hi",
+        started_at: "2026-12-09T10:00:00.000Z",
+        ended_at: "2026-12-09T10:00:25.000Z",
+        summary: { best_call_id: "c-hi", holds: ["c-hi"], available: [], referrals: [], needs_check: [], spoken: null },
+      },
+      calls: [
+        {
+          id: "c-hi",
+          seq: 1,
+          worker: "demo",
+          shop: { id: "s1", name: "Sai Medicals", area: "Ameerpet", address: "Shop 4", is_demo: true },
+          status: "confirmed",
+          end_reason: "completed",
+          language: "hi-IN",
+          line_wait: false,
+          ended_at: "2026-12-09T10:00:25.000Z",
+          captions: [
+            {
+              caption_id: "cap1",
+              speaker: "agent",
+              language: "hi-IN",
+              text: "Cisplatin 50 mg, दो वायल, 420 रुपये एक। सही है?",
+              text_en: "Cisplatin 50 mg, two vials, 420 rupees each. Is that right?",
+              at: "2026-12-09T10:00:20.000Z",
+            },
+            {
+              caption_id: "cap2",
+              speaker: "shop",
+              language: "hi-IN",
+              text: "हाँ जी, बिल्कुल सही।",
+              text_en: "Yes, exactly right.",
+              at: "2026-12-09T10:00:23.000Z",
+            },
+          ],
+          result: { in_stock: true, quantity_available: 2, unit: "vial", price_inr: 420, price_basis: "per_unit", hold_agreed: true, hold_quantity: 2 },
+          verification: {
+            decision: "confirmed",
+            reasons: [],
+            deterministic: { readback_affirmed: true },
+            evidence: [
+              { field: "readback", speaker: "agent", quote: "Cisplatin 50 mg, दो वायल, 420 रुपये एक। सही है?" },
+              { field: "readback_reply", speaker: "shop", quote: "हाँ जी, बिल्कुल सही।" },
+            ],
+          },
+        },
+        {
+          id: "c-te",
+          seq: 2,
+          worker: "demo",
+          shop: { id: "s2", name: "Sri Balaji Pharmacy", area: "Ameerpet", address: "Main Rd", is_demo: true },
+          status: "available",
+          end_reason: "completed",
+          language: "te-IN",
+          line_wait: false,
+          ended_at: "2026-12-09T10:00:24.000Z",
+          captions: [
+            {
+              caption_id: "t1",
+              speaker: "agent",
+              language: "te-IN",
+              text: "రెండు వయల్స్, 420 రూపాయలు. సరైనదేనా?",
+              text_en: "Two vials, 420 rupees. Is that right?",
+              at: "2026-12-09T10:00:21.000Z",
+            },
+            {
+              caption_id: "t2",
+              speaker: "shop",
+              language: "te-IN",
+              text: "అవునండి, సరే.",
+              text_en: "Yes, correct.",
+              at: "2026-12-09T10:00:23.000Z",
+            },
+          ],
+          result: { in_stock: true, quantity_available: 2, unit: "vial", price_inr: 420, price_basis: "per_unit", hold_agreed: false },
+          verification: { decision: "available", reasons: [], deterministic: { readback_affirmed: true }, evidence: [] },
+        },
+        {
+          id: "c-en",
+          seq: 3,
+          worker: "demo",
+          shop: { id: "s3", name: "Gupta Medical Store", area: "Ameerpet", address: "Near ATM", is_demo: true },
+          status: "available",
+          end_reason: "completed",
+          language: "en-IN",
+          line_wait: false,
+          ended_at: "2026-12-09T10:00:24.000Z",
+          captions: [
+            { caption_id: "e1", speaker: "agent", language: "en-IN", text: "Two vials at 430 each. Correct?", text_en: "Two vials at 430 each. Correct?", at: "2026-12-09T10:00:21.000Z" },
+            { caption_id: "e2", speaker: "shop", language: "en-IN", text: "Yes, correct.", text_en: "Yes, correct.", at: "2026-12-09T10:00:23.000Z" },
+          ],
+          result: { in_stock: true, quantity_available: 2, unit: "vial", price_inr: 430, price_basis: "per_unit", hold_agreed: false },
+          verification: {
+            decision: "available",
+            reasons: [],
+            deterministic: { readback_affirmed: true },
+            evidence: [
+              { field: "readback", speaker: "agent", quote: "Two vials at 430 each. Correct?" },
+              { field: "readback_reply", speaker: "shop", quote: "Yes, correct." },
+            ],
+          },
+        },
+      ],
+    },
+  });
+
+  const tiles = byId.get("tiles").querySelectorAll(".tile");
+
+  // Hindi evidence shows both English glosses
+  tiles[0].querySelector(".convo-btn").click();
+  const hiGlosses = byId.get("convoProof").querySelectorAll(".gloss").map((el) => el.textContent);
+  assert.deepEqual(hiGlosses, [
+    "Cisplatin 50 mg, two vials, 420 rupees each. Is that right?",
+    "Yes, exactly right.",
+  ]);
+
+  // Telugu evidence (pinned fallback path) shows both English glosses
+  tiles[1].querySelector(".convo-btn").click();
+  const teGlosses = byId.get("convoProof").querySelectorAll(".gloss").map((el) => el.textContent);
+  assert.deepEqual(teGlosses, [
+    "Two vials, 420 rupees. Is that right?",
+    "Yes, correct.",
+  ]);
+
+  // English-only call does not duplicate gloss
+  tiles[2].querySelector(".convo-btn").click();
+  const enGlosses = byId.get("convoProof").querySelectorAll(".gloss");
+  assert.equal(enGlosses.length, 0);
+});

@@ -1752,13 +1752,31 @@ function proofQuotes(call) {
   const replyItem = evidence.find((e) => e.field === "readback_reply" && e.speaker === "shop");
   let readback = readbackItem ? readbackItem.quote : null;
   let reply = replyItem ? replyItem.quote : null;
+  let readbackCaption = null;
   let replyCaption = null;
 
   if (readback && reply) {
+    let replyIndex = -1;
     for (let i = caps.length - 1; i >= 0; i -= 1) {
       if (caps[i].speaker === "shop" && caps[i].text.includes(reply)) {
         replyCaption = caps[i];
+        replyIndex = i;
         break;
+      }
+    }
+    const start = replyIndex > 0 ? replyIndex - 1 : caps.length - 1;
+    for (let i = start; i >= 0; i -= 1) {
+      if (caps[i].speaker === "agent" && caps[i].text.includes(readback)) {
+        readbackCaption = caps[i];
+        break;
+      }
+    }
+    if (!readbackCaption) {
+      for (let i = caps.length - 1; i >= 0; i -= 1) {
+        if (caps[i].speaker === "agent" && caps[i].text.includes(readback)) {
+          readbackCaption = caps[i];
+          break;
+        }
       }
     }
   } else if (!readback && !reply && verification.deterministic && verification.deterministic.readback_affirmed) {
@@ -1767,12 +1785,21 @@ function proofQuotes(call) {
       if (caps[i].speaker === "shop" && caps[i - 1].speaker === "agent") {
         readback = caps[i - 1].text;
         reply = caps[i].text;
+        readbackCaption = caps[i - 1];
         replyCaption = caps[i];
         break;
       }
     }
   }
-  return { readback, reply, replyCaption };
+  return { readback, reply, readbackCaption, replyCaption };
+}
+
+function proofGloss(caption, quote, call, translated) {
+  if (translated || !caption || !caption.text_en) return null;
+  const lang = caption.language || call.language || "";
+  if (lang === "en-IN") return null;
+  if (caption.text_en === quote || caption.text_en === caption.text) return null;
+  return h("span", { class: "gloss", lang: "en" }, caption.text_en);
 }
 
 function holdStatus(result) {
@@ -1803,10 +1830,12 @@ function clockTime(iso) {
 function proofPanel(call) {
   if (!PROOF_STATUSES.has(call.status) || !call.result) return null;
   const result = call.result;
-  const { readback, reply, replyCaption } = proofQuotes(call);
+  const { readback, reply, readbackCaption, replyCaption } = proofQuotes(call);
   const translated = isSarvamBackend() && call.worker === "live";
   const tag = translated ? h("span", { class: "translated" }, "English translation") : null;
   const lang = translated ? "en" : (call.language || "en-IN").slice(0, 2);
+  const readbackGloss = readback ? proofGloss(readbackCaption, readback, call, translated) : null;
+  const replyGloss = reply ? proofGloss(replyCaption, reply, call, translated) : null;
   const row = (label, ...value) => [h("dt", {}, label), h("dd", {}, ...value)];
   const qty = result.hold_quantity || result.quantity_available;
   const heading = call.status === "needs_check" ? copyFor().needsCheckHeading : "What the shop confirmed";
@@ -1822,8 +1851,16 @@ function proofPanel(call) {
     h(
       "dl",
       {},
-      row("Read back", readback ? h("q", { lang }, readback) : app.replay ? NOT_SHARED : "No read-back was heard"),
-      row("Shop replied", reply ? h("q", { lang }, reply) : app.replay ? NOT_SHARED : "No verified reply"),
+      row(
+        "Read back",
+        readback ? h("q", { lang }, readback) : app.replay ? NOT_SHARED : "No read-back was heard",
+        readbackGloss,
+      ),
+      row(
+        "Shop replied",
+        reply ? h("q", { lang }, reply) : app.replay ? NOT_SHARED : "No verified reply",
+        replyGloss,
+      ),
       row("Time", clockTime(replyCaption && replyCaption.at) || clockTime(call.ended_at) || "Not known"),
       row("Quantity", qty ? quantityLabel(qty, result.unit) : "Not said"),
       row(result.price_basis === "per_unit" ? "Price per unit" : "Price", unitPrice(result)),
