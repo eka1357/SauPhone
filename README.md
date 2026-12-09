@@ -61,9 +61,9 @@ Demo mode is labelled on every screen. The shops, their voices and their stock a
 
 Counts only (no shop names or phone numbers are published). Live calls use deterministic checks on the transcript (read-back affirmation and number match), with no LLM verifier.
 
-| Run | Real shops dialled | Outcomes (counts) | False greens |
+| Run | Real pharmacies called | Outcomes (counts) | False greens |
 |---|---:|---|---:|
-| Hybrid stage demo (1 real call + 7 simulated) | 1 | 1 confirmed with verified read-back proof (remaining calls early-stopped) | 0 |
+| Hybrid stage demo (1 real call to our own phone + 7 simulated shops) | 0 (a teammate plays the shop) | The real call confirmed with verified read-back proof; the simulated shops stopped early | 0 |
 | Ameerpet, Hyderabad (`nearby-live`) | 8 | 2 no stock (including 1 referral to another chemist), 5 no answer, 1 needs check | 0 |
 | Tirupati (`nearby-live`) | 5 | 2 no stock, 1 busy, 1 declined (added to do-not-call list), 1 no consent (call stopped) | 0 |
 
