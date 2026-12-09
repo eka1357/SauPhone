@@ -81,9 +81,14 @@
   --blue-line: #CFE0FC;
 
   --green: #16A34A;
-  --green-text: #15803D;
-  --green-soft: #F0FDF4;
-  --green-line: #BBF7D0;
+  --green-text: #14532D;
+  --green-soft: #DCFCE7;
+  --green-line: #86EFAC;
+
+  --indigo: #4F46E5;
+  --indigo-text: #3730A3;
+  --indigo-soft: #EEF2FF;
+  --indigo-line: #C7D2FE;
 
   --amber: #D97706;
   --amber-text: #92400E;
@@ -1305,9 +1310,9 @@ textarea:focus {
 }
 
 .pill-available {
-  background: var(--surface-soft);
-  color: var(--text);
-  border-color: var(--line-strong);
+  background: var(--indigo-soft);
+  color: var(--indigo-text);
+  border-color: var(--indigo-line);
 }
 
 .pill-no_stock,
@@ -1431,6 +1436,12 @@ textarea:focus {
   border-color: var(--green);
   background: linear-gradient(180deg, var(--green-soft) 0%, #FFFFFF 56%);
   box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.14), 0 8px 24px rgba(22, 163, 74, 0.09);
+}
+
+/* Available (in stock, no hold): indigo accent distinct from confirmed green */
+.tile[data-status="available"] {
+  border-color: var(--indigo-line);
+  background: linear-gradient(180deg, var(--indigo-soft) 0%, #FFFFFF 48%);
 }
 
 /* Needs check */
@@ -1765,7 +1776,7 @@ textarea:focus {
 
 .tile .received {
   margin: 4px 0 0;
-  color: var(--green-text);
+  color: var(--muted);
   font-size: 12.5px;
   font-weight: 600;
 }
@@ -1797,6 +1808,10 @@ textarea:focus {
   scroll-margin-top: 72px;
 }
 
+.result.available {
+  border-top-color: var(--indigo);
+}
+
 .result.not-found,
 .result.cancelled {
   border-top-color: var(--line-strong);
@@ -1816,14 +1831,24 @@ textarea:focus {
   place-items: center;
 }
 
+.result .available-mark,
 .result .neutral-mark {
   display: none;
   color: var(--muted);
 }
 
+.result .available-mark {
+  color: var(--indigo-text);
+}
+
+.result.available .check-draw,
 .result.not-found .check-draw,
 .result.cancelled .check-draw {
   display: none;
+}
+
+.result.available .available-mark {
+  display: block;
 }
 
 .result.not-found .neutral-mark,
@@ -1852,6 +1877,10 @@ textarea:focus {
   color: var(--green-text);
 }
 
+.result.available #resultEyebrow {
+  color: var(--indigo-text);
+}
+
 .result.not-found #resultEyebrow,
 .result.cancelled #resultEyebrow {
   color: var(--muted);
@@ -1863,6 +1892,12 @@ textarea:focus {
   background: var(--green-soft);
   border-color: var(--green-line);
   border-left-width: 3px;
+}
+
+.result.available .readback {
+  border-color: var(--indigo-line);
+  border-left-color: var(--indigo);
+  background: var(--indigo-soft);
 }
 
 .result.not-found .readback,

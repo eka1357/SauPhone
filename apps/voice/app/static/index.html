@@ -209,7 +209,7 @@
         <div class="hunt-meta">
           <span id="huntStatus" class="pill pill-dialing">Dialing</span>
           <span class="meter"><span class="meter-label">Time</span> <b id="huntClock">00:00</b></span>
-          <span class="meter"><span class="meter-label">Held</span> <b id="huntHeld">0 / 0</b></span>
+          <span class="meter"><span class="meter-label" id="huntHeldLabel">Held</span> <b id="huntHeld">0 / 0</b></span>
           <button id="cancelBtn" class="btn ghost small" type="button">Stop all calls</button>
         </div>
       </div>
@@ -222,6 +222,10 @@
             <svg class="check-draw" viewBox="0 0 36 36" width="36" height="36" fill="none">
               <circle class="check-ring" cx="18" cy="18" r="15.5" pathLength="100"/>
               <path class="check-tick" d="M11.5 18.5 L16 23 L25 13.5" pathLength="100"/>
+            </svg>
+            <svg class="available-mark" viewBox="0 0 36 36" width="36" height="36" fill="none">
+              <circle cx="18" cy="18" r="15.5" stroke="currentColor" stroke-width="1.8" fill="#EEF2FF"/>
+              <path d="M12 15.5L18 12l6 3.5v7L18 26l-6-3.5v-7zm0 0l6 3.5m6-3.5l-6 3.5m0 0V26" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
             </svg>
             <svg class="neutral-mark" viewBox="0 0 36 36" width="36" height="36" fill="none">
               <circle cx="18" cy="18" r="15.5" stroke="currentColor" stroke-width="1.8"/>

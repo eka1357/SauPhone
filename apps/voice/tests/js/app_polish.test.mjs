@@ -548,3 +548,78 @@ test("P0-2: proof panel shows only server-verified read-back/reply and flags mis
   assert.doesNotMatch(byId.get("resultFacts").textContent, /each/);
   assert.match(byId.get("resultFacts").textContent, /unit price not confirmed/i);
 });
+
+test("P0-3: available win uses available class (not green check) and shows Found N / M with holds off", async () => {
+  const { byId, eventSources } = await bootApp({
+    search: "?demo=found&speed=4",
+    config: {
+      mode: "demo",
+      live_available: false,
+      live_reasons: [],
+      hybrid_live: false,
+      nearby_live: false,
+      allow_holds: false,
+      live_mode: "demo",
+      call_backend: "vobiz",
+      demo_scenarios: [FOUND_SAMPLE],
+    },
+    routes: {
+      "/api/intake/parse": PARSE_FOUND,
+      "/api/hunts": {
+        status: 201,
+        body: { hunt_id: "h-p3", view_token: "tok", share_id: "sh-p3", status: "dialing", stream_url: "/api/hunts/h-p3/events?token=tok" },
+      },
+    },
+  });
+
+  const es = eventSources[0];
+  es.emit("hunt.snapshot", {
+    v: 1,
+    seq: 1,
+    type: "hunt.snapshot",
+    at: "2026-12-09T10:00:00Z",
+    data: {
+      last_seq: 1,
+      hunt: {
+        id: "h-p3",
+        status: "found",
+        mode: "live",
+        request: FOUND_SAMPLE.request,
+        requested_quantity: 2,
+        held_quantity: 0,
+        winner_call_id: "c-avail",
+        started_at: "2026-12-09T10:00:00Z",
+        ended_at: "2026-12-09T10:00:20Z",
+        summary: {
+          best_call_id: "c-avail",
+          holds: [],
+          available: ["c-avail"],
+          referrals: [],
+          needs_check: [],
+          spoken: { text: "Available at Balaji, 420 rupees, unit price not confirmed.", display: null, language: "en-IN" },
+        },
+      },
+      calls: [
+        {
+          id: "c-avail",
+          seq: 1,
+          worker: "live",
+          shop: { id: "s1", name: "Balaji Chemist", area: "Tirupati", address: "Car Street", is_demo: false },
+          status: "available",
+          end_reason: "completed",
+          language: "en-IN",
+          line_wait: false,
+          captions: [],
+          result: { in_stock: true, price_inr: 420, price_basis: null, quantity_available: 2, unit: "vial", hold_agreed: false },
+          verification: { decision: "available", reasons: [], evidence: [] },
+        },
+      ],
+    },
+  });
+
+  assert.equal(byId.get("huntHeldLabel").textContent, "Found");
+  assert.equal(byId.get("huntHeld").textContent, "2 / 2");
+  assert.equal(byId.get("huntStatus").classList.contains("pill-available"), true);
+  assert.equal(byId.get("result").classList.contains("available"), true);
+  assert.equal(byId.get("resultEyebrow").textContent, "In stock");
+});

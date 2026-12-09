@@ -56,6 +56,7 @@ const ui = {
   huntSub: $("huntSub"),
   huntStatus: $("huntStatus"),
   huntClock: $("huntClock"),
+  huntHeldLabel: $("huntHeldLabel"),
   huntHeld: $("huntHeld"),
   cancelBtn: $("cancelBtn"),
   tiles: $("tiles"),
@@ -994,6 +995,9 @@ function resetBoard() {
   app.spokeResult = false;
   app.announced = new Set();
   ui.huntClock.textContent = "00:00";
+  if (ui.huntHeldLabel) {
+    ui.huntHeldLabel.textContent = isNearbyLive() && app.config && !app.config.allow_holds ? "Found" : "Held";
+  }
   ui.huntHeld.textContent = "0 / 0";
 }
 
@@ -1329,10 +1333,28 @@ function requestLine(request) {
 function renderHead(state) {
   const { hunt, calls } = state;
   const done = isDone(state);
-  ui.huntStatus.className = `pill pill-${HUNT_PILL[hunt.status] || "talking"}`;
-  ui.huntStatus.textContent = HUNT_LABEL[hunt.status] || hunt.status;
+  const winner =
+    calls.find((call) => call.id === hunt.winner_call_id) ||
+    (hunt.summary && calls.find((call) => call.id === hunt.summary.best_call_id)) ||
+    null;
+  const availableWin = Boolean(hunt.status === "found" && winner && winner.status === "available");
+  ui.huntStatus.className = `pill pill-${availableWin ? "available" : HUNT_PILL[hunt.status] || "talking"}`;
+  ui.huntStatus.textContent = availableWin ? "In stock" : HUNT_LABEL[hunt.status] || hunt.status;
   ui.radar.classList.toggle("idle", done);
-  ui.huntHeld.textContent = `${hunt.held_quantity} / ${hunt.requested_quantity}`;
+  const holdsOff = Boolean(
+    (isNearbyLive() && app.config && !app.config.allow_holds) ||
+      (hunt.held_quantity === 0 && calls.some((c) => c.status === "available")),
+  );
+  if (holdsOff) {
+    const foundQty = calls
+      .filter((c) => c.status === "available")
+      .reduce((max, c) => Math.max(max, reportedQuantity(c.result)), 0);
+    if (ui.huntHeldLabel) ui.huntHeldLabel.textContent = "Found";
+    ui.huntHeld.textContent = `${foundQty} / ${hunt.requested_quantity}`;
+  } else {
+    if (ui.huntHeldLabel) ui.huntHeldLabel.textContent = "Held";
+    ui.huntHeld.textContent = `${hunt.held_quantity} / ${hunt.requested_quantity}`;
+  }
 
   let title;
   if (!HUNT_TERMINAL.has(hunt.status)) title = `Calling ${calls.length} shops at the same time`;
@@ -1725,10 +1747,14 @@ function renderResult(state) {
   const spoken = summary.spoken || null;
   const found = hunt.status === "found";
 
+  const confirmedWin = Boolean(found && best && best.status === "confirmed");
+  const availableWin = Boolean(found && best && best.status === "available");
+
   ui.result.hidden = false;
+  ui.result.classList.toggle("available", availableWin);
   ui.result.classList.toggle("not-found", hunt.status === "exhausted" || hunt.status === "failed");
   ui.result.classList.toggle("cancelled", hunt.status === "cancelled");
-  ui.resultEyebrow.textContent = found ? "Found" : "Result";
+  ui.resultEyebrow.textContent = confirmedWin ? "Confirmed hold" : availableWin ? "In stock" : found ? "Found" : "Result";
   ui.resultTitle.textContent = resultTitle(hunt, best);
 
   ui.resultText.hidden = !spoken;

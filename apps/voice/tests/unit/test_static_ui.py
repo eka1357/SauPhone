@@ -295,3 +295,19 @@ def test_demo_shortcut_and_replay_never_dial_or_claim_live() -> None:
     assert "function setReplayBanner()" in js
     assert 'ui.modeBadge.textContent = "REPLAY"' in js
     assert "!app.forceDemo && !app.replay" in js
+
+
+def test_no_false_success_cues_on_received_or_available() -> None:
+    """P0-3: 'Result received' uses neutral ink, green check is confirmed-only,
+    available uses indigo, and holds-off header reads 'Found N / M'."""
+    css = read("styles.css")
+    received_rule = css.split(".tile .received {", 1)[1].split("}", 1)[0]
+    assert "var(--green" not in received_rule
+    assert "var(--muted)" in received_rule
+    assert ".result.available .check-draw" in css
+    assert ".result.available .available-mark" in css
+    assert "--indigo-text: #3730A3" in css
+    motion = read("motion.js")
+    assert '!result.classList.contains("available")' in motion
+    js = read("app.js")
+    assert 'ui.huntHeldLabel.textContent = "Found"' in js

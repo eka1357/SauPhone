@@ -28,7 +28,7 @@ const FAST = 0.2;
 const RESULT_STATUSES = new Set(["confirmed", "available", "needs_check", "no_stock"]);
 const PULSE_COLOR = {
   confirmed: "--green-line",
-  available: "--blue-line",
+  available: "--indigo-line",
   needs_check: "--amber-line",
   no_stock: "--line-strong",
 };
@@ -321,7 +321,11 @@ function observeResult() {
         },
       );
 
-      if (!result.classList.contains("not-found") && !result.classList.contains("cancelled")) {
+      if (
+        !result.classList.contains("not-found") &&
+        !result.classList.contains("cancelled") &&
+        !result.classList.contains("available")
+      ) {
         const ring = result.querySelector(".check-ring");
         const tick = result.querySelector(".check-tick");
         if (ring && tick) {
