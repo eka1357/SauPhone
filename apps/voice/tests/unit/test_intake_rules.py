@@ -182,3 +182,53 @@ def test_telugu_sentence_end_to_end(parser: IntakeParser, tmp_path: Path) -> Non
     assert result["request"]["language"] == "te-IN"
     assert result["request"]["needed_by"]["text"] == "రేపు ఉదయం లోపు"
     assert result["readback"]["language"] == "te-IN"
+
+
+def test_romanised_telugu_bengaluru_insulin_request(parser: IntakeParser) -> None:
+    result = parser.parse("Insulin kavali, Whitefield daggara, peru Ravi", now=NOW)
+    request = result["request"]
+    assert request["medicine"]["medicine_id"] == "insulin"
+    assert request["area"] == "Whitefield"
+    assert request["requester_first_name"] == "Ravi"
+    assert request["language"] == "te-IN"
+    assert result["missing"] == []
+
+
+def test_telugu_script_bengaluru_insulin_request(parser: IntakeParser) -> None:
+    result = parser.parse("ఇన్సులిన్ కావాలి, కోరమంగల దగ్గర, పేరు రవి", now=NOW)
+    request = result["request"]
+    assert request["medicine"]["medicine_id"] == "insulin"
+    assert request["area"] == "కోరమంగల"
+    assert request["requester_first_name"] == "రవి"
+    assert request["language"] == "te-IN"
+    assert result["missing"] == []
+
+
+def test_english_dolo_near_koramangala(parser: IntakeParser) -> None:
+    result = parser.parse("Dolo 650 near Koramangala, name Ravi", now=NOW)
+    request = result["request"]
+    assert request["medicine"]["medicine_id"] == "dolo"
+    assert request["medicine"]["strength"] == "650 mg"
+    assert request["area"] == "Koramangala"
+    assert request["requester_first_name"] == "Ravi"
+    assert request["language"] == "en-IN"
+    assert result["missing"] == []
+
+
+@pytest.mark.parametrize(
+    ("text", "expected_med", "expected_area"),
+    [
+        ("Dolo 650 ಜಯನಗರ ಹತ್ತಿರ, name Ravi", "dolo", "ಜಯನಗರ"),
+        ("Dolo 650 Bellandur hattira, name Ravi", "dolo", "Bellandur"),
+        ("పాంటాప్ కావాలి, Indiranagar pakkana, పేరు రవి", "pantop", "Indiranagar"),
+        ("మెరోపెనెమ్ కావాలి, Whitefield daggaralo, పేరు రవి", "meropenem", "Whitefield"),
+    ],
+)
+def test_kannada_and_telugu_bengaluru_markers_and_aliases(
+    parser: IntakeParser, text: str, expected_med: str, expected_area: str
+) -> None:
+    result = parser.parse(text, now=NOW)
+    request = result["request"]
+    assert request["medicine"]["medicine_id"] == expected_med
+    assert request["area"] == expected_area
+    assert request["requester_first_name"] in {"Ravi", "రవి"}

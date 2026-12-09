@@ -483,7 +483,8 @@
       "display": "Pacimol",
       "aliases": [
         "pacimol",
-        "पैसिमोल"
+        "पैसिमोल",
+        "పాసిమాల్"
       ],
       "forms": [
         "tablet"
@@ -505,7 +506,8 @@
       "generic_name": "Nimesulide + Paracetamol",
       "display": "Sumo",
       "aliases": [
-        "sumo"
+        "sumo",
+        "సుమో"
       ],
       "forms": [
         "tablet"
@@ -709,7 +711,8 @@
       "display": "Aceclofenac",
       "aliases": [
         "aceclofenac",
-        "एसिक्लोफेनाक"
+        "एसिक्लोफेनाक",
+        "ఎసిక్లోఫెనాక్"
       ],
       "forms": [
         "tablet"
@@ -731,7 +734,8 @@
       "display": "Hifenac",
       "aliases": [
         "hifenac",
-        "hifenac p"
+        "hifenac p",
+        "హైఫెనాక్"
       ],
       "forms": [
         "tablet"
@@ -869,7 +873,8 @@
       "aliases": [
         "ketorol",
         "ketorol dt",
-        "केटोरोल"
+        "केटोरोल",
+        "కెటోరోల్"
       ],
       "forms": [
         "tablet"
@@ -960,7 +965,8 @@
       "display": "Buscopan",
       "aliases": [
         "buscopan",
-        "ब्यूस्कोपैन"
+        "ब्यूस्कोपैन",
+        "బుస్కోపాన్"
       ],
       "forms": [
         "tablet"
@@ -983,7 +989,8 @@
       "aliases": [
         "drotin",
         "drotin ds",
-        "ड्रोटिन"
+        "ड्रोटिन",
+        "డ్రోటిన్"
       ],
       "forms": [
         "tablet"
@@ -1005,7 +1012,8 @@
       "generic_name": "Nimesulide",
       "display": "Nise",
       "aliases": [
-        "nise"
+        "nise",
+        "నైస్"
       ],
       "forms": [
         "tablet"
@@ -1027,7 +1035,8 @@
       "display": "Nimulid",
       "aliases": [
         "nimulid",
-        "निमुलिड"
+        "निमुलिड",
+        "నిములిడ్"
       ],
       "forms": [
         "tablet"
@@ -1049,7 +1058,8 @@
       "display": "Nimesulide",
       "aliases": [
         "nimesulide",
-        "निमेसुलाइड"
+        "निमेसुलाइड",
+        "నిమెసులైడ్"
       ],
       "forms": [
         "tablet"
@@ -1141,7 +1151,8 @@
       "aliases": [
         "chymoral",
         "chymoral forte",
-        "काइमोरल"
+        "काइमोरल",
+        "కైమోరల్"
       ],
       "forms": [
         "tablet"
@@ -1189,7 +1200,8 @@
       "display": "Azee",
       "aliases": [
         "azee",
-        "एज़ी"
+        "एज़ी",
+        "అజీ"
       ],
       "forms": [
         "tablet"
@@ -1267,7 +1279,8 @@
       "display": "Clavam",
       "aliases": [
         "clavam",
-        "क्लैवम"
+        "क्लैवम",
+        "క్లావమ్"
       ],
       "forms": [
         "tablet"
@@ -1291,7 +1304,8 @@
       "aliases": [
         "moxikind cv",
         "moxikind",
-        "मॉक्सिकाइंड"
+        "मॉक्सिकाइंड",
+        "మాక్సికైండ్"
       ],
       "forms": [
         "tablet"
@@ -1316,7 +1330,8 @@
         "amoxiclav",
         "amoxyclav",
         "co amoxiclav",
-        "amoxicillin clavulanate"
+        "amoxicillin clavulanate",
+        "అమోక్సిక్లావ్"
       ],
       "forms": [
         "tablet"
@@ -2255,7 +2270,8 @@
       "aliases": [
         "meropenem",
         "meronem",
-        "मेरोपेनेम"
+        "मेरोपेनेम",
+        "మెరోపెనెమ్"
       ],
       "forms": [
         "injection"
@@ -2832,7 +2848,8 @@
       "display": "Pantop",
       "aliases": [
         "pantop",
-        "पैंटॉप"
+        "पैंटॉप",
+        "పాంటాప్"
       ],
       "forms": [
         "tablet"
@@ -3761,7 +3778,8 @@
       "display": "Levocetirizine",
       "aliases": [
         "levocetirizine",
-        "लेवोसेटिरिज़िन"
+        "लेवोसेटिरिज़िन",
+        "లెవోసెటిరిజిన్"
       ],
       "forms": [
         "tablet"
@@ -5698,7 +5716,9 @@
       "display": "Insulin glargine",
       "aliases": [
         "insulin glargine",
-        "glargine"
+        "glargine",
+        "ఇన్సులిన్ గ్లార్జిన్",
+        "గ్లార్జిన్"
       ],
       "forms": [
         "injection"
@@ -5829,7 +5849,8 @@
       "aliases": [
         "novorapid",
         "novo rapid",
-        "नोवोरैपिड"
+        "नोवोरैपिड",
+        "నోవోరాపిడ్"
       ],
       "forms": [
         "injection"
@@ -5850,7 +5871,8 @@
       "display": "Humalog",
       "aliases": [
         "humalog",
-        "ह्यूमालॉग"
+        "ह्यूमालॉग",
+        "హ్యూమలాగ్"
       ],
       "forms": [
         "injection"
@@ -5978,7 +6000,8 @@
       "display": "Eltroxin",
       "aliases": [
         "eltroxin",
-        "एल्ट्रोक्सिन"
+        "एल्ट्रोक्सिन",
+        "ఎల్ట్రాక్సిన్"
       ],
       "forms": [
         "tablet"
@@ -7924,7 +7947,8 @@
       "aliases": [
         "enoxaparin",
         "clexane",
-        "एनोक्सापेरिन"
+        "एनोक्सापेरिन",
+        "ఎనోక్సాపరిన్"
       ],
       "forms": [
         "injection"
@@ -8035,7 +8059,8 @@
       "display": "Docetaxel",
       "aliases": [
         "docetaxel",
-        "डोसेटैक्सेल"
+        "डोसेटैक्सेल",
+        "డోసెటాక్సెల్"
       ],
       "forms": [
         "injection"
@@ -8307,7 +8332,8 @@
       "aliases": [
         "trastuzumab",
         "herclon",
-        "ट्रास्टुज़ुमैब"
+        "ट्रास्टुज़ुमैब",
+        "ట్రాస్టుజుమాబ్"
       ],
       "forms": [
         "injection"
@@ -8331,7 +8357,8 @@
       "aliases": [
         "rituximab",
         "reditux",
-        "रिटक्सीमैब"
+        "रिटक्सीमैब",
+        "రిటుక్సిమాబ్"
       ],
       "forms": [
         "injection"

@@ -48,7 +48,7 @@ name_fillers: ["hai", "hain", "is", "of", "the", "ye", "है", "हैं"]
 relations: ["papa", "pappa", "daddy", "dad", "father", "pita", "pitaji", "mummy", "mom", "mother", "maa", "ma", "mata", "amma", "nanna", "naanna", "bhai", "bhaiya", "behen", "behan", "didi", "sister", "brother", "wife", "husband", "patni", "pati", "beta", "beti", "son", "daughter", "dadi", "dada", "nani", "nana", "chacha", "chachi", "mama", "mami", "uncle", "aunty", "aunt", "grandfather", "grandmother", "patient", "friend", "dost", "my", "mera", "meri", "mere", "apna", "apni", "पापा", "मम्मी", "माँ", "माता", "पिता", "बेटा", "बेटी", "भाई", "बहन", "दीदी", "दादी", "दादा", "नानी", "नाना", "पत्नी", "पति", "మా", "అమ్మ", "నాన్న", "అన్న", "అక్క", "తమ్ముడు", "చెల్లి", "భార్య", "భర్త", "తాత", "అమ్మమ్మ", "నానమ్మ"]
 
 # Words that come right after (or before) the place: "Ameerpet ke paas", "near Ameerpet".
-area_after: [["ke", "paas"], ["ke", "pass"], ["ke", "aaspaas"], ["ke", "aas", "paas"], ["ke", "nazdeek"], ["ke", "najdik"], ["ke", "najdeek"], ["के", "पास"], ["के", "आसपास"], ["के", "नज़दीक"], ["mein"], ["me"], ["mai"], ["में"], ["area"], ["దగ్గర"], ["దగ్గరలో"], ["పక్కన"]]
+area_after: [["ke", "paas"], ["ke", "pass"], ["ke", "aaspaas"], ["ke", "aas", "paas"], ["ke", "nazdeek"], ["ke", "najdik"], ["ke", "najdeek"], ["के", "पास"], ["के", "आसपास"], ["के", "नज़दीक"], ["mein"], ["me"], ["mai"], ["में"], ["area"], ["దగ్గర"], ["దగ్గరలో"], ["పక్కన"], ["daggara"], ["daggaralo"], ["pakkana"], ["hattira"], ["ಹತ್ತಿರ"]]
 area_before: [["near"], ["in"], ["around"], ["at"], ["close", "to"], ["nearby"]]
 
 # Known areas (Hyderabad first, since that is where the demo shops are). Longest match wins; the
@@ -117,9 +117,34 @@ places:
   "malkajgiri": "Malkajgiri"
   "chandanagar": "Chandanagar"
   "lingampally": "Lingampally"
+  # Bengaluru areas (Latin, Kannada and Telugu script)
+  "koramangala": "Koramangala"
+  "ಕೋರಮಂಗಲ": "ಕೋರಮಂಗಲ"
+  "కోరమంగల": "కోరమంగల"
+  "indiranagar": "Indiranagar"
+  "ಇಂದಿರಾನಗರ": "ಇಂದಿರಾನಗರ"
+  "jayanagar": "Jayanagar"
+  "ಜಯನಗರ": "ಜಯನಗರ"
+  "hsr layout": "HSR Layout"
+  "ಎಚ್ಎಸ್ಆರ್ ಲೇಔಟ್": "ಎಚ್ಎಸ್ಆರ್ ಲೇಔಟ್"
+  "ಹೆಚ್ಎಸ್ಆರ್ ಲೇಔಟ್": "ಹೆಚ್ಎಸ್ಆರ್ ಲೇಔಟ್"
+  "whitefield": "Whitefield"
+  "ವೈಟ್‌ಫೀಲ್ಡ್": "ವೈಟ್‌ಫೀಲ್ಡ್"
+  "ವೈಟ್ಫೀಲ್ಡ್": "ವೈಟ್ಫೀಲ್ಡ್"
+  "వైట్‌ఫీల్డ్": "వైట్‌ఫీల్డ్"
+  "btm layout": "BTM Layout"
+  "ಬಿಟಿಎಂ ಲೇಔಟ್": "ಬಿಟಿಎಂ ಲೇಔಟ್"
+  "malleshwaram": "Malleshwaram"
+  "ಮಲ್ಲೇಶ್ವರಂ": "ಮಲ್ಲೇಶ್ವರಂ"
+  "rajajinagar": "Rajajinagar"
+  "ರಾಜಾಜಿನಗರ": "ರಾಜಾಜಿನಗರ"
+  "electronic city": "Electronic City"
+  "ಎಲೆಕ್ಟ್ರಾನಿಕ್ ಸಿಟಿ": "ಎಲೆಕ್ಟ್ರಾನಿಕ್ ಸಿಟಿ"
+  "shivajinagar": "Shivajinagar"
+  "ಶಿವಾಜಿನಗರ": "ಶಿವಾಜಿನಗರ"
 
 # City names are never a requester's name or an area on their own.
-city_words: ["hyderabad", "hyd", "हैदराबाद", "హైదరాబాద్", "telangana", "india"]
+city_words: ["hyderabad", "hyd", "हैदराबाद", "హైదరాబాద్", "telangana", "bengaluru", "bangalore", "ಬೆಂಗಳೂರು", "బెంగళూరు", "karnataka", "india"]
 
 # Words that mean "when": days, parts of the day, clock words, "until" words.
 time_days: ["aaj", "today", "tonight", "kal", "tomorrow", "parso", "आज", "कल", "परसों", "ఈరోజు", "రేపు", "ఎల్లుండి"]
@@ -143,7 +168,7 @@ filler_words: ["hello", "helo", "hallo", "hi", "hii", "hey", "namaste", "namaste
   "అవును", "good", "morning", "evening", "afternoon", "is", "are", "am", "have", "has", "do",
   "does", "there", "this", "that", "it", "for", "of", "to", "in", "on", "with", "at", "just"]
 
-stopwords: ["chahiye", "chahie", "chaiye", "chahiyeh", "chahiye.", "hai", "hain", "hoon", "ho", "tha", "the", "a", "an", "and", "aur", "ya", "or", "ko", "se", "par", "pe", "per", "tak", "ke", "ka", "ki", "liye", "wala", "wali", "wale", "mein", "me", "mai", "ek", "do", "teen", "for", "to", "of", "in", "near", "around", "at", "i", "need", "needs", "want", "wants", "please", "pls", "plz", "mujhe", "hume", "humein", "hamen", "kripya", "zaroorat", "zarurat", "jaroorat", "urgent", "urgently", "asap", "abhi", "jaldi", "turant", "chahiyega", "dhoondo", "dhundo", "khojo", "find", "search", "looking", "look", "get", "give", "is", "are", "it", "that", "this", "with", "no", "not", "nahi", "nahin", "mat", "kya", "koi", "kuch", "bhi", "hi", "paas", "pass", "aaspaas", "nazdeek", "area", "naam", "name", "dawai", "dawa", "medicine", "injection", "mg", "vial", "shop", "dukaan", "chemist", "pharmacy", "medical", "store", "चाहिए", "चाहिये", "है", "हैं", "को", "से", "पर", "पे", "के", "का", "की", "लिए", "वाला", "वाली", "में", "पास", "और", "या", "एक", "दो", "मुझे", "दवा", "दवाई", "नाम", "కావాలి", "కావలెను", "కోసం", "లో", "దగ్గర", "దగ్గరలో", "మందు", "ఉంది", "పేరు", "మరియు", "లేదా", "ఒక", "మీద", "కు", "నుండి", "కి", "ఈ", "ఆ", "ఏ"]
+stopwords: ["chahiye", "chahie", "chaiye", "chahiyeh", "chahiye.", "hai", "hain", "hoon", "ho", "tha", "the", "a", "an", "and", "aur", "ya", "or", "ko", "se", "par", "pe", "per", "tak", "ke", "ka", "ki", "liye", "wala", "wali", "wale", "mein", "me", "mai", "ek", "do", "teen", "for", "to", "of", "in", "near", "around", "at", "i", "need", "needs", "want", "wants", "please", "pls", "plz", "mujhe", "hume", "humein", "hamen", "kripya", "zaroorat", "zarurat", "jaroorat", "urgent", "urgently", "asap", "abhi", "jaldi", "turant", "chahiyega", "dhoondo", "dhundo", "khojo", "find", "search", "looking", "look", "get", "give", "is", "are", "it", "that", "this", "with", "no", "not", "nahi", "nahin", "mat", "kya", "koi", "kuch", "bhi", "hi", "paas", "pass", "aaspaas", "nazdeek", "area", "naam", "name", "dawai", "dawa", "medicine", "injection", "mg", "vial", "shop", "dukaan", "chemist", "pharmacy", "medical", "store", "daggara", "daggaralo", "pakkana", "hattira", "ಹತ್ತಿರ", "kavali", "peru", "चाहिए", "चाहिये", "है", "हैं", "को", "से", "पर", "पे", "के", "का", "की", "लिए", "वाला", "वाली", "में", "पास", "और", "या", "एक", "दो", "मुझे", "दवा", "दवाई", "नाम", "కావాలి", "కావలెను", "కోసం", "లో", "దగ్గర", "దగ్గరలో", "పక్కన", "మందు", "ఉంది", "పేరు", "మరియు", "లేదా", "ఒక", "మీద", "కు", "నుండి", "కి", "ఈ", "ఆ", "ఏ"]
 
 # Language detection for Latin-script text (Devanagari and Telugu script are detected by script).
 hinglish_markers: ["chahiye", "chahie", "chaiye", "ke", "ki", "ka", "liye", "paas", "mein", "naam", "hai", "hain", "kal", "aaj", "subah", "shaam", "raat", "dopahar", "tak", "mujhe", "mera", "meri", "wala", "wali", "dawai", "dukaan", "abhi", "nahi"]
