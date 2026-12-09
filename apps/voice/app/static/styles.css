@@ -758,12 +758,17 @@ textarea:focus {
 }
 
 .nearby {
-  margin-top: 10px;
+  margin: 0 0 10px;
 }
 
 .tel {
   color: var(--blue-text);
   font-weight: 600;
+}
+
+.tel-btn {
+  align-self: flex-start;
+  margin-top: 4px;
 }
 
 .hint {

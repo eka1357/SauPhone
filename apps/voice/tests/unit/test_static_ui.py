@@ -200,7 +200,8 @@ def test_nearby_copy_is_honest_and_names_no_real_place() -> None:
     assert "Ameerpet" not in page and "Tirupati" not in page
     nearby_samples = script.split("const NEARBY_SAMPLES")[1].split("];")[0]
     assert " near " not in nearby_samples and "ke paas" not in nearby_samples
-    assert "<your area>" in script
+    assert "<your area>" not in script and "<your area>" not in page
+    assert "apne ilake ke paas" in page and "near your area" in page
 
 
 def test_tile_transcript_scrolls_follows_live_turns_and_opens_in_full() -> None:
@@ -327,3 +328,17 @@ def test_wispr_flow_label_autofocus_and_persistent_speak_toggle() -> None:
     assert 'addEventListener("input"' not in js
     assert "sau_phone_speak_aloud" in js
     assert "shouldSpeak()" in js
+
+
+def test_p1_visible_bugs_fixed() -> None:
+    """P1-5: nearbyBox above main button, speed control hidden in live modes, consent outcomes
+    drop 'No answer:' prefix, zero shops never says 8, primary Call <shop> tel button."""
+    html = read("index.html")
+    assert html.index('id="nearbyBox"') < html.index('id="understandBtn"')
+    assert 'id="speedWrap"' in html
+    assert 'id="resultCallBtn"' in html
+    js = read("app.js")
+    assert 'typeof count === "number" ? count : 8' in js
+    assert "No real nearby pharmacy can be called right now." in js
+    assert "CONSENT_LABEL[call.end_reason]" in js
+    assert "function telButton(shop" in js

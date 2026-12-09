@@ -308,8 +308,8 @@ async function bootApp({ search = "", config, routes = {}, initialStorage = {} }
       data = config;
     } else if (routes[url]) {
       const res = typeof routes[url] === "function" ? routes[url](parsedBody, opts.headers || {}) : routes[url];
-      status = res.status || 200;
-      data = res.body ?? res;
+      status = typeof res.status === "number" ? res.status : 200;
+      data = typeof res.status === "number" && "body" in res ? res.body : res;
     } else {
       status = 404;
       data = { status: 404, title: "Not found", detail: url };
@@ -691,4 +691,167 @@ test("P0-4: Wispr Flow dictation keeps Speak answers aloud on, autofocuses #utte
     initialStorage: { sau_phone_speak_aloud: "0" },
   });
   assert.equal(second.byId.get("speakAloud").checked, false);
+});
+
+test("P1-5: zero shops never claims 8, GPS + missing name still asks a question, Playback hidden in live, Declined drops 'No answer:', Call <shop> primary", async () => {
+  const nearbyConfig = {
+    mode: "live",
+    live_available: true,
+    live_reasons: [],
+    hybrid_live: false,
+    nearby_live: true,
+    allow_holds: false,
+    live_mode: "nearby",
+    call_backend: "vobiz",
+    demo_scenarios: [FOUND_SAMPLE],
+  };
+
+  let geoCallback = null;
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: {
+      geolocation: {
+        getCurrentPosition: (ok) => {
+          geoCallback = ok;
+        },
+      },
+    },
+  });
+
+  const { byId, requests, eventSources } = await bootApp({
+    search: "?code=stage-secret",
+    config: nearbyConfig,
+    routes: {
+      "/api/nearby/locate": {
+        status: "ready",
+        plan_id: null,
+        label: "Near Tirupati",
+        city: "Tirupati",
+        callable: 0,
+        language: "te-IN",
+        shops: [],
+      },
+      "/api/intake/parse": (body) => {
+        // Simulate server returning missing area + name if no previous.area, or missing name if area set
+        const hasArea = Boolean(body && body.previous && body.previous.area);
+        return {
+          request: {
+            medicine: { medicine_id: "cisplatin", display: "Cisplatin", strength: "50 mg", form: "injection" },
+            quantity: 2,
+            unit: "vial",
+            area: hasArea ? body.previous.area : null,
+            requester_first_name: null,
+            language: "en-IN",
+          },
+          missing: hasArea ? ["requester_first_name"] : ["area", "requester_first_name"],
+          clarify: hasArea
+            ? { field: "requester_first_name", question: { text: "What first name should I give the shop?", display: null, language: "en-IN" }, options: null }
+            : { field: "area", question: { text: "Near which area?", display: null, language: "en-IN" }, options: null },
+          readback: null,
+          medicine_source: "catalog",
+        };
+      },
+    },
+  });
+
+  // Playback control is hidden in nearby-live mode.
+  assert.equal(byId.get("speedWrap").hidden, true);
+  assert.doesNotMatch(byId.get("utterance").placeholder, /<your area>/);
+
+  // Trigger GPS location returning 0 callable shops -> banner must NOT say "8 real nearby".
+  byId.get("locBtn").click();
+  assert.ok(geoCallback, "expected geolocation callback");
+  await geoCallback({ coords: { latitude: 13.6288, longitude: 79.4192 } });
+  for (let i = 0; i < 6; i += 1) await new Promise((r) => setTimeout(r, 5));
+  assert.doesNotMatch(byId.get("honesty").textContent, /8 real nearby/);
+  assert.match(byId.get("honesty").textContent, /No real nearby pharmacy/);
+
+  // Submit request with GPS active and no name -> "One more thing" MUST show a question.
+  byId.get("utterance").value = "Cisplatin 50 mg two vials";
+  byId.get("understandBtn").click();
+  for (let i = 0; i < 6; i += 1) await new Promise((r) => setTimeout(r, 5));
+  const parseReq = requests.find((r) => r.url === "/api/intake/parse");
+  assert.equal(parseReq.body.previous.area, "Tirupati");
+  assert.equal(byId.get("readbackTitle").textContent, "One more thing");
+  assert.equal(byId.get("clarify").hidden, false);
+  assert.match(byId.get("clarifyQuestion").textContent, /first name/i);
+
+  // Verify Declined tile drops "No answer:" prefix and Call <shop> primary tel: button renders on needs_check.
+  const second = await bootApp({
+    search: "?demo=found&speed=4",
+    config: {
+      mode: "demo",
+      live_available: false,
+      live_reasons: [],
+      hybrid_live: false,
+      nearby_live: false,
+      allow_holds: false,
+      live_mode: "demo",
+      call_backend: "vobiz",
+      demo_scenarios: [FOUND_SAMPLE],
+    },
+    routes: {
+      "/api/intake/parse": PARSE_FOUND,
+      "/api/hunts": {
+        status: 201,
+        body: { hunt_id: "h-p5", view_token: "tok", share_id: "sh-p5", status: "dialing", stream_url: "/api/hunts/h-p5/events?token=tok" },
+      },
+    },
+  });
+  second.eventSources[0].emit("hunt.snapshot", {
+    v: 1,
+    seq: 1,
+    type: "hunt.snapshot",
+    at: "2026-12-09T10:00:00Z",
+    data: {
+      last_seq: 1,
+      hunt: {
+        id: "h-p5",
+        status: "exhausted",
+        mode: "live",
+        request: FOUND_SAMPLE.request,
+        requested_quantity: 2,
+        held_quantity: 0,
+        winner_call_id: null,
+        started_at: "2026-12-09T10:00:00Z",
+        ended_at: "2026-12-09T10:00:30Z",
+        summary: { best_call_id: null, holds: [], available: [], referrals: [], needs_check: ["c-check"], spoken: null },
+      },
+      calls: [
+        {
+          id: "c-dec",
+          seq: 1,
+          worker: "live",
+          shop: { id: "s1", name: "Sri Balaji", area: "Tirupati", address: "Main Rd", is_demo: false },
+          status: "no_answer",
+          end_reason: "declined",
+          language: "te-IN",
+          line_wait: false,
+          captions: [],
+          result: null,
+          verification: null,
+        },
+        {
+          id: "c-check",
+          seq: 2,
+          worker: "live",
+          shop: { id: "s2", name: "Arogya Pharmacy", area: "Tirupati", address: "Tilak Rd", is_demo: false, contact_phone: "+910000000001" },
+          status: "needs_check",
+          end_reason: "completed",
+          language: "te-IN",
+          line_wait: false,
+          captions: [],
+          result: { in_stock: true, price_inr: null, price_basis: null },
+          verification: { decision: "needs_check", reasons: ["price_missing"], evidence: [] },
+        },
+      ],
+    },
+  });
+
+  const tiles = second.byId.get("tiles").querySelectorAll(".tile");
+  assert.doesNotMatch(tiles[0].textContent, /No answer:/);
+  assert.match(tiles[0].textContent, /the shop said no/);
+  assert.equal(second.byId.get("resultCallBtn").hidden, false);
+  assert.equal(second.byId.get("resultCallBtn").textContent, "Call Arogya Pharmacy");
+  assert.equal(second.byId.get("resultCallBtn").getAttribute("href"), "tel:+910000000001");
 });

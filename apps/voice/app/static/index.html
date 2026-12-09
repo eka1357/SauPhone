@@ -134,16 +134,16 @@
           </div>
           <label class="composer-note" for="utterance">Dictate here with Wispr Flow, or type</label>
         </div>
+        <div id="nearbyBox" class="row nearby" hidden>
+          <button id="locBtn" class="btn ghost" type="button">Use my location</button>
+          <span id="locStatus" class="hint" role="status">Or say the area, for example "near your area".</span>
+        </div>
         <textarea id="utterance" rows="2" spellcheck="false" autocomplete="off" autofocus
-          placeholder="For example: Papa ke liye Cisplatin 50 mg injection chahiye, do vial, &lt;your area&gt; ke paas, kal subah tak. Naam Ravi."></textarea>
+          placeholder="For example: Papa ke liye Cisplatin 50 mg injection chahiye, do vial, apne ilake ke paas, kal subah tak. Naam Ravi."></textarea>
         <div class="row composer-foot">
           <button id="understandBtn" class="btn primary shimmer" type="button">Understand my request</button>
           <label class="voice-toggle"><input id="speakAloud" type="checkbox"> <span>Speak answers aloud</span></label>
           <span class="hint">Press Enter to continue</span>
-        </div>
-        <div id="nearbyBox" class="row nearby" hidden>
-          <button id="locBtn" class="btn ghost" type="button">Use my location</button>
-          <span id="locStatus" class="hint" role="status">Or say the area, for example "near &lt;your area&gt;".</span>
         </div>
       </div>
 
@@ -186,7 +186,7 @@
       <div class="row actions">
         <button id="startBtn" class="btn primary shimmer big" type="button">Yes, start calling the shops</button>
         <button id="changeBtn" class="btn ghost" type="button">No, change something</button>
-        <label class="speed">Playback
+        <label class="speed" id="speedWrap">Playback
           <select id="speedSel" aria-label="Playback speed">
             <option value="1">1x (real time)</option>
             <option value="2">2x</option>
@@ -243,6 +243,7 @@
         <div id="resultExtra" class="extra"></div>
         <div id="morePlan" class="nearby-plan" aria-live="polite" hidden></div>
         <div class="row actions">
+          <a id="resultCallBtn" class="btn primary shimmer tel-btn" hidden>Call shop</a>
           <button id="moreBtn" class="btn primary shimmer" type="button" hidden>Call more shops nearby?</button>
           <button id="speakBtn" class="btn primary shimmer" type="button">Play the result</button>
           <button id="againBtn" class="btn ghost" type="button">Search again</button>

@@ -50,6 +50,7 @@ const ui = {
   lead: $("lead"),
   startBtn: $("startBtn"),
   changeBtn: $("changeBtn"),
+  speedWrap: $("speedWrap"),
   speedSel: $("speedSel"),
   hunt: $("hunt"),
   radar: $("radar"),
@@ -73,6 +74,7 @@ const ui = {
   resultSub: $("resultSub"),
   resultFacts: $("resultFacts"),
   resultExtra: $("resultExtra"),
+  resultCallBtn: $("resultCallBtn"),
   speakBtn: $("speakBtn"),
   againBtn: $("againBtn"),
   shareBtn: $("shareBtn"),
@@ -426,9 +428,12 @@ function setReplayBanner() {
   );
 }
 
-/** Before a hunt: "will be called"; while it runs: "are being called". */
+/** Before a hunt: "will be called"; while it runs: "are being called". Zero stays zero. */
 function nearbyBanner(count, started = false) {
-  const n = count || 8;
+  const n = typeof count === "number" ? count : 8;
+  if (n <= 0) {
+    return "No real nearby pharmacy can be called right now. Each one is asked for permission first.";
+  }
   const shops = `${n} real nearby ${n === 1 ? "pharmacy" : "pharmacies"}`;
   const verb = started ? (n === 1 ? "is being called" : "are being called") : "will be called";
   return `${shops} ${verb}. Each one is asked for permission first.`;
@@ -442,10 +447,10 @@ function setNearbyBanner(count, started = false) {
   );
 }
 
-/** Example text names no real place: the detected area once known, else a placeholder. */
+/** Example text names no real place: the detected area once known, else plain words. */
 function utterancePlaceholder() {
-  const where = app.location && app.location.city ? app.location.city : "<your area>";
-  return `For example: Papa ke liye Cisplatin 50 mg injection chahiye, do vial, ${where} ke paas, kal subah tak. Naam Ravi.`;
+  const where = app.location && app.location.city ? `${app.location.city} ke paas` : "apne ilake ke paas";
+  return `For example: Papa ke liye Cisplatin 50 mg injection chahiye, do vial, ${where}, kal subah tak. Naam Ravi.`;
 }
 
 function distanceText(metres) {
@@ -475,7 +480,13 @@ async function useMyLocation() {
           `in ${LANG_NAME[found.language] || "the local language"}.`;
         setNearbyBanner(found.callable);
         ui.utterance.placeholder = utterancePlaceholder();
-        if (app.parsed) renderReadback(app.parsed);
+        if (app.parsed) {
+          if (app.request && !app.request.area) {
+            await refreshParseWithLocation(placeName(found.label));
+          } else {
+            renderReadback(app.parsed);
+          }
+        }
       } catch (error) {
         ui.locStatus.textContent = problemText(error);
       } finally {
@@ -503,12 +514,68 @@ function nearText(label) {
   return `near ${name}`;
 }
 
+const ASK_NAME_FALLBACK = {
+  "hi-IN": {
+    text: "दुकान वाले को आपका कौन सा नाम बताऊँ? पहला नाम काफ़ी है।",
+    display: "Dukaan wale ko aapka kaun sa naam bataaun? Pehla naam kaafi hai.",
+    language: "hi-IN",
+  },
+  "te-IN": {
+    text: "షాపు వాళ్లకు మీ పేరు ఏమని చెప్పాలి? ఇంటిపేరు అవసరం లేదు.",
+    display: null,
+    language: "te-IN",
+  },
+  "en-IN": {
+    text: "What first name should I give the shop?",
+    display: null,
+    language: "en-IN",
+  },
+};
+
+async function refreshParseWithLocation(area) {
+  const text = (ui.utterance.value || "").trim();
+  if (!text) {
+    renderReadback(app.parsed);
+    return;
+  }
+  try {
+    const result = await api("/api/intake/parse", {
+      method: "POST",
+      body: {
+        text,
+        language: app.lang,
+        playbook: "medicine_hunt",
+        previous: { ...(app.request || {}), area },
+      },
+    });
+    app.parsed = result;
+    app.request = result.request;
+    renderReadback(result);
+  } catch {
+    renderReadback(app.parsed);
+  }
+}
+
 function withLocation(result) {
   if (!isNearbyLive() || !app.location || !result || !result.request) return result;
   const missing = (result.missing || []).filter((item) => item !== "area");
-  const clarify = result.clarify && result.clarify.field === "area" ? null : result.clarify;
-  const request = { ...result.request, area: result.request.area || placeName(app.location.label) };
-  return { ...result, missing, clarify, request };
+  let clarify = result.clarify && result.clarify.field === "area" ? null : result.clarify;
+  const area = result.request.area || placeName(app.location.label);
+  const request = { ...result.request, area };
+  if (!clarify && missing.includes("requester_first_name")) {
+    const lang = request.language || app.lang || "en-IN";
+    clarify = {
+      field: "requester_first_name",
+      question: ASK_NAME_FALLBACK[lang] || ASK_NAME_FALLBACK["en-IN"],
+      options: null,
+    };
+  }
+  let readback = result.readback;
+  if (!clarify && missing.length === 0 && !readback) {
+    const summary = requestLine(request);
+    readback = { text: `${summary}. Is that right?`, display: null, language: request.language || app.lang || "en-IN" };
+  }
+  return { ...result, missing, clarify, request, readback };
 }
 
 function isHybridScenario(scenario) {
@@ -553,6 +620,7 @@ function renderConfig() {
     ui.clarifyInput.placeholder = "For example: the area or a landmark near you";
     ui.startBtn.textContent = "Yes, find the shops to call";
     ui.nearbyBox.hidden = false;
+    if (ui.speedWrap) ui.speedWrap.hidden = true;
     renderSamples();
     if (!support.recognition) {
       ui.micBtn.disabled = true;
@@ -561,6 +629,7 @@ function renderConfig() {
     return;
   }
   ui.nearbyBox.hidden = true;
+  if (ui.speedWrap) ui.speedWrap.hidden = hybrid;
   if (hybrid) {
     ui.modeBadge.textContent = "LIVE CALL (1 OF 8)";
     ui.modeBadge.className = "badge badge-live";
@@ -639,6 +708,13 @@ async function submitUtterance(text, { answer = false } = {}) {
   }
   const words = trimmed.split(/\s+/).length;
   const merge = app.request && (app.editing || answer || (pendingClarify() && words <= 4));
+  let previous = merge ? app.request : null;
+  if (isNearbyLive() && app.location) {
+    const gpsArea = placeName(app.location.label);
+    if (gpsArea && (!previous || !previous.area)) {
+      previous = { ...(previous || {}), area: gpsArea };
+    }
+  }
   clearNotice();
   setBusy(ui.understandBtn, true, "Understanding");
   try {
@@ -648,7 +724,7 @@ async function submitUtterance(text, { answer = false } = {}) {
         text: trimmed,
         language: app.lang,
         playbook: "medicine_hunt",
-        ...(merge ? { previous: app.request } : {}),
+        ...(previous ? { previous } : {}),
       },
     });
     app.parsed = result;
@@ -864,6 +940,7 @@ function renderDemoLimit(result) {
     ui.startBtn.disabled = waiting || !known;
     ui.speedSel.value = "1";
     ui.speedSel.disabled = true;
+    if (ui.speedWrap) ui.speedWrap.hidden = true;
     ui.demoLimit.hidden = waiting;
     ui.nearbyPlan.hidden = true; // the request changed: look the shops up again before calling
     fill(ui.nearbyPlan);
@@ -885,6 +962,7 @@ function renderDemoLimit(result) {
   }
   if (!scenario) {
     ui.speedSel.disabled = false;
+    if (ui.speedWrap) ui.speedWrap.hidden = false;
     const names = app.config.demo_scenarios
       .map((s) => s.request && s.request.medicine && s.request.medicine.display)
       .filter(Boolean);
@@ -897,11 +975,13 @@ function renderDemoLimit(result) {
   if (isHybridScenario(scenario)) {
     ui.speedSel.value = "1";
     ui.speedSel.disabled = true;
+    if (ui.speedWrap) ui.speedWrap.hidden = true;
     ui.demoLimit.textContent =
       "Hybrid live mode: 7 shops are simulated and 1 (Sai Medicals) places a real call to a volunteer who agreed to test calls using your request above.";
     return;
   }
   ui.speedSel.disabled = false;
+  if (ui.speedWrap) ui.speedWrap.hidden = false;
   const recorded = scenario.request;
   if (!recorded) {
     ui.demoLimit.textContent =
@@ -1705,6 +1785,7 @@ function footLines(call, winner) {
       if (have < wanted) lines.push(h("span", { class: "badge-partial" }, `${have} of ${wanted} reported available`));
       if (call.shop.contact_phone) {
         lines.push(h("span", {}, "Call the shop to reserve: ", telLink(call.shop.contact_phone)));
+        lines.push(telButton(call.shop, { small: true }));
       } else {
         lines.push(h("span", {}, "No hold agreed"));
       }
@@ -1715,12 +1796,23 @@ function footLines(call, winner) {
       if (result.restock_eta_text) lines.push(h("span", {}, `Restock: ${result.restock_eta_text}`));
       break;
     case "no_answer":
-      lines.push(h("span", {}, `No answer: ${END_REASON[call.end_reason] || "no one spoke"}`));
+      lines.push(
+        h(
+          "span",
+          {},
+          CONSENT_LABEL[call.end_reason]
+            ? END_REASON[call.end_reason]
+            : `No answer: ${END_REASON[call.end_reason] || "no one spoke"}`,
+        ),
+      );
       break;
     case "needs_check": {
       lines.push(h("span", { class: "badge-check" }, "Needs a check before you rely on it"));
       for (const reason of (call.verification && call.verification.reasons) || []) {
         lines.push(h("span", {}, `Why: ${REASON[reason] || reason}`));
+      }
+      if (call.shop.contact_phone) {
+        lines.push(telButton(call.shop, { small: true }));
       }
       break;
     }
@@ -1750,6 +1842,16 @@ function telLink(e164) {
   const digits = String(e164).replace(/[^+0-9]/g, "");
   const shown = digits.startsWith("+91") ? `+91 ${digits.slice(3, 8)} ${digits.slice(8)}` : digits;
   return h("a", { class: "tel", href: `tel:${digits}` }, shown);
+}
+
+/** Primary Call <shop> action button for available and needs_check results. */
+function telButton(shop, { small = false } = {}) {
+  const digits = String(shop.contact_phone || "").replace(/[^+0-9]/g, "");
+  return h(
+    "a",
+    { class: small ? "btn primary small tel-btn" : "btn primary shimmer tel-btn", href: `tel:${digits}` },
+    `Call ${shop.name}`,
+  );
 }
 
 function basis(result) {
@@ -1800,6 +1902,28 @@ function renderResult(state) {
 
   fill(ui.resultFacts, ...resultFacts(state, best));
   fill(ui.resultExtra, ...resultExtra(state));
+  const checkCall =
+    !best
+      ? calls.find((c) => c.status === "needs_check" && c.shop && c.shop.contact_phone) || null
+      : null;
+  const callShop =
+    best && (best.status === "available" || best.status === "needs_check") && best.shop && best.shop.contact_phone
+      ? best.shop
+      : checkCall
+        ? checkCall.shop
+        : null;
+  if (ui.resultCallBtn) {
+    if (callShop) {
+      const digits = String(callShop.contact_phone).replace(/[^+0-9]/g, "");
+      ui.resultCallBtn.setAttribute("href", `tel:${digits}`);
+      ui.resultCallBtn.textContent = `Call ${callShop.name}`;
+      ui.resultCallBtn.hidden = false;
+      ui.speakBtn.className = "btn ghost";
+    } else {
+      ui.resultCallBtn.hidden = true;
+      ui.speakBtn.className = "btn primary shimmer";
+    }
+  }
   ui.speakBtn.hidden = !spoken || !support.synthesis;
 
   if (!app.announced.has("result")) {
@@ -1883,7 +2007,16 @@ function resultExtra(state) {
   for (const id of summary.needs_check || []) {
     const call = calls.find((c) => c.id === id);
     const reasons = ((call && call.verification && call.verification.reasons) || []).map((r) => REASON[r] || r);
-    lines.push(h("p", {}, h("b", {}, `${shopOf(id)}: `), `needs a check${reasons.length ? ` (${reasons.join("; ")})` : ""}.`));
+    lines.push(
+      h(
+        "p",
+        {},
+        h("b", {}, `${shopOf(id)}: `),
+        `needs a check${reasons.length ? ` (${reasons.join("; ")})` : ""}.`,
+        call && call.shop && call.shop.contact_phone ? " " : null,
+        call && call.shop && call.shop.contact_phone ? telLink(call.shop.contact_phone) : null,
+      ),
+    );
   }
   const referrals = summary.referrals || [];
   if (referrals.length) {
