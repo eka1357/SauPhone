@@ -22,7 +22,7 @@ cd SauPhone
 docker compose up --build
 ```
 
-Then open <http://127.0.0.1:8000>. Tap the first example ("Cisplatin 50 mg, found at Sai Medicals"), then **Yes, start calling the shops**. Eight shops light up, the captions stream in, and about half a minute later you get the result.
+Then open <http://127.0.0.1:8000>. Tap the first example ("Cisplatin 50 mg · 2 vials"), then **Yes, start calling the shops**. Eight shops light up, the captions stream in, and about half a minute later you get the result.
 
 The first build installs the Python packages (a few minutes). Later starts take seconds. If port 8000 is taken, run `PORT=8080 docker compose up --build` and open port 8080. Stop with Ctrl+C, then `docker compose down`.
 
@@ -161,16 +161,17 @@ SARVAM_TTS_VOICE_KN=...           # optional: Karnataka shops are called in Engl
 
 Steps on the day:
 
-1. Start a tunnel to the voice service: `cloudflared tunnel --url http://localhost:8000`. Copy the `https://<name>.trycloudflare.com` address into `PUBLIC_BASE_URL`. Vobiz calls back on this address, so it must match exactly.
-2. Restart the service after every `.env` change: `docker compose up --build` (or stop and start `pnpm dev:voice`).
-3. Check `GET /readyz` and `GET /api/config`: `live_mode` must say `nearby` (or `hybrid`), and `live_reasons` must be empty.
-4. Open the page with the access code: `https://<name>.trycloudflare.com/?code=<LIVE_ACCESS_CODE>`. Without the code, live hunts are refused (403).
-5. The badge reads `LIVE: NEARBY SHOPS`. Press **Use my location** (the browser asks first), or say or type the area. Your location wins over an area named in the request; if they are different places, the page shows both and asks which to use.
-6. After "Yes, find the shops to call", the page lists the shops (name, area, distance, last 4 digits of the number). Nothing is dialled until you press **Call these N shops**. Afterwards, **Call more shops nearby?** appears only if nearby shops remain that were not called today.
-7. Keep the kill switch ready: `curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" $PUBLIC_BASE_URL/api/admin/kill` ends every call at once.
-8. Switch back to demo: set `APP_MODE=demo` (or delete `.env`), restart, and close the tunnel.
+1. Start the voice service bound to loopback (`127.0.0.1` so the tunnel is the only way in): `uv run --project apps/voice uvicorn app.main:create_app --factory --port 8000` (or `docker compose up --build`).
+2. Start the Cloudflare tunnel to loopback (`localhost` can return 502 on Windows IPv6): `cloudflared tunnel --url http://127.0.0.1:8000`. Copy the `https://<name>.trycloudflare.com` address into `PUBLIC_BASE_URL` in `.env`, then restart the server so callbacks reach it.
+3. Check `GET /readyz` and `GET /api/config`: `live_mode` must say `hybrid` (or `nearby`), and `live_reasons` must be empty.
+4. Open the stage URL with the access code: `https://<name>.trycloudflare.com/?code=<LIVE_ACCESS_CODE>`. Without the code, live hunts are refused (403). In stage mode (`?code=` or any live mode), **Speak answers aloud** defaults on and stays on while dictating with Wispr Flow, and `#utterance` is autofocused on load.
+5. For `nearby-live`, the badge reads `LIVE: NEARBY SHOPS`. Press **Use my location** (above the composer box; the browser asks first), or say or type the area. Your location wins over an area named in the request; if they are different places, the page shows both and asks which to use.
+6. After **Yes, find the shops to call**, the page lists the shops (name, area, distance, last 4 digits of the number). Nothing is dialled until you press **Call these N shops**. Afterwards, **Call more shops nearby?** appears only if nearby shops remain that were not called today.
+7. **10-second stage fallback (never dials):** if a live call does not ring within 10 seconds or venue Wi-Fi stalls, open `/?demo=found&speed=2` (same host or `http://127.0.0.1:8000/?demo=found&speed=2`). The `?demo=<scenario>` shortcut always creates a `mode="demo"` hunt with zero live dialing and switches the top badge and honesty banner to `DEMO MODE` even on a live/hybrid host. A saved replay (`/?replay=<share_id>`) always labels both the badge and banner `REPLAY`.
+8. Keep the kill switch ready: `curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" $PUBLIC_BASE_URL/api/admin/kill` ends Vobiz calls at once (on Sarvam it stops new dials).
+9. Switch back to demo: set `APP_MODE=demo` (or delete `.env`), restart, and close the tunnel.
 
-**Call backend: Vobiz (default) or Sarvam Voice Agents.** Hybrid and nearby-live can place their real calls through the hosted Sarvam agent "Sau Phone shop caller" instead of our own Vobiz pipeline ([docs/SARVAM_AGENT.md](docs/SARVAM_AGENT.md), ADR-021). In `.env`:
+**Call backend: Vobiz (default) or Sarvam Voice Agents.** Hybrid and nearby-live can place their real calls through the hosted Sarvam agent "Sau Phone shop caller" instead of our own Vobiz pipeline ([docs/SARVAM_AGENT.md](docs/SARVAM_AGENT.md), ADR-021). Use `CALL_BACKEND=vobiz` when you want live streaming captions and real mid-call early stop on stage; use `CALL_BACKEND=sarvam` for the hosted Sarvam agent:
 
 ```bash
 CALL_BACKEND=sarvam               # vobiz (default) switches back
@@ -180,10 +181,10 @@ SARVAM_VA_APP_ID=... SARVAM_VA_APP_VERSION=... SARVAM_VA_CONNECTION_ID=... SARVA
 
 Vobiz and `SARVAM_TTS_VOICE_*` are not needed then. Steps:
 
-1. Start the tunnel: `cloudflared tunnel --url http://localhost:8000`, and set `PUBLIC_BASE_URL` to the `https://<name>.trycloudflare.com` address. Sarvam posts each call's result to `PUBLIC_BASE_URL/sarvam/webhook`, so it must be reachable from the internet (check with `curl -X POST $PUBLIC_BASE_URL/sarvam/webhook -d '{}'`: a `403` means it is reachable).
+1. Start the tunnel: `cloudflared tunnel --url http://127.0.0.1:8000`, and set `PUBLIC_BASE_URL` to the `https://<name>.trycloudflare.com` address. Sarvam posts each call's result to `PUBLIC_BASE_URL/sarvam/webhook`, so it must be reachable from the internet (check with `curl -X POST $PUBLIC_BASE_URL/sarvam/webhook -d '{}'`: a `403` means it is reachable).
 2. Restart the voice service and check `GET /api/config`: `call_backend` is `sarvam` and `live_reasons` is empty.
-3. Open `https://<name>.trycloudflare.com/?code=<LIVE_ACCESS_CODE>`. Real tiles say Dialing, then Talking with a timer; the transcript and the result appear when each call ends (the page says so).
-4. Sarvam has no API to end a call: when one shop has the medicine, no new calls go out, but calls already connected finish on their own.
+3. Open `https://<name>.trycloudflare.com/?code=<LIVE_ACCESS_CODE>`. Real tiles say `Call placed · mm:ss · notes appear when the call ends`, then `Result received` in neutral ink once the webhook lands; click **View evidence** for the server-verified read-back and transcript.
+4. Sarvam has no API to end a call: the cancel button says **Stop new calls**; when one shop has the medicine, no new calls go out, while already-connected calls finish on their own.
 
 Calls only go out between 09:00 and 21:30 IST. Do-not-call numbers, daily counts and the 24 h map cache live in `NEARBY_STATE_DIR` (default `data/runtime/`, gitignored) and survive restarts.
 
