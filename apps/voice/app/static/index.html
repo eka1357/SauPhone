@@ -132,13 +132,13 @@
             <button type="button" class="lang-btn" role="radio" aria-checked="false" data-lang="te-IN" lang="te">తెలుగు</button>
             <button type="button" class="lang-btn" role="radio" aria-checked="false" data-lang="en-IN">English</button>
           </div>
-          <span class="composer-note">Dictate with Wispr Flow or type</span>
+          <label class="composer-note" for="utterance">Dictate here with Wispr Flow, or type</label>
         </div>
-        <label class="sr-only" for="utterance">Your request</label>
-        <textarea id="utterance" rows="2" spellcheck="false" autocomplete="off"
+        <textarea id="utterance" rows="2" spellcheck="false" autocomplete="off" autofocus
           placeholder="For example: Papa ke liye Cisplatin 50 mg injection chahiye, do vial, &lt;your area&gt; ke paas, kal subah tak. Naam Ravi."></textarea>
         <div class="row composer-foot">
           <button id="understandBtn" class="btn primary shimmer" type="button">Understand my request</button>
+          <label class="voice-toggle"><input id="speakAloud" type="checkbox"> <span>Speak answers aloud</span></label>
           <span class="hint">Press Enter to continue</span>
         </div>
         <div id="nearbyBox" class="row nearby" hidden>

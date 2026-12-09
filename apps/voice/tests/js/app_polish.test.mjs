@@ -205,13 +205,16 @@ function buildDomFromHtml() {
 }
 
 let bootSeq = 0;
+let activeSpoken = [];
 
-async function bootApp({ search = "", config, routes = {} }) {
+async function bootApp({ search = "", config, routes = {}, initialStorage = {} }) {
   bootSeq += 1;
   const { byId, langBtns } = buildDomFromHtml();
   const requests = [];
   const eventSources = [];
-  const storage = new Map();
+  const spoken = [];
+  activeSpoken = spoken;
+  const storage = new Map(Object.entries(initialStorage));
 
   class FakeEventSource {
     constructor(url) {
@@ -252,6 +255,24 @@ async function bootApp({ search = "", config, routes = {} }) {
   const win = {
     location: loc,
     matchMedia: () => ({ matches: true }),
+    speechSynthesis: {
+      speaking: false,
+      pending: false,
+      getVoices: () => [{ lang: "hi-IN", name: "Hindi" }, { lang: "en-IN", name: "English" }],
+      addEventListener: () => {},
+      cancel: () => {},
+      speak: (u) => {
+        activeSpoken.push(u.text);
+        if (u.onend) u.onend();
+      },
+    },
+    SpeechSynthesisUtterance: class {
+      constructor(text) {
+        this.text = text;
+        this.lang = "";
+        this.rate = 1;
+      }
+    },
     setTimeout,
     clearTimeout,
     setInterval: () => 1,
@@ -274,6 +295,8 @@ async function bootApp({ search = "", config, routes = {} }) {
   globalThis.location = loc;
   globalThis.history = win.history;
   globalThis.localStorage = win.localStorage;
+  globalThis.speechSynthesis = win.speechSynthesis;
+  globalThis.SpeechSynthesisUtterance = win.SpeechSynthesisUtterance;
   globalThis.EventSource = FakeEventSource;
   globalThis.ResizeObserver = undefined;
   globalThis.fetch = async (url, opts = {}) => {
@@ -301,7 +324,7 @@ async function bootApp({ search = "", config, routes = {} }) {
   await import(`${APP_URL}?boot=${bootSeq}`);
   // Flush microtasks from async init()
   for (let i = 0; i < 8; i += 1) await new Promise((r) => setTimeout(r, 5));
-  return { byId, requests, eventSources, storage };
+  return { byId, requests, eventSources, storage, spoken };
 }
 
 const FOUND_SAMPLE = {
@@ -622,4 +645,50 @@ test("P0-3: available win uses available class (not green check) and shows Found
   assert.equal(byId.get("huntStatus").classList.contains("pill-available"), true);
   assert.equal(byId.get("result").classList.contains("available"), true);
   assert.equal(byId.get("resultEyebrow").textContent, "In stock");
+});
+
+test("P0-4: Wispr Flow dictation keeps Speak answers aloud on, autofocuses #utterance, and persists toggle", async () => {
+  const hybridConfig = {
+    mode: "live",
+    live_available: true,
+    live_reasons: [],
+    hybrid_live: true,
+    nearby_live: false,
+    allow_holds: true,
+    live_mode: "hybrid",
+    call_backend: "vobiz",
+    demo_scenarios: [FOUND_SAMPLE],
+  };
+
+  const { byId, storage, spoken } = await bootApp({
+    search: "?code=stage-secret",
+    config: hybridConfig,
+    routes: { "/api/intake/parse": PARSE_FOUND },
+  });
+
+  // Autofocus on load + Speak answers aloud defaults on in stage mode.
+  assert.equal(byId.get("utterance").focused, true);
+  assert.equal(byId.get("speakAloud").checked, true);
+
+  // Simulating Wispr Flow dictation via input event must NOT turn spoken answers off.
+  byId.get("utterance").value = FOUND_SAMPLE.sample_utterance;
+  byId.get("utterance").dispatchEvent({ type: "input", target: byId.get("utterance") });
+  assert.equal(byId.get("speakAloud").checked, true);
+
+  // Submit and verify read-back is spoken aloud.
+  byId.get("understandBtn").click();
+  for (let i = 0; i < 6; i += 1) await new Promise((r) => setTimeout(r, 5));
+  assert.ok(spoken.length >= 1, "expected read-back to be spoken aloud after Wispr Flow input");
+
+  // User turns toggle off -> persisted to localStorage and honored on next load.
+  byId.get("speakAloud").checked = false;
+  byId.get("speakAloud").dispatchEvent({ type: "change", target: byId.get("speakAloud") });
+  assert.equal(storage.get("sau_phone_speak_aloud"), "0");
+
+  const second = await bootApp({
+    search: "?code=stage-secret",
+    config: hybridConfig,
+    initialStorage: { sau_phone_speak_aloud: "0" },
+  });
+  assert.equal(second.byId.get("speakAloud").checked, false);
 });

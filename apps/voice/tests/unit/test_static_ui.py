@@ -311,3 +311,19 @@ def test_no_false_success_cues_on_received_or_available() -> None:
     assert '!result.classList.contains("available")' in motion
     js = read("app.js")
     assert 'ui.huntHeldLabel.textContent = "Found"' in js
+
+
+def test_wispr_flow_label_autofocus_and_persistent_speak_toggle() -> None:
+    """P0-4: Wispr Flow dictation never silences spoken replies; composer has proper label
+    and autofocus; Speak answers aloud toggle persists."""
+    html = read("index.html")
+    assert (
+        '<label class="composer-note" for="utterance">Dictate here with Wispr Flow, or type</label>'
+        in html
+    )
+    assert 'id="utterance"' in html and "autofocus" in html
+    assert 'id="speakAloud"' in html and "Speak answers aloud" in html
+    js = read("app.js")
+    assert 'addEventListener("input"' not in js
+    assert "sau_phone_speak_aloud" in js
+    assert "shouldSpeak()" in js

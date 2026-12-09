@@ -661,8 +661,27 @@ h1 em {
 }
 
 .composer-note {
-  font-size: 12.5px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.voice-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
   color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.voice-toggle input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--ink-btn);
+  cursor: pointer;
 }
 
 .lang {
@@ -2053,7 +2072,7 @@ textarea:focus {
   }
 
   .composer-note {
-    display: none;
+    font-size: 13px;
   }
 
   textarea {

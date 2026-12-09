@@ -29,6 +29,7 @@ const ui = {
   micHint: $("micHint"),
   utterance: $("utterance"),
   understandBtn: $("understandBtn"),
+  speakAloud: $("speakAloud"),
   chips: $("sampleChips"),
   langBtns: [...document.querySelectorAll(".lang-btn")],
   readback: $("readback"),
@@ -295,7 +296,8 @@ const app = {
   parsed: null, // last /api/intake/parse response
   request: null, // the request being confirmed
   editing: false, // the next sentence edits `request` instead of starting over
-  usedVoice: false, // the person used the microphone: reply by voice too
+  usedVoice: false, // the person used the browser microphone: also listen for yes/no
+  speakAloud: false, // persistent user preference: speak read-back and results aloud (never cleared by typing/Wispr Flow)
   hunt: null, // { id, token, shareId }
   stream: null,
   state: emptyState(),
@@ -314,6 +316,35 @@ const app = {
 
 let recognizer = null;
 const tileViews = new Map(); // call id -> element handles
+
+const SPEAK_PREF_KEY = "sau_phone_speak_aloud";
+
+function shouldSpeak() {
+  return Boolean(app.speakAloud || app.usedVoice);
+}
+
+function readSpeakPref() {
+  try {
+    const saved = window.localStorage && window.localStorage.getItem(SPEAK_PREF_KEY);
+    if (saved === "1") return true;
+    if (saved === "0") return false;
+  } catch {
+    // Private browsing or blocked storage: fall back to session default.
+  }
+  return null;
+}
+
+function setSpeakAloud(value, { persist = false } = {}) {
+  app.speakAloud = Boolean(value);
+  if (ui.speakAloud) ui.speakAloud.checked = app.speakAloud;
+  if (persist) {
+    try {
+      if (window.localStorage) window.localStorage.setItem(SPEAK_PREF_KEY, app.speakAloud ? "1" : "0");
+    } catch {
+      // Ignore storage quota / privacy errors.
+    }
+  }
+}
 
 function setLang(lang) {
   app.lang = lang;
@@ -643,7 +674,7 @@ function handleParseError(error) {
     ui.readback.hidden = true;
     app.parsed = null;
     app.request = null;
-    if (spoken && app.usedVoice) speak(spoken);
+    if (spoken && shouldSpeak()) speak(spoken);
     return;
   }
   showNotice(problemText(error));
@@ -768,12 +799,12 @@ function renderReadback(raw) {
     announce(`Is this right? ${readback ? readback.display || readback.text : ""}`);
   }
 
-  // Voice loop: speak what we understood, then listen for yes or no.
-  if (app.usedVoice && support.synthesis) {
+  // Voice loop: speak what we understood when spoken replies are on; auto-listen only for browser mic.
+  if (shouldSpeak() && support.synthesis) {
     const line = waiting && result.clarify ? result.clarify.question : readback;
     if (line) {
       speak(line, (ok) => {
-        if (ok && support.recognition && !app.hunt && !recognizer) {
+        if (ok && app.usedVoice && support.recognition && !app.hunt && !recognizer) {
           startListening({ purpose: waiting ? "answer" : "confirm" });
         }
       });
@@ -1775,7 +1806,7 @@ function renderResult(state) {
     app.announced.add("result");
     offerMoreShops();
     announce(spoken ? spoken.display || spoken.text : resultTitle(hunt, best));
-    if (app.usedVoice && spoken && !app.spokeResult) {
+    if (shouldSpeak() && spoken && !app.spokeResult) {
       app.spokeResult = true;
       speak(spoken);
     }
@@ -2032,9 +2063,11 @@ function bindEvents() {
       submitUtterance(ui.utterance.value);
     }
   });
-  ui.utterance.addEventListener("input", () => {
-    app.usedVoice = false; // typing or Wispr Flow dictation: stay silent unless the mic is used
-  });
+  if (ui.speakAloud) {
+    ui.speakAloud.addEventListener("change", () => {
+      setSpeakAloud(ui.speakAloud.checked, { persist: true });
+    });
+  }
   ui.micBtn.addEventListener("click", toggleMic);
   for (const button of ui.langBtns) {
     button.addEventListener("click", () => setLang(button.dataset.lang));
@@ -2110,11 +2143,18 @@ async function init() {
     return;
   }
   renderConfig();
+  const stageMode = Boolean(app.liveCode || (app.config && app.config.live_mode !== "demo"));
+  const savedSpeak = readSpeakPref();
+  const voiceParam = params.get("voice");
+  const initialSpeak = voiceParam === "1" ? true : voiceParam === "0" ? false : savedSpeak !== null ? savedSpeak : stageMode;
+  setSpeakAloud(initialSpeak);
   if (params.get("replay")) {
     await startReplay(params.get("replay"), speed > 1 ? speed : 4);
   } else if (params.get("demo")) {
-    app.usedVoice = params.get("voice") === "1";
+    if (voiceParam === "1") app.usedVoice = true;
     await autoDemo(params.get("demo"), speed);
+  } else {
+    ui.utterance.focus();
   }
 }
 
