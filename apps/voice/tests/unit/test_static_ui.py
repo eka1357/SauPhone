@@ -397,3 +397,17 @@ def test_p1_early_stop_cue_shows_winner_and_time() -> None:
     js = read("app.js")
     assert "Stopped: ${winner.shop.name} already has it" in js
     assert "function elapsedLabel(iso)" in js
+
+
+def test_a5_tile_polish_no_wrap_langchip_and_readable_received_label() -> None:
+    """A5: language badge stays on title row, no-answer empty state shown, .received > 12.5px."""
+    css = read("styles.css")
+    h3_rule = css.split(".tile-head h3 {", 1)[1].split("}", 1)[0]
+    assert "flex-wrap: nowrap" in h3_rule
+    lang_rule = css.split(".langchip {", 1)[1].split("}", 1)[0]
+    assert "flex: none" in lang_rule and "white-space: nowrap" in lang_rule
+    received_rule = css.split(".tile .received {", 1)[1].split("}", 1)[0]
+    match = re.search(r"font-size:\s*([0-9.]+)px", received_rule)
+    assert match is not None and float(match.group(1)) > 12.5
+    assert ".cap-empty {" in css
+    assert "No conversation:" in read("app.js")

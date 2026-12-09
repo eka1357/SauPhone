@@ -1348,3 +1348,108 @@ test("A4: evidence panel shows English gloss under Hindi and Telugu read-back an
   const enGlosses = byId.get("convoProof").querySelectorAll(".gloss");
   assert.equal(enGlosses.length, 0);
 });
+
+test("A5: no-answer tiles show 'No conversation: <reason>' in the empty transcript area and wrap shop name cleanly", async () => {
+  const { byId, eventSources } = await bootApp({
+    search: "?demo=found&speed=4",
+    config: {
+      mode: "demo",
+      live_available: false,
+      live_reasons: [],
+      hybrid_live: false,
+      nearby_live: false,
+      allow_holds: false,
+      live_mode: "demo",
+      call_backend: "vobiz",
+      demo_scenarios: [FOUND_SAMPLE],
+    },
+    routes: {
+      "/api/intake/parse": PARSE_FOUND,
+      "/api/hunts": {
+        status: 201,
+        body: { hunt_id: "h-a5", view_token: "tok", share_id: "sh-a5", status: "dialing", stream_url: "/api/hunts/h-a5/events?token=tok" },
+      },
+    },
+  });
+
+  eventSources[0].emit("hunt.snapshot", {
+    v: 1,
+    seq: 1,
+    type: "hunt.snapshot",
+    at: "2026-12-09T10:00:22.000Z",
+    data: {
+      last_seq: 1,
+      hunt: {
+        id: "h-a5",
+        status: "exhausted",
+        mode: "demo",
+        request: FOUND_SAMPLE.request,
+        requested_quantity: 2,
+        held_quantity: 0,
+        winner_call_id: null,
+        started_at: "2026-12-09T10:00:00.000Z",
+        ended_at: "2026-12-09T10:00:22.000Z",
+        summary: { best_call_id: null, holds: [], available: [], referrals: [], needs_check: [], spoken: null },
+      },
+      calls: [
+        {
+          id: "c-busy",
+          seq: 1,
+          worker: "demo",
+          shop: { id: "s1", name: "Gupta Medical Store", area: "Ameerpet", address: "Near ATM", is_demo: true },
+          status: "no_answer",
+          end_reason: "busy",
+          language: "en-IN",
+          line_wait: false,
+          ended_at: "2026-12-09T10:00:10.000Z",
+          captions: [],
+          result: null,
+          verification: null,
+        },
+        {
+          id: "c-noans",
+          seq: 2,
+          worker: "demo",
+          shop: { id: "s2", name: "Sri Balaji Pharmacy", area: "Ameerpet", address: "Main Rd", is_demo: true },
+          status: "no_answer",
+          end_reason: "no_answer",
+          language: "te-IN",
+          line_wait: false,
+          ended_at: "2026-12-09T10:00:22.000Z",
+          captions: [],
+          result: null,
+          verification: null,
+        },
+        {
+          id: "c-spoke",
+          seq: 3,
+          worker: "demo",
+          shop: { id: "s3", name: "Sai Medicals", area: "Ameerpet", address: "Shop 4", is_demo: true },
+          status: "no_stock",
+          end_reason: "completed",
+          language: "hi-IN",
+          line_wait: false,
+          ended_at: "2026-12-09T10:00:15.000Z",
+          captions: [{ caption_id: "k1", speaker: "shop", language: "hi-IN", text: "नहीं है जी।", text_en: "Don't have it." }],
+          result: { in_stock: false },
+          verification: null,
+        },
+      ],
+    },
+  });
+
+  const tiles = byId.get("tiles").querySelectorAll(".tile");
+  const busyEmpty = tiles[0].querySelector(".cap-empty");
+  assert.equal(busyEmpty.hidden, false);
+  assert.equal(busyEmpty.textContent, "No conversation: line busy");
+  assert.equal(tiles[0].querySelector(".shop-name").textContent, "Gupta Medical Store");
+  assert.equal(tiles[0].querySelector(".langchip").textContent, "EN");
+
+  const noAnsEmpty = tiles[1].querySelector(".cap-empty");
+  assert.equal(noAnsEmpty.hidden, false);
+  assert.equal(noAnsEmpty.textContent, "No conversation: nobody picked up");
+
+  // Tile with captions hides the empty placeholder
+  const spokeEmpty = tiles[2].querySelector(".cap-empty");
+  assert.equal(spokeEmpty.hidden, true);
+});

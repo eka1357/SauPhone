@@ -1541,11 +1541,21 @@ textarea:focus {
   color: var(--text);
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
+  min-width: 0;
+}
+
+.tile-head .shop-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .langchip {
+  flex: none;
+  white-space: nowrap;
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -1656,6 +1666,18 @@ textarea:focus {
   margin-top: 2px;
   font-size: 11.5px;
   color: #555551;
+}
+
+.cap-empty {
+  margin: auto 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  border: 1px dashed var(--line);
+  color: #555551;
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-align: center;
 }
 
 /* Hold / wait indicator */
@@ -1845,7 +1867,7 @@ textarea:focus {
 .tile .received {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -2091,13 +2113,23 @@ textarea:focus {
   }
 
   .tile-head h3 {
-    font-size: 22px;
-    line-height: 28px;
+    font-size: 20px;
+    line-height: 26px;
   }
 
   .cap {
     font-size: 18px;
     line-height: 26px;
+  }
+
+  .cap-empty {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .tile .received {
+    font-size: 15px;
+    line-height: 20px;
   }
 
   .pill,

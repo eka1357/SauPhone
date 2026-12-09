@@ -1565,12 +1565,17 @@ function renderTiles(state) {
 function createTile(call) {
   const shop = call.shop;
   const pill = h("span", { class: "pill pill-queued" }, "Queued");
-  const caps = h("div", {
-    class: "caps",
-    role: "region",
-    tabindex: "0",
-    "aria-label": `Conversation with ${shop.name}`,
-  });
+  const emptyCaps = h("p", { class: "cap-empty", hidden: true });
+  const caps = h(
+    "div",
+    {
+      class: "caps",
+      role: "region",
+      tabindex: "0",
+      "aria-label": `Conversation with ${shop.name}`,
+    },
+    emptyCaps,
+  );
   const fullBtn = h(
     "button",
     { class: "btn ghost small convo-btn", type: "button", hidden: true, "aria-haspopup": "dialog" },
@@ -1597,7 +1602,7 @@ function createTile(call) {
       h(
         "div",
         {},
-        h("h3", {}, shop.name, langChip),
+        h("h3", {}, h("span", { class: "shop-name", title: shop.name }, shop.name), langChip),
         h(
           "p",
           { class: "where" },
@@ -1628,7 +1633,7 @@ function createTile(call) {
     hold,
     foot,
   );
-  const view = { root, pill, caps, fullBtn, pending, received, hold, holdText, foot, langChip, seen: new Set(), footKey: "", pinned: true };
+  const view = { root, pill, caps, emptyCaps, fullBtn, pending, received, hold, holdText, foot, langChip, seen: new Set(), footKey: "", pinned: true };
   // Scrolled up to read: stay there. Back at the bottom: follow new turns again.
   caps.addEventListener("scroll", () => {
     view.pinned = isAtBottom(caps);
@@ -1672,6 +1677,11 @@ function updateTile(view, call, winner) {
   if (fresh.length && app.convoCallId === call.id) {
     appendCaptions(ui.convoList, fresh.map((caption) => captionNode(caption, call)), app.convoPinned);
   }
+  const noConvo = call.status === "no_answer" && call.captions.length === 0;
+  if (noConvo) {
+    view.emptyCaps.textContent = `No conversation: ${END_REASON[call.end_reason] || "no one spoke"}`;
+  }
+  view.emptyCaps.hidden = !noConvo;
   const hasProof = Boolean(PROOF_STATUSES.has(call.status) && call.result);
   view.fullBtn.textContent = hasProof ? "View evidence" : "View full conversation";
   view.fullBtn.hidden = !hasProof && call.captions.length === 0;
