@@ -306,6 +306,7 @@ const app = {
   spokeResult: false,
   announced: new Set(),
   replay: false,
+  forceDemo: false,
   liveCode: "",
   location: null, // nearby-live: { lat, lng, label, callable } after "Use my location"
 };
@@ -340,12 +341,12 @@ function scrollTo(node) {
 // Step 1: ask (type, speak or dictate with Wispr Flow)
 
 function isHybridLive() {
-  return Boolean(app.config && app.config.hybrid_live);
+  return Boolean(!app.forceDemo && !app.replay && app.config && app.config.hybrid_live);
 }
 
 /** CALL_BACKEND=sarvam: a hosted Sarvam agent talks to the shop; the transcript lands at the end. */
 function isSarvamBackend() {
-  return Boolean(app.config && app.config.call_backend === "sarvam" && app.config.live_mode !== "demo");
+  return Boolean(!app.forceDemo && app.config && app.config.call_backend === "sarvam" && app.config.live_mode !== "demo");
 }
 
 const SARVAM_NOTE = "Transcript appears when each call ends.";
@@ -366,7 +367,31 @@ function pillLabel(call) {
 }
 
 function isNearbyLive() {
-  return Boolean(app.config && app.config.live_mode === "nearby");
+  return Boolean(!app.forceDemo && !app.replay && app.config && app.config.live_mode === "nearby");
+}
+
+function setDemoBanner() {
+  ui.modeBadge.textContent = "DEMO MODE";
+  ui.modeBadge.className = "badge badge-demo";
+  ui.modeBadge.title = "Demo mode: simulated shops, no real phone is called";
+  ui.honesty.classList.remove("honesty-live");
+  fill(
+    ui.honesty,
+    h("strong", {}, "Demo mode. "),
+    "The shops, voices and calls below are simulated and replayed through the real search engine. No real phone is called. Nothing here is a real medicine stock.",
+  );
+}
+
+function setReplayBanner() {
+  ui.modeBadge.textContent = "REPLAY";
+  ui.modeBadge.className = "badge badge-demo";
+  ui.modeBadge.title = "Replay of a recorded search. No real phone is called.";
+  ui.honesty.classList.remove("honesty-live");
+  fill(
+    ui.honesty,
+    h("strong", {}, "Replay. "),
+    "Playback of a recorded search. No real phone is called.",
+  );
 }
 
 /** Before a hunt: "will be called"; while it runs: "are being called". */
@@ -460,6 +485,26 @@ function isHybridScenario(scenario) {
 
 function renderConfig() {
   const { mode } = app.config;
+  if (app.replay) {
+    setReplayBanner();
+    ui.nearbyBox.hidden = true;
+    renderSamples();
+    if (!support.recognition) {
+      ui.micBtn.disabled = true;
+      ui.micHint.textContent = "This browser has no speech input. Type, or dictate with Wispr Flow.";
+    }
+    return;
+  }
+  if (app.forceDemo) {
+    setDemoBanner();
+    ui.nearbyBox.hidden = true;
+    renderSamples();
+    if (!support.recognition) {
+      ui.micBtn.disabled = true;
+      ui.micHint.textContent = "This browser has no speech input. Type, or dictate with Wispr Flow.";
+    }
+    return;
+  }
   const hybrid = isHybridLive();
   if (isNearbyLive()) {
     ui.modeBadge.textContent = "LIVE: NEARBY SHOPS";
@@ -483,9 +528,10 @@ function renderConfig() {
     }
     return;
   }
-  ui.modeBadge.textContent = hybrid ? "LIVE CALL (1 OF 8)" : mode === "live" ? "LIVE READY" : "DEMO MODE";
-  ui.modeBadge.className = `badge ${hybrid || mode === "live" ? "badge-live" : "badge-demo"}`;
+  ui.nearbyBox.hidden = true;
   if (hybrid) {
+    ui.modeBadge.textContent = "LIVE CALL (1 OF 8)";
+    ui.modeBadge.className = "badge badge-live";
     ui.modeBadge.title = "7 simulated shops and 1 real call to a volunteer";
     ui.honesty.classList.add("honesty-live");
     fill(ui.honesty,
@@ -493,6 +539,11 @@ function renderConfig() {
       "7 shops are simulated and 1 is a real call to a volunteer who agreed to test calls. Nothing here is a real medicine stock.",
       isSarvamBackend() ? ` ${SARVAM_NOTE}` : null,
     );
+  } else if (mode === "live") {
+    ui.modeBadge.textContent = "LIVE READY";
+    ui.modeBadge.className = "badge badge-live";
+  } else {
+    setDemoBanner();
   }
   renderSamples();
   if (!support.recognition) {
@@ -946,8 +997,10 @@ function resetBoard() {
   ui.huntHeld.textContent = "0 / 0";
 }
 
-function showHunt({ replay = false } = {}) {
+function showHunt({ replay = false, demo = false } = {}) {
   app.replay = replay;
+  if (replay) setReplayBanner();
+  else if (demo) setDemoBanner();
   ui.ask.hidden = true;
   ui.readback.hidden = true;
   ui.hunt.hidden = false;
@@ -1129,8 +1182,9 @@ async function offerMoreShops() {
   }
 }
 
-async function startHunt() {
-  if (isNearbyLive()) {
+async function startHunt({ forceDemo = false } = {}) {
+  const demoOnly = Boolean(forceDemo || app.forceDemo);
+  if (!demoOnly && isNearbyLive()) {
     if (ui.startBtn.disabled || !app.request) return;
     stopListening();
     stopSpeaking();
@@ -1143,7 +1197,7 @@ async function startHunt() {
   stopSpeaking();
   clearNotice();
   ui.startBtn.disabled = true;
-  const hybrid = isHybridScenario(scenario);
+  const hybrid = !demoOnly && isHybridScenario(scenario);
   app.speed = hybrid ? 1 : Number(ui.speedSel.value) || 1;
   const headers = { "Idempotency-Key": uid() };
   if (hybrid && app.liveCode) headers["X-Live-Code"] = app.liveCode;
@@ -1161,7 +1215,7 @@ async function startHunt() {
     });
     app.hunt = { id: created.hunt_id, token: created.view_token, shareId: created.share_id };
     resetBoard();
-    showHunt();
+    showHunt({ demo: !hybrid });
     app.clock = { at: Date.now(), real: performance.now() };
     startTicker();
     openStream(created.stream_url);
@@ -1840,6 +1894,8 @@ function tick() {
 // Replay of a shared, recorded hunt (/?replay=<share_id>)
 
 async function startReplay(shareId, speed) {
+  app.replay = true;
+  setReplayBanner();
   app.speed = speed;
   try {
     const data = await api(`/api/share/${encodeURIComponent(shareId)}`);
@@ -1891,9 +1947,11 @@ function searchAgain() {
   app.request = null;
   app.editing = false;
   app.usedVoice = false;
-  if (app.replay) {
+  if (app.replay || app.forceDemo) {
     app.replay = false;
+    app.forceDemo = false;
     history.replaceState(null, "", location.pathname);
+    if (app.config) renderConfig();
   }
   ui.hunt.hidden = true;
   ui.readback.hidden = true;
@@ -1959,7 +2017,7 @@ function bindEvents() {
     event.preventDefault();
     answerClarify(ui.clarifyInput.value);
   });
-  ui.startBtn.addEventListener("click", startHunt);
+  ui.startBtn.addEventListener("click", () => startHunt());
   ui.changeBtn.addEventListener("click", changeRequest);
   ui.speedSel.addEventListener("change", () => {
     app.speed = Number(ui.speedSel.value) || 1;
@@ -1985,6 +2043,8 @@ function bindEvents() {
 }
 
 async function autoDemo(scenarioId, speed) {
+  app.forceDemo = true;
+  setDemoBanner();
   const scenario = app.config.demo_scenarios.find((s) => s.id === scenarioId);
   if (!scenario || !scenario.sample_utterance) return;
   if (![...ui.speedSel.options].some((option) => option.value === String(speed))) {
@@ -1993,7 +2053,7 @@ async function autoDemo(scenarioId, speed) {
   ui.speedSel.value = String(speed);
   ui.utterance.value = scenario.sample_utterance;
   await submitUtterance(scenario.sample_utterance);
-  if (!ui.startBtn.disabled) await startHunt();
+  if (!ui.startBtn.disabled) await startHunt({ forceDemo: true });
 }
 
 async function init() {
@@ -2001,6 +2061,8 @@ async function init() {
   setLang("hi-IN");
   const params = new URLSearchParams(window.location.search);
   app.liveCode = (params.get("code") || "").trim();
+  app.replay = Boolean(params.get("replay"));
+  app.forceDemo = Boolean(!app.replay && params.get("demo"));
   const speed = Math.min(8, Math.max(0.25, Number(params.get("speed")) || 1));
   try {
     app.config = await api("/api/config");

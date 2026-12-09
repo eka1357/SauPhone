@@ -280,3 +280,13 @@ def test_a_name_as_said_shows_the_spelling_chip_and_needs_confirming() -> None:
     )
     assert "ui.startBtn.disabled = waiting || !known;" in js
     assert ".spell-chip {" in read("styles.css")
+
+
+def test_demo_shortcut_and_replay_never_dial_or_claim_live() -> None:
+    """P0-1: ?demo=<scenario> forces mode='demo' even on live hosts; demo/replay show own banner."""
+    js = read("app.js")
+    assert "await startHunt({ forceDemo: true })" in js
+    assert "function setDemoBanner()" in js
+    assert "function setReplayBanner()" in js
+    assert 'ui.modeBadge.textContent = "REPLAY"' in js
+    assert "!app.forceDemo && !app.replay" in js

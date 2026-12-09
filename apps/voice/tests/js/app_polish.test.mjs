@@ -1,0 +1,433 @@
+// Behavioral tests for apps/voice/app/static/app.js using a lightweight in-memory DOM.
+// Runs under `node --test apps/voice/tests/js/*.test.mjs` with zero external dependencies.
+
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const STATIC_DIR = path.resolve(HERE, "../../app/static");
+const INDEX_HTML = fs.readFileSync(path.join(STATIC_DIR, "index.html"), "utf8");
+const APP_URL = pathToFileURL(path.join(STATIC_DIR, "app.js")).href;
+
+class FakeClassList {
+  constructor(initial = "") {
+    this._set = new Set(String(initial).split(/\s+/).filter(Boolean));
+  }
+  add(...names) {
+    for (const n of names) if (n) this._set.add(n);
+  }
+  remove(...names) {
+    for (const n of names) this._set.delete(n);
+  }
+  toggle(name, force) {
+    if (force === undefined) {
+      if (this._set.has(name)) {
+        this._set.delete(name);
+        return false;
+      }
+      this._set.add(name);
+      return true;
+    }
+    if (force) this._set.add(name);
+    else this._set.delete(name);
+    return Boolean(force);
+  }
+  contains(name) {
+    return this._set.has(name);
+  }
+  toString() {
+    return [...this._set].join(" ");
+  }
+}
+
+class FakeElement {
+  constructor(tag, { id = "", className = "", attrs = {} } = {}) {
+    this.tagName = tag.toUpperCase();
+    this.id = id;
+    this.attributes = { ...attrs };
+    this.dataset = {};
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k.startsWith("data-")) {
+        const camel = k.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+        this.dataset[camel] = v;
+      }
+    }
+    this.classList = new FakeClassList(className);
+    this.children = [];
+    this._text = "";
+    this.hidden = Boolean(attrs.hidden !== undefined);
+    this.disabled = false;
+    this.checked = false;
+    this.value = "";
+    this.placeholder = attrs.placeholder || "";
+    this.title = attrs.title || "";
+    this.tabIndex = 0;
+    this.open = false;
+    this.scrollTop = 0;
+    this.scrollHeight = 100;
+    this.clientHeight = 100;
+    this.listeners = new Map();
+    this.options = [];
+    this.style = {};
+    this.focused = false;
+  }
+  get className() {
+    return this.classList.toString();
+  }
+  set className(val) {
+    this.classList = new FakeClassList(val);
+  }
+  get textContent() {
+    if (this.children.length === 0) return this._text;
+    return this.children.map((c) => (typeof c === "string" ? c : c.textContent)).join("");
+  }
+  set textContent(val) {
+    this.children = [];
+    this._text = String(val ?? "");
+  }
+  setAttribute(name, val) {
+    const str = String(val);
+    this.attributes[name] = str;
+    if (name === "class") this.className = str;
+    if (name === "id") this.id = str;
+    if (name === "hidden") this.hidden = true;
+    if (name.startsWith("data-")) {
+      const camel = name.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+      this.dataset[camel] = str;
+    }
+  }
+  getAttribute(name) {
+    return this.attributes[name] ?? null;
+  }
+  removeAttribute(name) {
+    delete this.attributes[name];
+    if (name === "hidden") this.hidden = false;
+    if (name === "open") this.open = false;
+  }
+  addEventListener(type, fn) {
+    if (!this.listeners.has(type)) this.listeners.set(type, []);
+    this.listeners.get(type).push(fn);
+  }
+  dispatchEvent(event) {
+    for (const fn of this.listeners.get(event.type) || []) fn(event);
+  }
+  click() {
+    if (this.disabled) return;
+    if (this.onclick) this.onclick({ type: "click", target: this });
+    this.dispatchEvent({ type: "click", target: this, preventDefault() {} });
+  }
+  append(...nodes) {
+    for (const node of nodes) {
+      if (node === null || node === undefined) continue;
+      this.children.push(node);
+      if (this.tagName === "SELECT" && node instanceof FakeElement && node.tagName === "OPTION") {
+        this.options.push(node);
+      }
+    }
+  }
+  replaceChildren(...nodes) {
+    this._text = "";
+    this.children = [];
+    this.append(...nodes);
+  }
+  focus() {
+    this.focused = true;
+  }
+  scrollIntoView() {}
+  showModal() {
+    this.open = true;
+  }
+  close() {
+    this.open = false;
+    this.dispatchEvent({ type: "close", target: this });
+  }
+  querySelectorAll(sel) {
+    const out = [];
+    const match = (el) => {
+      if (!(el instanceof FakeElement)) return false;
+      if (sel.startsWith(".")) return el.classList.contains(sel.slice(1));
+      if (sel.startsWith("#")) return el.id === sel.slice(1);
+      return el.tagName.toLowerCase() === sel.toLowerCase();
+    };
+    const walk = (node) => {
+      for (const child of node.children || []) {
+        if (child instanceof FakeElement) {
+          if (match(child)) out.push(child);
+          walk(child);
+        }
+      }
+    };
+    walk(this);
+    return out;
+  }
+  querySelector(sel) {
+    return this.querySelectorAll(sel)[0] || null;
+  }
+}
+
+function buildDomFromHtml() {
+  const byId = new Map();
+  const langBtns = [];
+  const tagRe = /<([a-zA-Z0-9-]+)([^>]*)>/g;
+  let m;
+  while ((m = tagRe.exec(INDEX_HTML)) !== null) {
+    const [, tag, rawAttrs] = m;
+    const attrs = {};
+    const attrRe = /([a-zA-Z0-9_-]+)(?:="([^"]*)")?/g;
+    let a;
+    while ((a = attrRe.exec(rawAttrs)) !== null) {
+      attrs[a[1]] = a[2] ?? "";
+    }
+    const el = new FakeElement(tag, {
+      id: attrs.id || "",
+      className: attrs.class || "",
+      attrs,
+    });
+    if (attrs.id) byId.set(attrs.id, el);
+    if (el.classList.contains("lang-btn")) langBtns.push(el);
+  }
+  const speedSel = byId.get("speedSel");
+  if (speedSel) {
+    for (const v of ["1", "2", "4"]) {
+      const opt = new FakeElement("option");
+      opt.value = v;
+      opt.textContent = `${v}x`;
+      speedSel.append(opt);
+    }
+    speedSel.value = "1";
+  }
+  const root = new FakeElement("body");
+  for (const el of byId.values()) root.children.push(el);
+  return { byId, langBtns, root };
+}
+
+let bootSeq = 0;
+
+async function bootApp({ search = "", config, routes = {} }) {
+  bootSeq += 1;
+  const { byId, langBtns } = buildDomFromHtml();
+  const requests = [];
+  const eventSources = [];
+  const storage = new Map();
+
+  class FakeEventSource {
+    constructor(url) {
+      this.url = url;
+      this.readyState = 1;
+      this.listeners = new Map();
+      this.closed = false;
+      eventSources.push(this);
+    }
+    addEventListener(type, fn) {
+      if (!this.listeners.has(type)) this.listeners.set(type, []);
+      this.listeners.get(type).push(fn);
+    }
+    emit(type, payload) {
+      const data = typeof payload === "string" ? payload : JSON.stringify(payload);
+      for (const fn of this.listeners.get(type) || []) fn({ data });
+    }
+    close() {
+      this.closed = true;
+      this.readyState = 2;
+    }
+  }
+  FakeEventSource.CLOSED = 2;
+
+  const doc = {
+    getElementById: (id) => byId.get(id) || null,
+    querySelectorAll: (sel) => (sel === ".lang-btn" ? langBtns : []),
+    createElement: (tag) => new FakeElement(tag),
+    createTextNode: (text) => String(text),
+  };
+
+  const loc = {
+    origin: "http://127.0.0.1:8000",
+    pathname: "/",
+    search,
+  };
+
+  const win = {
+    location: loc,
+    matchMedia: () => ({ matches: true }),
+    setTimeout,
+    clearTimeout,
+    setInterval: () => 1,
+    clearInterval: () => {},
+    scrollTo: () => {},
+    localStorage: {
+      getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+      setItem: (k, v) => storage.set(k, String(v)),
+    },
+    history: {
+      replaceState: (_s, _t, url) => {
+        loc.search = url.includes("?") ? `?${url.split("?")[1]}` : "";
+      },
+    },
+    crypto: globalThis.crypto,
+  };
+
+  globalThis.window = win;
+  globalThis.document = doc;
+  globalThis.location = loc;
+  globalThis.history = win.history;
+  globalThis.localStorage = win.localStorage;
+  globalThis.EventSource = FakeEventSource;
+  globalThis.ResizeObserver = undefined;
+  globalThis.fetch = async (url, opts = {}) => {
+    const parsedBody = opts.body ? JSON.parse(opts.body) : null;
+    requests.push({ url, method: opts.method || "GET", headers: opts.headers || {}, body: parsedBody });
+    let data = null;
+    let status = 200;
+    if (url === "/api/config") {
+      data = config;
+    } else if (routes[url]) {
+      const res = typeof routes[url] === "function" ? routes[url](parsedBody, opts.headers || {}) : routes[url];
+      status = res.status || 200;
+      data = res.body ?? res;
+    } else {
+      status = 404;
+      data = { status: 404, title: "Not found", detail: url };
+    }
+    return {
+      ok: status >= 200 && status < 300,
+      status,
+      text: async () => JSON.stringify(data),
+    };
+  };
+
+  await import(`${APP_URL}?boot=${bootSeq}`);
+  // Flush microtasks from async init()
+  for (let i = 0; i < 8; i += 1) await new Promise((r) => setTimeout(r, 5));
+  return { byId, requests, eventSources, storage };
+}
+
+const FOUND_SAMPLE = {
+  id: "found",
+  playbook: "medicine_hunt",
+  title: "Cisplatin 50 mg",
+  medicine_id: "cisplatin",
+  sample_utterance: "Papa ke liye Cisplatin 50 mg injection chahiye, do vial, Ameerpet ke paas, kal subah tak. Naam Ravi.",
+  request: {
+    medicine: { medicine_id: "cisplatin", display: "Cisplatin", strength: "50 mg", form: "injection" },
+    quantity: 2,
+    unit: "vial",
+    area: "Ameerpet",
+    requester_first_name: "Ravi",
+  },
+};
+
+const PARSE_FOUND = {
+  request: FOUND_SAMPLE.request,
+  missing: [],
+  clarify: null,
+  readback: { text: "Cisplatin 50 mg, do vial, Ameerpet ke paas.", display: "Cisplatin 50 mg, do vial.", language: "hi-IN" },
+  medicine_source: "catalogue",
+};
+
+test("P0-1: ?demo=found on a hybrid-configured host posts mode=demo and never dials or sends X-Live-Code", async () => {
+  const { byId, requests } = await bootApp({
+    search: "?demo=found&speed=4&code=stage-secret",
+    config: {
+      mode: "live",
+      live_available: true,
+      live_reasons: [],
+      hybrid_live: true,
+      nearby_live: false,
+      allow_holds: true,
+      live_mode: "hybrid",
+      call_backend: "vobiz",
+      demo_scenarios: [FOUND_SAMPLE],
+    },
+    routes: {
+      "/api/intake/parse": PARSE_FOUND,
+      "/api/hunts": {
+        status: 201,
+        body: { hunt_id: "h-demo-1", view_token: "tok", share_id: "sh1", status: "dialing", stream_url: "/api/hunts/h-demo-1/events?token=tok" },
+      },
+    },
+  });
+
+  const huntPost = requests.find((r) => r.url === "/api/hunts" && r.method === "POST");
+  assert.ok(huntPost, "expected POST /api/hunts");
+  assert.equal(huntPost.body.mode, "demo", "demo shortcut must never create a live hunt");
+  assert.equal(huntPost.body.scenario, "found");
+  assert.equal(huntPost.body.include_simulated, undefined);
+  assert.equal(huntPost.headers["X-Live-Code"], undefined);
+  assert.equal(byId.get("modeBadge").textContent, "DEMO MODE");
+  assert.match(byId.get("honesty").textContent, /^Demo mode\./);
+  assert.equal(byId.get("honesty").classList.contains("honesty-live"), false);
+});
+
+test("P0-1: ?demo=found on a nearby-live host creates mode=demo and never calls /api/nearby/locate", async () => {
+  const { byId, requests } = await bootApp({
+    search: "?demo=found&speed=2&code=stage-secret",
+    config: {
+      mode: "live",
+      live_available: true,
+      live_reasons: [],
+      hybrid_live: false,
+      nearby_live: true,
+      allow_holds: false,
+      live_mode: "nearby",
+      call_backend: "sarvam",
+      demo_scenarios: [FOUND_SAMPLE],
+    },
+    routes: {
+      "/api/intake/parse": PARSE_FOUND,
+      "/api/hunts": {
+        status: 201,
+        body: { hunt_id: "h-demo-2", view_token: "tok", share_id: "sh2", status: "dialing", stream_url: "/api/hunts/h-demo-2/events?token=tok" },
+      },
+    },
+  });
+
+  assert.equal(requests.some((r) => r.url === "/api/nearby/locate"), false, "demo fallback must never locate nearby shops");
+  const huntPost = requests.find((r) => r.url === "/api/hunts");
+  assert.ok(huntPost);
+  assert.equal(huntPost.body.mode, "demo");
+  assert.equal(byId.get("modeBadge").textContent, "DEMO MODE");
+  assert.match(byId.get("honesty").textContent, /^Demo mode\./);
+});
+
+test("P0-1: ?replay=<id> shows Replay in #modeBadge and #honesty even on a live/nearby host", async () => {
+  const { byId } = await bootApp({
+    search: "?replay=abc123",
+    config: {
+      mode: "live",
+      live_available: true,
+      live_reasons: [],
+      hybrid_live: false,
+      nearby_live: true,
+      allow_holds: false,
+      live_mode: "nearby",
+      call_backend: "sarvam",
+      demo_scenarios: [FOUND_SAMPLE],
+    },
+    routes: {
+      "/api/share/abc123": {
+        recorded_at: "2026-12-09T10:00:00Z",
+        snapshot: {
+          last_seq: 1,
+          hunt: {
+            id: "h-r1",
+            status: "found",
+            mode: "live",
+            request: FOUND_SAMPLE.request,
+            requested_quantity: 2,
+            held_quantity: 2,
+            winner_call_id: null,
+          },
+          calls: [],
+        },
+        events: [],
+      },
+    },
+  });
+
+  assert.equal(byId.get("modeBadge").textContent, "REPLAY");
+  assert.match(byId.get("honesty").textContent, /^Replay\./);
+  assert.equal(byId.get("honesty").classList.contains("honesty-live"), false);
+});

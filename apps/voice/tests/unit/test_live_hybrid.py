@@ -1482,3 +1482,46 @@ async def test_hybrid_live_per_shop_daily_cap_returns_429(tmp_path: Path) -> Non
         assert second.json()["code"] == "rate_limited"
 
     await app.state.hunts.shutdown()
+
+
+async def test_hybrid_app_demo_fallback_creates_demo_hunt_without_dialing(tmp_path: Path) -> None:
+    """P0-1: on a hybrid-configured app, ?demo=found posts mode='demo' and never dials."""
+    settings = _live_settings(tmp_path, live_access_code="stage-secret")
+    app = create_app(settings)
+    provider = _FakeProvider()
+    app.state.hunts = HuntManager(
+        settings,
+        app.state.playbook,
+        provider_factory=lambda _s: provider,  # type: ignore[arg-type,return-value]
+        now_fn=lambda: OPEN_WINDOW_IST,
+    )
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http:
+        cfg = (await http.get("/api/config")).json()
+        assert cfg["hybrid_live"] is True
+        assert cfg["live_mode"] == "hybrid"
+
+        # Demo shortcut sends mode='demo' with no X-Live-Code header.
+        created = await http.post(
+            "/api/hunts",
+            json={
+                "playbook": "medicine_hunt",
+                "mode": "demo",
+                "scenario": "found",
+                "request": _sample_request(),
+                "speed": 4,
+            },
+        )
+        assert created.status_code == 201
+        payload = created.json()
+        snapshot = (
+            await http.get(
+                f"/api/hunts/{payload['hunt_id']}",
+                params={"token": payload["view_token"]},
+            )
+        ).json()
+        assert snapshot["hunt"]["mode"] == "demo"
+        assert all(call["worker"] == "demo" for call in snapshot["calls"])
+        assert provider.placed == []
+
+    await app.state.hunts.shutdown()
