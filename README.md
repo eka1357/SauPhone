@@ -2,11 +2,18 @@
 
 **Ek baar bolo, sau jagah phone.** Say which medicine you need and where. Sau Phone can call up to eight nearby chemists in parallel and report stock, price and any supported hold.
 
-Built by team **ARmy ANts** (Hyderabad) for the Scaler x Wispr Flow hackathon, Round 2: Build for Bharat.
+Built by team **ARmy ANts** (Hyderabad) for the Scaler x Wispr Flow "India Runs on Voice" hackathon: Round 2, Build for Bharat, and the in-person finale on 13 Dec 2026 in Bengaluru.
 
 **[Round 2 demo video](https://youtu.be/JM8_YkjWP_A) and [November pitch deck](docs/pitch-deck/Sau-Phone-Pitch-Deck.pdf).** The video shows one real call to our own phone and the keyless demo. The original estimates and targets are historical.
 
 ![Simulated parallel calls to eight shops](docs/img/02-hunt.png)
+
+## New for the finale
+
+- **Every result is checked against the request.** If a shop's read-back names a different medicine or strength, or a price basis that conflicts ("total" against "each"), that shop stays amber for a person to check. A hold is shown only when it was actually said on the call. This layer can only downgrade a result, never upgrade it (`apps/voice/app/core/request_binding.py`, `apps/voice/tests/unit/test_request_binding.py`).
+- **Requested vs heard.** The evidence view lines up what the family asked for against what the shop confirmed: medicine, strength, quantity, price and hold, each marked Matched, Different or Not said.
+- **A clearer, projector-ready look.** Warm background, a dark call-board header, colour-coded call states, and unmistakable REAL CALL and SIMULATED badges. Layout and behaviour are unchanged.
+- **Claims checked by an outside review.** Concurrency, audio storage and field results now say exactly what the code and our logs support.
 
 ## Why
 
@@ -38,7 +45,7 @@ Prefer no Docker? See [Run without Docker](#run-without-docker).
 
 | Ask | The result |
 |---|---|
-| ![Ask in your own words: speak, type or dictate with Wispr Flow](docs/img/01-ask.png) | ![Held for you at Sai Medicals, with price, total and hold time](docs/img/03-result.png) |
+| ![Ask in your own words: speak, type or dictate with Wispr Flow](docs/img/01-ask.png) | ![Proof for Sai Medicals: requested vs heard, the read-back and the shop's yes (demo mode)](docs/img/03-result.png) |
 
 Handy links while testing: `/?demo=found&speed=4` runs the whole found scenario by itself at 4x, `/?demo=not_found` runs the one where no shop has the medicine, and "Copy replay link" on a finished hunt gives a link that replays it (your name is cut to an initial).
 
@@ -128,6 +135,8 @@ cd ../..
 node --test "apps/voice/tests/js/*.test.mjs"       # page logic, replayed against the recorded event log (Node 22+)
 python scripts/smoke.py http://localhost:8000      # end to end against a running server, standard library only
 ```
+
+On the finale build (13 Dec 2026): 874 Python tests and 22 Node tests pass, along with Ruff, mypy and the keyless smoke test.
 
 GitHub Actions runs the same checks on every push (`.github/workflows/ci.yml`), plus a fresh-clone gate (`docker-smoke.yml`): no `.env`, no keys, `docker compose up --build`, then `scripts/smoke.py` against the container.
 
