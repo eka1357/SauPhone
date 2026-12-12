@@ -14,10 +14,7 @@ Source of truth: `docs/DEMO_SCRIPT.md` sections 5 and 7, `SECURITY.md` section 1
 4. **Accounts (ask the human):** Vobiz balance and concurrency; Sarvam credits; volunteers ready with their cards.
 5. **Warm the TTS cache:** run `uv run --project apps/voice python -m app.tools.warm_cache` (create it if missing: it requests `/api/tts` for each demo scenario's sample read-back and spoken result in hi-IN and en-IN).
 6. **Dry runs:** demo "found" and "not_found" at `DEMO_SPEED=1.0`; check timings (found near 25 s) and labels (DEMO badge).
-7. **Fallbacks:** open the rehearsal replay `/r/<share_id>`; locate the video file; keep a terminal ready with the kill-switch command (`VOICE_URL` here is a shell variable holding the voice service base URL, for example the value of `PUBLIC_BASE_URL`):
-   ```bash
-   curl -X POST "$VOICE_URL/api/admin/kill" -H "Authorization: Bearer $ADMIN_TOKEN"
-   ```
-8. **Kill switch test:** with the human's OK, start a live hunt to one volunteer, run the kill command, confirm the call ends within 5 s, then restart the service to clear the kill flag.
+7. **Fallbacks:** Preload the keyless success and exhaustion scenarios. Shared replay uses `/?replay=<share_id>` and omits quotes.
+8. **Stop controls:** Rehearse per-hunt cancellation in demo. In hosted mode press Stop new calls, or stop the server. Calls already placed may continue. No global admin stop route exists.
 9. **Print** the stage checklist from `docs/DEMO_SCRIPT.md` section 7 with each item marked done or open.
 10. **After the session:** remind the human to set `LIVE_DIAL_ENABLED=false` and redeploy.

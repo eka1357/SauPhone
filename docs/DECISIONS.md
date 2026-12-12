@@ -79,9 +79,9 @@ Short records of choices that are expensive to reverse. Format: context, decisio
 - **Decision:** Refuse hunts for medicines flagged `restricted` (narcotic and psychotropic substances under NDPS; examples in `data/medicines.seed.json`, verify against current schedules).
 - **Consequences:** Protects against misuse and keeps SMS content within provider policy. Some legitimate needs (cancer pain) are not served in v1; documented as future work through hospital pharmacies.
 
-## ADR-014 No audio recording; short transcript retention
+## ADR-014 App audio policy and transcript retention
 
-- **Decision:** Call recording stays off (no `<Record>` in the answer XML). Text captions are stored as events for live view, verification and replay, then deleted after 7 days. Structured results stay.
+- **Decision:** Sau Phone stores no audio. [Hosted Sarvam records connected calls by default](https://docs.sarvam.ai/voice-agents/monitor/call-recordings). Confirm that setting before live use. Finished live hunts are eligible for cleanup in memory after 24 hours.
 - **Consequences:** Less evidence for disputes; better privacy. Verification must happen at call end.
 
 ## ADR-015 Playbooks make the engine reusable

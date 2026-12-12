@@ -11,7 +11,7 @@ Testing standards for Sau Phone. A task is not done until its tests exist and pa
 | Unit (Python) | `app/core/*` pure logic: states, dial guard, numbers, verify rules, planner, readback, redaction | pytest | every commit |
 | Unit (web) | reducer, status map, formatters, components | vitest, React Testing Library | every commit |
 | Contract | events and fixtures valid against `events.schema.json` on both sides | jsonschema, pydantic, zod | every commit |
-| Integration (Python) | orchestrator with demo scenarios, SSE resume, webhooks with signed requests, limits, kill switch, fake telephony provider, Sarvam mocked with respx | pytest-asyncio, httpx AsyncClient | every commit |
+| Integration (Python) | orchestrator with demo scenarios, SSE resume, webhooks with signed requests, limits, per-hunt cancellation, fake telephony provider, Sarvam mocked with respx | pytest-asyncio, httpx AsyncClient | every commit |
 | Golden (offline) | `number` and `affirmation` cases | pytest | every commit |
 | Golden (online) | `shop_reply` and `intake` cases against Sarvam (and Gemini when configured) | `pytest -m golden` | before milestones, on prompt changes |
 | Simulator | 12 chemist personas against the real prompt and tools, text only | `pnpm simulate` | on prompt, line or tool changes; before milestones |

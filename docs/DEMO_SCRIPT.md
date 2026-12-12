@@ -8,7 +8,7 @@ Honesty rules (INV-8): label demo, simulated and replayed content on screen and 
 
 ## 1. The story in one breath
 
-"Ravi's father needs Cisplatin by tomorrow morning. The hospital is out. Today Ravi calls shop after shop for hours. With Sau Phone he says it once. Eight chemists are called at the same time, each in their own language, and in about thirty seconds Ravi hears: Sai Medicals has two vials, 420 rupees each, kept in your name till 9 am."
+“Ravi needs two vials for his father. He can ask once and review the request. Sau Phone can call up to eight chemists in parallel. In this simulation, one shop confirms stock and agrees to hold it.”
 
 ## 2. Round 2 video (target 2:30 to 3:00)
 
@@ -17,10 +17,10 @@ Honesty rules (INV-8): label demo, simulated and replayed content on screen and 
 | 0:00 | Black title, then a phone call log scrolling (made in Jitter) | "When a medicine is scarce, families find it the only way they can: phoning shop after shop." |
 | 0:12 | App home, dark theme. Press the mic, say the request (or show Wispr Flow typing it into the text box) | "With Sau Phone you say it once, in your own words." |
 | 0:25 | Chips and read-back playing | "It repeats it back, so nothing is misheard." |
-| 0:35 | Hunt grid: 8 tiles ringing, radar sweep; DEMO badge visible | "Then it calls eight nearby chemists at the same time. This part is our demo mode with simulated shops." |
+| 0:35 | Grid with DEMO badge visible | “We can try up to eight shops in parallel. These calls are simulated.” |
 | 0:50 | Zoom on City Chemist: "Aap robot ho kya?" and the truthful answer | "Its first sentence says it is an AI. Asked again, it tells the truth." |
 | 1:00 | Zoom on Shree Ram: line-wait countdown; Noor Pharmacy in Telugu with English gloss | "It waits when asked to hold, and speaks each shop's language." |
-| 1:12 | Sai Medicals turns green; others stop; Gupta hears the early-stop line | "The moment one shop confirms, the others are thanked and the calls end." |
+| 1:12 | Simulated shop confirms | “We stop new calls when the need is covered. Hosted calls already placed can continue.” |
 | 1:22 | Result sheet; spoken result plays | "And Ravi hears exactly where to go." |
 | 1:35 | Split screen: laptop plus a volunteer's phone ringing. Caption: "Real call to a consenting team member" | "This is a real phone call from an Indian number, through Vobiz and Sarvam's Indian-language models." (play 20 s of the live call) |
 | 2:05 | Not-found scenario: amber "Check" tile and referral | "If anything is unclear, it never shows green. It says check." |
@@ -38,7 +38,7 @@ Recording tips: 1440p screen capture, 125% browser zoom, dark theme, notificatio
 | 0:30 | Problem | 3 numbers with sources: families calling for days (Reuters, June 2026); 37 lakh dog bites in 2024 and hospitals short of immunoglobulin; 12.4 lakh chemists whose stock lives in their heads |
 | 1:00 | Live demo | Hybrid hunt: 3 volunteer phones on stage (LIVE tiles) plus 5 labelled SIM tiles. Speak the request in Hinglish. Let the audience hear one live call on speaker |
 | 3:00 | How it works | One diagram: voice in, playbook, parallel calls, read-back, verifier, early stop, voice out |
-| 3:30 | Trust | Disclosure first; never green without read-back and a second check; consent-only calls; no recording |
+| 3:30 | Trust | Show the disclosure, number checks and evidence for the hold. Explain hosted recording defaults. |
 | 4:00 | Evidence | Pilot results from M8 exactly as measured: calls made, answered, clear answers, median call length, time to hold |
 | 4:30 | Vision and ask | Indian-number provider and declared caller; chemist association partnership; the same engine for donors, beds, oxygen; what we need |
 
@@ -54,27 +54,27 @@ Each volunteer holds a card, answers on speaker, and follows the script naturall
 
 ## 5. Fallback ladder (decide in 10 seconds, say it out loud)
 
-1. **Hybrid live** (plan A). If no phone rings within 10 s after Start: "Stage Wi-Fi is slow, let me switch to our simulated shops" and go to step 2.
+1. **Hybrid** only after provider, recording and consent checks. Clearly identify the one team phone and seven simulations. If the phone does not ring within 10 seconds, switch to step 2.
 2. **Demo mode** "found" scenario (works without phone lines; needs the voice service, which can run locally on the laptop).
-3. **Replay** of the recorded rehearsal hunt at `/r/<share_id>`, introduced as "a replay of a real hunt we recorded on <date>".
-4. **Video** (the Round 2 video) as the last resort.
+3. **Replay** at `/?replay=<share_id>` if available. Say which calls were simulated. Shared replays omit the quotes.
+4. Show the labelled keyless screenshots if the local service fails.
 
-Keep the kill switch one keystroke away (a terminal with the `curl` ready). If anything goes wrong on a live call: kill, apologize briefly, move to step 2.
+To stop a hosted hunt, press Stop new calls, or stop the server. Calls already submitted can continue. Vobiz offers Stop all calls.
 
 ## 6. Q&A preparation
 
 | Question | Answer (short) |
 |---|---|
-| Isn't auto-calling shops spam, or illegal? | Today we only call people who agreed in person, at most 3 times a day, in shop hours, and the AI says it is an AI first. India's September 2026 TRAI amendment requires software-dialled calls to be declared to the operator; before any wider pilot we run as a declared caller through an Indian provider. |
-| Will chemists talk to an AI? | That is our main risk, so we measured it: (fill in M8 numbers). Calls are short and end with a real buyer. If chemists refuse, the same engine calls people who opted in, such as blood donors. |
-| What if it hears wrong? | Nothing turns green without the shop saying yes to a read-back, plus deterministic checks and a second model. Anything unclear is amber "Check". Zero false greens on our golden test set is a release gate. |
+| Permission to call? | Hybrid uses a consenting volunteer. Nearby asks permission on the call. Check the provider route, recording policy and legal requirements before dialing. |
+| Will chemists answer? | Of 13 documented attempts, five went unanswered and one was busy. Four reported no stock. We have no verified pharmacy find yet. |
+| What if it hears wrong? | Rules check the reply and repeated numbers. Conflicting medicines, strengths or price bases go to review. Green confirms stock. Look for separate evidence of a hold. |
 | Why not an app for chemists to update stock? | 12.4 lakh chemists will not maintain another app. They already answer the phone. Each confirmed answer also builds a stock ledger, so later searches may need fewer calls. |
 | What does a search cost? | (fill from the cost meter) A hunt is a few minutes of short calls plus speech and language model usage; demo mode costs almost nothing. |
 | Which languages? | Hindi, Telugu and English with code-mixing today. Sarvam covers 10 Indian languages plus English; adding one means new fixed lines and a native review. |
-| Privacy? | Shops hear only a first name. No audio recording. Transcripts are deleted after 7 days. Callback numbers after 24 hours. |
+| Privacy? | Sau Phone stores no audio itself. Hosted Sarvam records connected calls by default. We are confirming the setting before any live use. |
 | Where do shop numbers come from? | For the pilot, chemists who agreed in person. Later, partnerships with chemist associations and distributors, with opt-out honored automatically. |
 | Why does the user side need voice? | Stress, low literacy, keypad phones: 200 million plus Indians still use them. Missed-call intake is next, with an Indian number. |
-| Business model? | Free for families. Hospitals, insurers and NGOs pay per successful find; distributors get demand signals. |
+| Business model? | We plan to test desk subscriptions with hospitals and NGOs. Families would search free. |
 | What did you build versus use? | We built the orchestration, parallel calls, early stop, verification, playbooks and UI. We use Sarvam models, Pipecat, Vobiz and Wispr Flow. |
 | How does it scale? | Each hunt is an isolated orchestrator; scale is telephony concurrency and an Indian provider. The ledger reduces calls over time. |
 
@@ -82,10 +82,10 @@ Keep the kill switch one keystroke away (a terminal with the `curl` ready). If a
 
 **Night before**
 - [ ] Deployed and local voice services both work; demo "found" and "not found" run end to end.
-- [ ] Rehearsal hunt recorded; replay link opens; video file on the laptop.
-- [ ] Allowlist contains only the 3 stage volunteers; consent notes current; `MAX_CALLS_PER_SHOP_PER_DAY` allows rehearsals.
+- [ ] Keyless results and evidence screenshots ready.
+- [ ] Stage volunteer consent current. Provider clearance, recording settings and daily caps checked.
 - [ ] Vobiz balance and concurrency checked; Sarvam credits checked.
-- [ ] TTS cache warmed for the sample request, read-back and results (`/stage-rehearsal`).
+- [ ] Browser speech and headset tested with the sample request.
 
 **One hour before**
 - [ ] Hotspot on and tested; laptop on hotspot, not venue Wi-Fi.

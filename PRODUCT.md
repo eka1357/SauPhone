@@ -1,6 +1,6 @@
 # PRODUCT.md: Sau Phone
 
-**One line:** Say once what medicine you need and where. Sau Phone calls nearby chemists at the same time, in their language, and tells you who has it on hold for you.
+**One line:** Say once what medicine you need and where. Sau Phone can call up to eight nearby chemists in parallel and report stock and any supported hold.
 
 **Tagline:** Ek baar bolo, sau jagah phone.
 
@@ -130,7 +130,7 @@ Each requirement lists its priority. Acceptance criteria in section 7 reference 
 
 ### 5.8 Operations and safety (FR-OP)
 
-- **FR-OP-1 (P0)** Kill switch: `POST /api/admin/kill` ends all calls and disables live dialing until restart.
+- **FR-OP-1 (P0, planned only)** Kill switch: `POST /api/admin/kill` ends all calls and disables live dialing until restart.
 - **FR-OP-2 (P0)** Allowlist loaded from `ALLOWLIST_PATH`; rows without consent or with invalid Indian mobile numbers are rejected at load.
 - **FR-OP-3 (P0)** Daily caps (`MAX_LIVE_CALLS_PER_DAY`, `MAX_CALLS_PER_SHOP_PER_DAY`), call window (`CALL_WINDOW_START` to `CALL_WINDOW_END`, IST).
 - **FR-OP-4 (P0)** `GET /api/config` tells the web app the mode, limits and whether live is available.
@@ -148,7 +148,7 @@ Each requirement lists its priority. Acceptance criteria in section 7 reference 
 | NFR-6 | Accessibility | WCAG 2.2 AA; zero serious or critical axe violations |
 | NFR-7 | Performance | Landing LCP <= 2.5 s on mid-range Android over 4G; `/app` JS <= 180 KB gzip; hunt screen holds 60 fps target, never below 30 fps |
 | NFR-8 | Browser support | Chrome Android 2023+, Safari iOS 16+, desktop Chrome, Edge, Safari, Firefox current |
-| NFR-9 | Privacy | Transcripts deleted after `TRANSCRIPT_RETENTION_DAYS` (7); callback numbers purged 24 h after the hunt; no audio recording |
+| NFR-9 | Privacy | Transcripts deleted after `TRANSCRIPT_RETENTION_DAYS` (7); callback numbers purged 24 h after the hunt; no app recording. Hosted recording must be resolved before use |
 | NFR-10 | Cost | Demo hunts cost only intake Sarvam calls; live hunt estimated and shown; hard daily cap |
 | NFR-11 | Reliability | A dependency outage never leaves a call silent; the call ends politely and the tile shows `failed` |
 
@@ -167,7 +167,7 @@ Each requirement lists its priority. Acceptance criteria in section 7 reference 
 | AC-09 | Refreshing the hunt page mid-hunt restores identical state within 1 s | e2e | FR-HU-8 |
 | AC-10 | axe: zero serious or critical violations on `/`, `/app`, hunt, result, replay; full keyboard path through the flow | e2e with @axe-core/playwright | NFR-6 |
 | AC-11 | Reduced motion: no ambient animation runs; all state changes still visible | e2e with `reducedMotion: "reduce"` | NFR-6 |
-| AC-12 | Kill switch ends all active calls within 5 s and blocks new live hunts | integration test | FR-OP-1 |
+| AC-12 | Planned kill switch ends all active calls within 5 s and blocks new live hunts | integration test | FR-OP-1 |
 | AC-13 | Restricted medicine request is refused at intake | unit + e2e | FR-IN-7 |
 | AC-14 | Lighthouse on landing: Performance >= 90, Accessibility 100, Best Practices >= 95, SEO 100 | Lighthouse CI | NFR-7, FR-LA-2 |
 

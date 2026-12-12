@@ -15,6 +15,6 @@ Full rules: `SECURITY.md`. These are the ones agents most often break.
 6. **No medical advice, no substitutes, no restricted medicines.**
 7. **Secrets stay in env vars.** Never print, log, commit or paste keys. `.env` and `data/allowlist.csv` are gitignored; examples use invalid placeholder numbers like `+910000000001`.
 8. **Honest demos.** Demo, simulated and replayed content is always labelled in the UI and in videos.
-9. **Kill switch works.** Any change to orchestration must keep `POST /api/admin/kill` ending all calls within 5 s (AC-12).
+9. **Stopping calls.** AC-12 is planned. Preserve per-hunt cancellation. Hosted calls already placed can continue after Stop new calls.
 
 If a request conflicts with these rules, stop and ask the human.

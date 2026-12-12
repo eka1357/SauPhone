@@ -240,7 +240,7 @@ Shared rules: all interactive targets >= 44 x 44 px (WCAG minimum is 24 px; we c
 ## 11. Screens
 
 ### 11.1 Landing `/`
-1. **Hero (dark section):** H1 "Ek baar bolo. Sau jagah phone." Sub: "Tell Sau Phone the medicine you need. It calls nearby chemists at the same time, in their language, and tells you who has it on hold for you." CTAs: **Try the demo** (primary, to `/app`), **Watch a real call** (to the rehearsal replay). Visual: ripple field from a mic to 8 pins, one pin turns green, 10 s loop, paused off-screen.
+1. **Hero (dark section):** H1 "Ek baar bolo. Sau jagah phone." Sub: "Tell Sau Phone the medicine you need. It can call up to eight nearby chemists in parallel and report stock and any supported hold." CTAs: **Try the demo** (primary, to `/app`), **Watch a real call** (to the rehearsal replay). Visual: ripple field from a mic to 8 pins, one pin turns green, 10 s loop, paused off-screen.
 2. **How it works:** 3 steps with small motion on scroll-in (Bolo, 8 calls at once, Mil gaya).
 3. **See it live:** a muted looping mini replay with bilingual captions.
 4. **Safety:** four cards: "Says it is an AI in the first sentence", "Only your first name is shared", "Never gives medical advice", "Never marked found without a read-back and a second check".

@@ -1,12 +1,12 @@
 # Sau Phone
 
-**Ek baar bolo, sau jagah phone.** Say once which medicine you need and where. Sau Phone phones the chemists near you at the same time, in Hindi, Telugu or English, and tells you who has it and at what price (and asks for a hold when holds are enabled).
+**Ek baar bolo, sau jagah phone.** Say which medicine you need and where. Sau Phone can call up to eight nearby chemists in parallel and report stock, price and any supported hold.
 
 Built by team **ARmy ANts** (Hyderabad) for the Scaler x Wispr Flow hackathon, Round 2: Build for Bharat.
 
-**Demo video (2.5 min): <https://youtu.be/JM8_YkjWP_A>.** It shows one real call to our own phone inside the parallel hunt, then the full keyless demo. Pitch deck: [PDF](docs/pitch-deck/Sau-Phone-Pitch-Deck.pdf).
+**[Round 2 demo video](https://youtu.be/JM8_YkjWP_A) and [November pitch deck](docs/pitch-deck/Sau-Phone-Pitch-Deck.pdf).** The video shows one real call to our own phone and the keyless demo. The original estimates and targets are historical.
 
-![Sau Phone phones eight shops at the same time and shows every call live](docs/img/02-hunt.png)
+![Simulated parallel calls to eight shops](docs/img/02-hunt.png)
 
 ## Why
 
@@ -32,8 +32,8 @@ Prefer no Docker? See [Run without Docker](#run-without-docker).
 
 1. **Say it.** Tap the microphone and speak, or type, or dictate with [Wispr Flow](https://wisprflow.ai) into the text box. Hindi, Telugu, English and the code-mixed way people actually talk all work: "Papa ke liye Cisplatin 50 mg injection chahiye, do vial, Ameerpet ke paas, kal subah tak. Naam Ravi."
 2. **Read-back.** The page repeats the request in your language ("Is this right?") and asks one question if something is missing (strength, name). Nothing is dialed until you confirm.
-3. **Eight calls at once.** Every shop is a live tile: ringing, talking, bilingual captions, a line-wait counter. The agent says it is an AI in its first sentence, asks for stock, quantity and price, and asks for a hold under your first name.
-4. **Early stop.** The moment the need is covered, the other calls are thanked and ended.
+3. **Up to eight shops in parallel.** Nearby searches default to three concurrent calls, with 1.1 seconds between starts. The demo shows scripted conversations. Hosted Sarvam notes arrive after hang-up.
+4. **Early stop.** When the need is covered, new attempts stop. Already submitted Sarvam calls can finish on their own.
 5. **Result.** "Mil gaya. Sai Medicals, bus stop ke paas, do vial, 420 rupaye ek, kal subah 9 baje tak aapke naam pe." Shown and, if you like, spoken aloud.
 
 | Ask | The result |
@@ -59,13 +59,17 @@ Demo mode is labelled on every screen. The shops, their voices and their stock a
 
 ## Field results
 
-Counts only (no shop names or phone numbers are published). Live calls use deterministic checks on the transcript (read-back affirmation and number match), with no LLM verifier.
+The table breaks down 13 documented pharmacy attempts. The hybrid example is separate. No shop names or numbers are published.
 
-| Run | Real pharmacies called | Outcomes (counts) | False greens |
-|---|---:|---|---:|
-| Hybrid stage demo (1 real call to our own phone + 7 simulated shops) | 0 (a teammate plays the shop) | The real call confirmed with verified read-back proof; the simulated shops stopped early | 0 |
-| Ameerpet, Hyderabad (`nearby-live`) | 8 | 2 no stock (including 1 referral to another chemist), 5 no answer, 1 needs check | 0 |
-| Tirupati (`nearby-live`) | 5 | 2 no stock, 1 busy, 1 declined (added to do-not-call list), 1 no consent (call stopped) | 0 |
+On 9 Dec the app's nearby ledger also records 21 distinct pharmacy numbers dialled across 3 searches (counts only). The team supplied that aggregate. The two counts may overlap.
+
+No false positives so far, and no verified positive from a real pharmacy yet. This describes field reports only. With no verified positive, field precision is unknown.
+
+| Run | Real pharmacies called | Outcomes (counts) |
+|---|---:|---|
+| Hybrid stage demo | 0 | One real call to our own phone. A teammate played the shop and confirmed the read-back. Seven tiles were simulated. |
+| Ameerpet, Hyderabad (`nearby-live`) | 8 | 2 no stock (including 1 referral to another chemist), 5 no answer, 1 needs check |
+| Tirupati (`nearby-live`) | 5 | 2 no stock, 1 busy, 1 declined (added to do-not-call list), 1 no consent (call stopped) |
 
 ## How it works
 
@@ -85,17 +89,17 @@ flowchart LR
     S --> O
 ```
 
-A call worker is a plug-in. In demo mode it replays a recorded shop conversation. In live mode it is a Pipecat pipeline on a Vobiz phone line. The engine, the verifier and the page do not know the difference, which is why the demo exercises the real product logic. Details: [ARCHITECTURE.md](ARCHITECTURE.md), [docs/API_CONTRACT.md](docs/API_CONTRACT.md), [docs/DECISIONS.md](docs/DECISIONS.md) (ADR-019 explains the one-container page).
+Demo workers replay scripts. Live workers use Vobiz with Pipecat or hosted Sarvam. Both pass the original request and transcript evidence through the same checks.
 
 ## Safety rules the code enforces
 
 | Rule | Where it is enforced and tested |
 |---|---|
 | **INV-1 Dial guard.** No real call unless the app is in live mode, live dialing is switched on, the number is on a consent allowlist (nearby-live: not on the do-not-call list, and consent is asked at the start of the call), it is inside the call window and under the daily caps. | `app/core/dial_guard.py`, `app/services/nearby.py`, `tests/unit/test_dial_guard.py`, `tests/unit/test_nearby_live.py`, `tests/integration/test_no_unguarded_dial.py` |
-| **INV-2 AI disclosure.** The first sentence of every call says it is an AI assistant. It is a fixed line, not model output. | `playbooks/medicine_hunt/lines.yaml` |
-| **INV-3 Never green without proof.** `confirmed` needs a shop yes to the read-back plus the rule checks. Otherwise the call is `needs_check`. | `app/core/verify_rules.py`, `tests/unit/test_hunt_engine.py`, `tests/js/reducer.test.mjs` |
+| **INV-2 AI disclosure.** Vobiz uses a fixed line. Confirm the hosted agent's opening before use. | `playbooks/medicine_hunt/lines.yaml`, `docs/SARVAM_AGENT.md` |
+| **INV-3 Never green without proof.** Green confirms stock. A hold requires separate spoken support. Explicit drug, strength or price-basis conflicts require review. | `app/core/verify_rules.py`, `app/core/request_binding.py`, `tests/unit/test_request_binding.py` |
 | **INV-4 Bounded.** Parallel calls, call length and hunt length are capped. | `app/core/orchestrator.py` |
-| **INV-5 Privacy.** Shops hear only your first name. Phone numbers and tokens are masked in logs. No call audio is recorded. | `app/services/logging.py`, `tests/unit/test_log_redaction.py`, `tests/unit/test_access_log_redaction.py` |
+| **INV-5 Privacy.** The app requests a first name and stores no audio. Hosted Sarvam records connected calls by default. Confirm this setting before live use. | [Recording policy](SECURITY.md), `app/services/logging.py` |
 | **INV-6 No medical advice.** The agent never advises and never suggests substitutes. | Fixed lines in `playbooks/medicine_hunt/lines.yaml`; the live prompt forbids advice (`call_prompt.md`) |
 | **INV-7 Restricted medicines.** Hunts for flagged (controlled) medicines are refused. | `data/medicines.seed.json`, `tests/unit/test_hunts_api.py` |
 | **INV-8 Demo is honest.** Demo mode and simulated shops are always labelled. | `app/static/`, `tests/unit/test_static_ui.py` |
@@ -165,7 +169,7 @@ GOOGLE_MAPS_API_KEY=...           # Places API (New). Empty: OpenStreetMap is us
 NEARBY_RADIUS_M=2000
 ALLOW_HOLDS=false                 # the AI never asks for a hold; the family calls the shop to reserve
 NEARBY_MAX_HUNTS_PER_DAY=5
-MAX_CONCURRENT_CALLS=8            # nearby-live never runs more than 8 at once; set 8 to call all together
+MAX_CONCURRENT_CALLS=3            # default, up to eight nearby, with staggered starts
 SARVAM_TTS_VOICE_KN=...           # optional: Karnataka shops are called in English without it
 ```
 
@@ -200,16 +204,16 @@ Calls only go out between 09:00 and 21:30 IST. Do-not-call numbers, daily counts
 
 ## Consent and safety
 
-nearby-live phones real shops that never signed up, so consent is asked on every call and cannot be switched off:
+Nearby discovery can return shops outside the allowlist. Before any live use, confirm provider requirements, recording settings and permission to dial. Asking permission on the call is a separate step.
 
-- **Fixed opening.** The first sentence is a fixed line from `playbooks/medicine_hunt/lines.yaml`: it says this is an AI assistant calling for a patient's family and asks for 30 seconds. The shop cannot talk over it, and nothing the shop says reaches the language model until a clear yes.
+- **Opening.** The Vobiz pipeline uses the AI disclosure and permission question in `playbooks/medicine_hunt/lines.yaml`. The hosted agent uses an independently configured opening. Hosted results require explicit consent in the returned fields.
 - **No, busy, later or "don't call".** The agent says sorry and hangs up. The tile shows **Declined**, and the number goes on the persistent do-not-call list. It is never called again.
 - **Silence or an unclear reply twice.** The agent says goodbye. The tile shows **No consent**.
 - **An automated line** (no human speech within 8 seconds, or "press 1" menus). The call ends at once. The tile shows **Automated line**.
 - **Only after a clear yes** does the agent ask about stock, quantity and price. With `ALLOW_HOLDS=false` it never asks for a hold. The result is "Available at <shop>, <price>", with the shop's own public number and "Call the shop to reserve".
 - **Never green without proof (INV-3).** "Available" needs the shop's yes to a read-back whose numbers match what was recorded, plus a price. Live calls use deterministic checks on the transcript, with no LLM verifier. Anything less is "Needs a check".
-- **Limits, stored on disk.** At most 1 call per number per day, 09:00 to 21:30 IST only, at most 8 calls at once, `NEARBY_MAX_HUNTS_PER_DAY` searches a day (default 5), and `LIVE_ACCESS_CODE` is required. When one shop has the medicine, the other calls say goodbye and hang up.
-- **Privacy.** Shops hear only the first name. No call audio is stored. Transcripts stay in memory only and are deleted after 24 hours. Logs show only the last 4 digits of a phone number. Shared replays drop shop phone numbers.
+- **Nearby limits.** One attempt per number per IST day. Default window 09:00 to 21:30 IST. Default five searches daily. Nearby requires a live access code. Sarvam calls already submitted can continue.
+- **Privacy.** The app stores no audio. [Hosted Sarvam records connected calls by default](https://docs.sarvam.ai/voice-agents/monitor/call-recordings). Confirm recording settings before any live use. Finished live hunts are eligible for memory cleanup after 24 hours. Shared replays omit quotes and contact numbers.
 - **Which shops.** Pharmacies come from Google Places Nearby Search (or OpenStreetMap without a key). Toll-free numbers, landlines from another STD area and chain call-centre lines are skipped. Shops that are open now come first, then independent shops before chains, then the nearest.
 - **Language.** Telugu in Andhra Pradesh and Telangana, Kannada in Karnataka, Hindi elsewhere. English is always available. The agent switches if the shop replies in another language.
 
@@ -227,7 +231,7 @@ Design notes: [docs/DECISIONS.md](docs/DECISIONS.md) ADR-020. Threats and rules:
 | GSAP 3 and SplitText (GreenSock, free standard license) | Page animation | Copied into `apps/voice/app/static/vendor/` and served by the app, so the page needs no CDN. |
 | Inter, Libre Baskerville, Noto Sans Devanagari, Noto Sans Telugu (SIL Open Font License) | Page type, including Hindi and Telugu | Bundled in `apps/voice/app/static/fonts/` with their license texts. |
 
-Costs, rate limits and fallbacks for each are in the [pitch deck](docs/pitch-deck/Sau-Phone-Pitch-Deck.pdf).
+Check current provider pricing before budgeting. The November deck contains historical assumptions.
 
 ## Repository guide
 
@@ -249,7 +253,7 @@ Costs, rate limits and fallbacks for each are in the [pitch deck](docs/pitch-dec
 
 ## Team
 
-ARmy ANts, Hyderabad: Eka Vardhan, Sindhu Ja Sai.
+ARmy ANts, Hyderabad: Eka Vardhan, Sindhuja Sai.
 
 ## License
 
