@@ -54,6 +54,8 @@ See `ARCHITECTURE.md` section 6. Fields: `in_stock`, `quantity_available`, `unit
 
 ### Verification
 
+For a reported in-stock answer, both `result.binding` and `verification.binding` carry `checks` (Medicine, Strength, Quantity, Price, Hold) and plain-language `reasons`. Each check is `matched`, `different` or `not said`. These fields are optional for older recordings. Medicine, strength and price basis conflicts downgrade stock to `needs_check`. A smaller quantity stays partial. A missing price basis clears the label. A shop promise anywhere in the call or an affirmed reservation in the read-back supports an existing hold claim. Otherwise stock may remain `confirmed` with null hold agreement, no hold time and no held units. Read `hold_agreed` before displaying a reservation. Hosted evidence uses the English transcript.
+
 ```json
 {
   "decision": "confirmed",

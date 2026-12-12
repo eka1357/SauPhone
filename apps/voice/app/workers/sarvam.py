@@ -157,6 +157,8 @@ def record_from_variables(
         record["readback_text"] = readback.strip()
     if unit:
         record["unit"] = unit
+    if variables.get("price_basis") in ("per_unit", "total"):
+        record["price_basis"] = variables["price_basis"]
     return record
 
 

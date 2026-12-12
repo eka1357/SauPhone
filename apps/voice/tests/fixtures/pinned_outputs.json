@@ -1419,7 +1419,17 @@
       "substitute_offered": null,
       "restock_eta_text": null,
       "notes": null,
-      "language": "hi-IN"
+      "language": "hi-IN",
+      "binding": {
+       "checks": {
+        "Medicine": "matched",
+        "Strength": "matched",
+        "Quantity": "matched",
+        "Price": "matched",
+        "Hold": "matched"
+       },
+       "reasons": []
+      }
      },
      "verification": {
       "decision": "confirmed",
@@ -1450,7 +1460,17 @@
         "quote": "हाँ, रख देंगे।",
         "speaker": "shop"
        }
-      ]
+      ],
+      "binding": {
+       "checks": {
+        "Medicine": "matched",
+        "Strength": "matched",
+        "Quantity": "matched",
+        "Price": "matched",
+        "Hold": "matched"
+       },
+       "reasons": []
+      }
      }
     }
    },
@@ -1817,7 +1837,17 @@
         "substitute_offered": null,
         "restock_eta_text": null,
         "notes": null,
-        "language": "hi-IN"
+        "language": "hi-IN",
+        "binding": {
+         "checks": {
+          "Medicine": "matched",
+          "Strength": "matched",
+          "Quantity": "matched",
+          "Price": "matched",
+          "Hold": "matched"
+         },
+         "reasons": []
+        }
        },
        "verification": {
         "decision": "confirmed",
@@ -1848,7 +1878,17 @@
           "quote": "हाँ, रख देंगे।",
           "speaker": "shop"
          }
-        ]
+        ],
+        "binding": {
+         "checks": {
+          "Medicine": "matched",
+          "Strength": "matched",
+          "Quantity": "matched",
+          "Price": "matched",
+          "Hold": "matched"
+         },
+         "reasons": []
+        }
        }
       },
       {
@@ -3441,7 +3481,17 @@
       "substitute_offered": null,
       "restock_eta_text": null,
       "notes": "Line dropped before quantity and read-back.",
-      "language": "hi-IN"
+      "language": "hi-IN",
+      "binding": {
+       "checks": {
+        "Medicine": "not said",
+        "Strength": "not said",
+        "Quantity": "not said",
+        "Price": "not said",
+        "Hold": "not said"
+       },
+       "reasons": []
+      }
      },
      "verification": {
       "decision": "needs_check",
@@ -3465,7 +3515,17 @@
         "quote": "हाँ है शायद... कितने...",
         "speaker": "shop"
        }
-      ]
+      ],
+      "binding": {
+       "checks": {
+        "Medicine": "not said",
+        "Strength": "not said",
+        "Quantity": "not said",
+        "Price": "not said",
+        "Hold": "not said"
+       },
+       "reasons": []
+      }
      }
     }
    },
@@ -4265,7 +4325,17 @@
         "substitute_offered": null,
         "restock_eta_text": null,
         "notes": "Line dropped before quantity and read-back.",
-        "language": "hi-IN"
+        "language": "hi-IN",
+        "binding": {
+         "checks": {
+          "Medicine": "not said",
+          "Strength": "not said",
+          "Quantity": "not said",
+          "Price": "not said",
+          "Hold": "not said"
+         },
+         "reasons": []
+        }
        },
        "verification": {
         "decision": "needs_check",
@@ -4289,7 +4359,17 @@
           "quote": "हाँ है शायद... कितने...",
           "speaker": "shop"
          }
-        ]
+        ],
+        "binding": {
+         "checks": {
+          "Medicine": "not said",
+          "Strength": "not said",
+          "Quantity": "not said",
+          "Price": "not said",
+          "Hold": "not said"
+         },
+         "reasons": []
+        }
        }
       },
       {

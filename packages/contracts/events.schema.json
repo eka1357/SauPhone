@@ -110,6 +110,26 @@
       }
     },
 
+    "BindingStatus": { "enum": ["matched", "different", "not said"] },
+    "RequestBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checks", "reasons"],
+      "properties": {
+        "checks": {
+          "type": "object", "additionalProperties": false,
+          "required": ["Medicine", "Strength", "Quantity", "Price", "Hold"],
+          "properties": {
+            "Medicine": { "$ref": "#/$defs/BindingStatus" },
+            "Strength": { "$ref": "#/$defs/BindingStatus" },
+            "Quantity": { "$ref": "#/$defs/BindingStatus" },
+            "Price": { "$ref": "#/$defs/BindingStatus" },
+            "Hold": { "$ref": "#/$defs/BindingStatus" }
+          }
+        },
+        "reasons": { "type": "array", "items": { "type": "string", "maxLength": 200 } }
+      }
+    },
     "CallResult": {
       "type": "object",
       "additionalProperties": false,
@@ -119,6 +139,7 @@
         "alternative_shop", "substitute_offered", "restock_eta_text", "notes", "language"
       ],
       "properties": {
+        "binding": { "$ref": "#/$defs/RequestBinding" },
         "in_stock": { "$ref": "#/$defs/NullableBool" },
         "quantity_available": { "$ref": "#/$defs/NullableInt" },
         "unit": { "$ref": "#/$defs/NullableString" },
@@ -143,6 +164,7 @@
       "additionalProperties": false,
       "required": ["decision", "reasons", "deterministic", "verifier", "evidence"],
       "properties": {
+        "binding": { "$ref": "#/$defs/RequestBinding" },
         "decision": { "$ref": "#/$defs/Decision" },
         "reasons": { "type": "array", "items": { "type": "string", "maxLength": 200 } },
         "deterministic": {

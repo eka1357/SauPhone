@@ -294,7 +294,7 @@ stateDiagram-v2
   [*] --> dialing: POST /api/hunts
   dialing --> found: early stop, or all calls done with a hold or an available shop
   dialing --> exhausted: all calls done, nothing held or available
-  dialing --> cancelled: user cancel or kill switch
+  dialing --> cancelled: user cancel
   dialing --> failed: no call could be placed (guard, provider down)
   found --> [*]
   exhausted --> [*]
@@ -339,7 +339,9 @@ Terminal: `confirmed`, `available`, `no_stock`, `no_answer`, `needs_check`, `sto
 
 ## 8. Verification (reflection) and the decision rule
 
-Run when a call ends, before its terminal status is emitted. Budget: 8 s.
+Current build. Live workers use transcript evidence without a separate model. After the numeric decision, `core/request_binding.py` compares the request with the agent read-back and shop reply. Conflicting medicine, strength or price basis can only lower a stock verdict to `needs_check`. A confirmed stock result needs spoken support to count as a hold. See `docs/API_CONTRACT.md` for the event fields.
+
+The following model-assisted design is a target.
 
 1. **Deterministic checks** (`core/verify_rules.py`, always run):
    - `readback_affirmed`: the first shop utterance after the agent's last read-back contains an affirmative token and no negation token (lists in `docs/CONVERSATION_DESIGN.md` section 7).
@@ -445,7 +447,7 @@ transport = FastAPIWebsocketTransport(websocket, params=FastAPIWebsocketParams(
 ```
 
   `add_wav_header=False` is required (a WAV header is played as noise).
-- **Ending from outside the pipeline** (early stop of a ringing call, kill switch): the Vobiz "Hang up a call" endpoint, which also cancels a call not yet answered. Confirm its exact path in the M1 spike and record it in `docs/SPIKE_NOTES.md`.
+- **Ending from outside the pipeline** (early stop of a ringing call, user cancel): the Vobiz "Hang up a call" endpoint, which also cancels a call not yet answered. Confirm its exact path in the M1 spike and record it in `docs/SPIKE_NOTES.md`.
 - **Callbacks** `/vobiz/ring` and `/vobiz/hangup`: verify the signature, dedupe on (`CallUUID`, `Event`) in `idempotency_keys`, reject unknown `call_id`, answer `200` fast.
 
 ### 11.3 Pipecat pipeline per call (values from Sarvam's Pipecat production guide, Pipecat >= 1.14)
@@ -547,7 +549,7 @@ One instance of the voice service. Hunts live in memory in their orchestrator an
 
 All settings come from environment variables, documented in `.env.example` (the single list). `app/settings.py` validates them at startup and refuses to start live mode with missing keys, empty voices or an empty allowlist. `GET /api/config` exposes the safe subset to the web.
 
-Feature flags: `APP_MODE`, `LIVE_DIAL_ENABLED`, `VERIFIER_PROVIDER`, `ENABLE_CALLBACK_CALL`, `ENABLE_SMS`, `ENABLE_CAPTION_TRANSLATION`. Flags are read at startup; changing one needs a restart (simple and predictable), except the kill switch, which flips a runtime flag.
+Feature flags: `APP_MODE`, `LIVE_DIAL_ENABLED`, `VERIFIER_PROVIDER`, `ENABLE_CALLBACK_CALL`, `ENABLE_SMS`, `ENABLE_CAPTION_TRANSLATION`. Flags are read at startup; changing one needs a restart (simple and predictable). The global kill switch is planned. The current API supports per-hunt cancellation.
 
 ## 15. Deployment
 

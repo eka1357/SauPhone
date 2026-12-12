@@ -19,6 +19,7 @@ from app.core.hunt import CallState, HuntRun, iso
 from app.core.needed_by import resolve_needed_by
 from app.core.playbook import Playbook
 from app.core.render import Renderer
+from app.core.request_binding import bind_to_request
 from app.core.states import (
     CALL_AVAILABLE,
     CALL_CONFIRMED,
@@ -39,7 +40,7 @@ from app.core.states import (
     HUNT_FOUND,
 )
 from app.core.transcript_evidence import transcript_evidence
-from app.core.verify_rules import build_call_result, decide
+from app.core.verify_rules import build_call_result, decide, last_readback_reply
 from app.workers.base import CallWorker
 
 # AC-08: every call reaches a terminal state within 5 s of a stop.
@@ -126,7 +127,7 @@ class HuntOrchestrator:
         self._run.tasks.append(asyncio.create_task(self._watch_duration()))
 
     async def cancel(self) -> None:
-        """User cancel or kill switch: stop every call, then finish normally."""
+        """Cancel the hunt. Hosted calls already placed can still finish."""
         async with self._lock:
             run = self._run
             if run.terminal:
@@ -258,6 +259,8 @@ class HuntOrchestrator:
                     hold_until_iso=self._hold_until_iso(call.record, now),
                     readback_affirmed_ok=bool(verification["deterministic"]["readback_affirmed"]),
                 )
+                if not stopped and result["in_stock"]:
+                    self._bind_stock(call, verification, result)
                 call.result = result
                 call.verification = verification
                 call.status = CALL_STOPPED if stopped else str(verification["decision"])
@@ -275,6 +278,38 @@ class HuntOrchestrator:
             self._after_call_end(call, now)
 
     # -- decisions -------------------------------------------------------------------------
+
+    def _bind_stock(
+        self, call: CallState, verification: dict[str, Any], result: dict[str, Any]
+    ) -> None:
+        record = call.record or {}
+        readback, reply = last_readback_reply(call.captions, record.get("readback_text"))
+        binding = bind_to_request(
+            self._run.request,
+            readback or "",
+            reply or "",
+            record,
+            self._playbook.medicines,
+            shop_turns=[c["text"] for c in call.captions if c["speaker"] == "shop"],
+        )
+        result["binding"] = verification["binding"] = {
+            "checks": binding.checks,
+            "reasons": binding.reasons,
+        }
+        verification["reasons"].extend(binding.reasons)
+        if binding.downgrade_to and verification["decision"] in (CALL_CONFIRMED, CALL_AVAILABLE):
+            verification["decision"] = binding.downgrade_to
+        if binding.checks["Price"] != "matched":
+            result["price_basis"] = None
+        if verification["decision"] != CALL_CONFIRMED or binding.checks["Hold"] != "matched":
+            if result["hold_agreed"]:
+                result["hold_agreed"] = None
+            if result["hold_quantity"]:
+                # Never report more stock than the quantity actually read back.
+                available = result["quantity_available"] or result["hold_quantity"]
+                result["quantity_available"] = min(available, result["hold_quantity"])
+                result["hold_quantity"] = 0
+            result.update(hold_until=None, hold_until_text=None)
 
     def _hold_until_iso(self, record: Mapping[str, Any] | None, now: datetime) -> str | None:
         if not record or record.get("hold_agreed") != "yes":
@@ -389,7 +424,11 @@ class HuntOrchestrator:
         run = self._run
         request = run.request
         language = str(request["language"])
-        holds = [c.id for c in run.calls if c.status == CALL_CONFIRMED]
+        holds = [
+            c.id
+            for c in run.calls
+            if c.status == CALL_CONFIRMED and c.result and c.result["hold_agreed"]
+        ]
         available = [c.id for c in run.calls if c.status == CALL_AVAILABLE]
         needs_check = [c.id for c in run.calls if c.status == CALL_NEEDS_CHECK]
 
@@ -405,7 +444,7 @@ class HuntOrchestrator:
         spoken: dict[str, Any] | None
         if run.status == HUNT_CANCELLED:
             spoken = None
-        elif best is not None and best.status == CALL_CONFIRMED and best.result is not None:
+        elif best is not None and best.id in holds and best.result is not None:
             shop = self._playbook.shops.get(str(best.shop["id"]), best.shop)
             spoken = self._renderer.found(request, shop, best.result, language)
             if run.held_quantity < run.requested_quantity:
@@ -415,7 +454,11 @@ class HuntOrchestrator:
                 spoken["display"] = None
         elif best is not None and best.result is not None:
             shop = self._playbook.shops.get(str(best.shop["id"]), best.shop)
-            if self._reserve_summary:
+            if best.status == CALL_CONFIRMED:
+                spoken = self._renderer.spoken(
+                    "user", "stock_only", language, lambda _: {"shop": shop["name"]}
+                )
+            elif self._reserve_summary:
                 spoken = self._renderer.available_reserve(shop, best.result, language)
             else:
                 spoken = self._renderer.available_no_hold(shop, language)

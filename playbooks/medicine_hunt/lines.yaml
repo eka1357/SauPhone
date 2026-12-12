@@ -124,6 +124,18 @@ user:
     te-IN: "దొరికింది. {shop}, {landmark}, {quantity_words} {unit}, ఒక్కొక్కటి {price} రూపాయలు, {held_until} వరకు మీ పేరు మీద ఉంచారు."
     en-IN: "Found it. {shop}, {landmark}, {quantity_words} {unit}, {price} rupees each, held in your name until {held_until}."
     kn-IN: "ಸಿಕ್ಕಿತು. {shop}, {landmark}, {quantity_words} {unit}, ಒಂದಕ್ಕೆ {price} ರೂಪಾಯಿ, {held_until} ವರೆಗೆ ನಿಮ್ಮ ಹೆಸರಲ್ಲಿ ಇಟ್ಟಿದ್ದಾರೆ."
+  stock_only:
+    hi-IN: "{shop} में दवा है। आपके लिए रखने की पुष्टि नहीं हुई।"
+    hi-Latn: "{shop} mein dawa hai. Hold not confirmed."
+    te-IN: "{shop} దగ్గర మందు ఉంది. పక్కన ఉంచినట్లు నిర్ధారణ కాలేదు."
+    en-IN: "{shop} has it in stock. Hold not confirmed."
+    kn-IN: "{shop} ಬಳಿ ಔಷಧಿ ಇದೆ. ಕಾಯ್ದಿರಿಸಿದ್ದು ಖಚಿತವಾಗಿಲ್ಲ."
+  found_total:
+    hi-IN: "{shop}, {quantity_words} {unit}, कुल {price} रुपये, {held_until} तक आपके नाम पे।"
+    hi-Latn: "{shop}, {quantity_words} {unit}, kul {price} rupaye, {held_until} tak aapke naam pe."
+    te-IN: "{shop}, {quantity_words} {unit}, మొత్తం {price} రూపాయలు, {held_until} వరకు మీ పేరు మీద ఉంచారు."
+    en-IN: "{shop}, {quantity_words} {unit}, {price} rupees in total, held in your name until {held_until}."
+    kn-IN: "{shop}, {quantity_words} {unit}, ಒಟ್ಟು {price} ರೂಪಾಯಿ, {held_until} ವರೆಗೆ ನಿಮ್ಮ ಹೆಸರಲ್ಲಿ ಇಟ್ಟಿದ್ದಾರೆ."
   found_unconfirmed:
     hi-IN: "मिल गया। {shop}, {landmark}, {quantity_words} {unit}, {price} रुपये, एक यूनिट की क़ीमत कन्फ़र्म नहीं है, {held_until} तक आपके नाम पे।"
     hi-Latn: "Mil gaya. {shop}, {landmark}, {quantity_words} {unit}, {price} rupaye, unit price not confirmed, {held_until} tak aapke naam pe."

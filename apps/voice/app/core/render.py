@@ -300,6 +300,8 @@ class Renderer:
             if result.get("price_inr") and not result.get("price_basis")
             else "found"
         )
+        if result.get("price_basis") == "total":
+            key = "found_total"
         return self.spoken("user", key, lang, variables)
 
     def partial_suffix(self, remaining: int, lang: str) -> str:
