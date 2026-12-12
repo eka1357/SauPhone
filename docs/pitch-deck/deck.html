@@ -126,8 +126,8 @@ border-right:3px solid var(--accent);transform:translateY(-50%) rotate(45deg)}
   <div class="hero-l">
     <div class="brand"><div class="logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7 12.8 12.8 0 0 0 .7 2.8 2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4 12.8 12.8 0 0 0 2.8.7 2 2 0 0 1 1.7 2z"/></svg></div><h1 class="mega">Sau Phone</h1></div>
     <div class="tagline">Ek baar bolo, sau jagah phone.</div>
-    <p class="lede">Say once which medicine you need and where. An AI agent phones up to eight chemists near you at the same
-    time, in Hindi, Telugu or English, and tells you who has it, at what price, and who will hold it for you.</p>
+    <p class="lede">Say once which medicine you need and where. An AI agent phones up to eight nearby chemists in parallel
+    and reports stock, price and any confirmed hold.</p>
     <div><span class="pill">One command, no keys: <span class="cmd">docker compose up</span></span><span class="pill">Every simulated call is labelled</span>
     <span class="pill">Real call tested on our own phone</span></div>
   </div>
@@ -142,7 +142,7 @@ border-right:3px solid var(--accent);transform:translateY(-50%) rotate(45deg)}
     <div class="tile s"><i></i><b style="width:50%"></b></div>
   </div>
 </div>
-<div class="title-foot"><div>Team ARmy ANts · Hyderabad<br>Eka Vardhan, Sindhu Ja Sai</div><div class="links">Code: <a href="https://github.com/eka1357/SauPhone">github.com/eka1357/SauPhone</a> &nbsp;·&nbsp; Demo video: <a href="https://youtu.be/JM8_YkjWP_A">youtu.be/JM8_YkjWP_A</a></div></div>
+<div class="title-foot"><div>Team ARmy ANts · Hyderabad<br>Eka Vardhan, Sindhuja Sai</div><div class="links">Code: <a href="https://github.com/eka1357/SauPhone">github.com/eka1357/SauPhone</a> &nbsp;·&nbsp; Demo video: <a href="https://youtu.be/JM8_YkjWP_A">youtu.be/JM8_YkjWP_A</a></div></div>
 </section>
 <section class="slide "><div class="eyebrow">Problem</div><h1 class="title">When a medicine is scarce, the family becomes the call centre</h1><div class="body" style="zoom:1.02">
 <div class="grid g3">
@@ -196,17 +196,17 @@ read-back (as far as we found).</td></tr>
 </div>
 <div class="src">Our assessment, November 2026.</div>
 </div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>3 / 18</span></div></section>
-<section class="slide "><div class="eyebrow">Solution</div><h1 class="title">Say it once. Sau Phone phones everyone at the same time</h1><div class="body" style="zoom:1.1">
+<section class="slide "><div class="eyebrow">Solution</div><h1 class="title">Say it once. Try up to eight chemists in parallel</h1><div class="body" style="zoom:1.1">
 <div class="grid" style="grid-template-columns:1fr 392px;gap:26px">
   <div class="steps">
     <div class="step"><div class="n">1</div><div><h3>Say it</h3><p>Speak, type or dictate with Wispr Flow, in Hindi, Telugu,
     English or the mixed way people really talk.</p></div></div>
     <div class="step"><div class="n">2</div><div><h3>Read-back</h3><p>The page repeats the request in your language and asks one
     question if something is missing. Nothing is dialled until you confirm.</p></div></div>
-    <div class="step"><div class="n">3</div><div><h3>Eight calls at once</h3><p>Each shop is a live tile with captions. The agent says in its
-    first sentence that it is an AI, asks for stock, quantity and price, and asks for a hold under your first name.</p></div></div>
-    <div class="step"><div class="n">4</div><div><h3>Early stop</h3><p>The moment the need is covered, the other calls are thanked and
-    ended.</p></div></div>
+    <div class="step"><div class="n">3</div><div><h3>Up to eight in parallel</h3><p>The demo shows simulated calls. Nearby defaults to three concurrent calls.
+    Hosted transcripts arrive after the call.</p></div></div>
+    <div class="step"><div class="n">4</div><div><h3>Early stop</h3><p>When the need is covered, new calls stop.
+    Hosted calls already placed may continue.</p></div></div>
     <div class="step"><div class="n">5</div><div><h3>Verified result</h3><p>Shop, price, quantity and hold time. A shop turns green only after
     it said yes to a read-back.</p></div></div>
   </div>
@@ -225,8 +225,8 @@ read-back (as far as we found).</td></tr>
   <div class="shot"><img src="../img/01-ask.png" alt="Ask screen: speak, type or dictate">
     <div class="n">1 · Ask</div>
     <p>Speak, type or dictate with Wispr Flow. A read-back follows, and nothing is dialled until you say yes.</p></div>
-  <div class="shot"><img src="../img/02-hunt.png" alt="Eight shops called at the same time">
-    <div class="n">2 · Eight calls at once</div>
+  <div class="shot"><img src="../img/02-hunt.png" alt="Eight simulated calls in parallel">
+    <div class="n">2 · Up to eight in parallel</div>
     <p>Live tiles with captions in the shop's language and in English. Every tile says SIMULATED in demo mode.</p></div>
   <div class="shot"><img src="../img/03-result.png" alt="Result with price and hold time">
     <div class="n">3 · Result</div>
@@ -235,12 +235,12 @@ read-back (as far as we found).</td></tr>
 <div class="bar amber" style="margin-top:16px"><b>Honest by design:</b> in demo mode the shops, voices and stock are simulated and
 labelled on every screen. The engine in between is the real code.</div>
 </div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>5 / 18</span></div></section>
-<section class="slide "><div class="eyebrow">Solution · Trust</div><h1 class="title">Built so it cannot overreach: eight rules the code enforces</h1><div class="body" style="zoom:1.04">
-<div class="grid g4 inv"><div class="card"><span class="tag green">INV-1</span><h3>Dial guard</h3><p>No real call without live mode, a consenting number, the 09:00 to 21:30 IST window and daily caps.</p></div><div class="card"><span class="tag green">INV-2</span><h3>AI disclosure first</h3><p>The first sentence of every call says it is an AI. Fixed text, never model output.</p></div><div class="card"><span class="tag green">INV-3</span><h3>No green without proof</h3><p>Confirmed only after the shop says yes to a read-back and the rule checks pass.</p></div><div class="card"><span class="tag green">INV-4</span><h3>Bounded</h3><p>Caps on parallel calls, call length and hunt length, plus a watchdog that ends overruns.</p></div><div class="card"><span class="tag green">INV-5</span><h3>Privacy</h3><p>Shops hear only a first name. Numbers are masked in logs. No call audio is recorded.</p></div><div class="card"><span class="tag green">INV-6</span><h3>No medical advice</h3><p>Never advises or substitutes. A shop's substitute is shown with "ask your doctor".</p></div><div class="card"><span class="tag green">INV-7</span><h3>Restricted medicines</h3><p>Hunts for controlled medicines are refused.</p></div><div class="card"><span class="tag green">INV-8</span><h3>Demo is honest</h3><p>Simulated shops and replays are always labelled and never shown as a live call.</p></div></div>
-<div class="bar" style="margin-top:18px">The rules are enforced in code, and the key ones have dedicated tests (dial guard, verification rules, log
-redaction, restricted-medicine refusal, demo labels). The worst failure for this product is a false "found", so green needs a verified read-back.</div>
-<div class="bar amber" style="margin-top:10px"><b>Consent:</b> tests and demos only call numbers whose owners agreed. At launch, real requests call public chemist
-numbers: the AI says what it is first, any shop can opt out for good, and calls are capped per shop and kept to shop hours.</div>
+<section class="slide "><div class="eyebrow">Solution · Trust</div><h1 class="title">Eight safety rules and provider checks</h1><div class="body" style="zoom:1.04">
+<div class="grid g4 inv"><div class="card"><span class="tag green">INV-1</span><h3>Dial guard</h3><p>Hybrid calls use an allowlist. Nearby calls ask permission before stock questions.</p></div><div class="card"><span class="tag green">INV-2</span><h3>AI disclosure first</h3><p>Vobiz uses fixed text. Verify the opening on the hosted agent.</p></div><div class="card"><span class="tag green">INV-3</span><h3>No green without proof</h3><p>Confirmed only after the shop says yes to a read-back and the rule checks pass.</p></div><div class="card"><span class="tag green">INV-4</span><h3>Bounded</h3><p>The app caps parallel calls and hunt duration. Hosted calls can outlast a hunt.</p></div><div class="card"><span class="tag green">INV-5</span><h3>Privacy</h3><p>No app audio storage. Hosted Sarvam records connected calls by default.</p></div><div class="card"><span class="tag green">INV-6</span><h3>No medical advice</h3><p>Never advises or substitutes. A shop's substitute is shown with "ask your doctor".</p></div><div class="card"><span class="tag green">INV-7</span><h3>Restricted medicines</h3><p>Hunts for controlled medicines are refused.</p></div><div class="card"><span class="tag green">INV-8</span><h3>Demo is honest</h3><p>Simulated shops and replays are always labelled and never shown as a live call.</p></div></div>
+<div class="bar" style="margin-top:18px">Tests cover the dial guard, read-back checks, log redaction, restricted medicines and demo labels.
+Green confirms reported stock. Check separately for spoken evidence of a hold.</div>
+<div class="bar amber" style="margin-top:10px"><b>Consent:</b> Hybrid uses a consenting volunteer. Nearby asks before stock questions and records opt-outs.
+Check permission to dial and the provider’s recording policy before live use.</div>
 </div><div class="footer"><span>Sau Phone · Team ARmy ANts, Hyderabad · Scaler x Wispr Flow, Build for Bharat, Round 2</span><span>6 / 18</span></div></section>
 <section class="slide "><div class="eyebrow">Solution · How it works</div><h1 class="title">One engine, plug-in call workers</h1><div class="body" style="zoom:1.2">
 <div class="flow">
@@ -423,7 +423,7 @@ at most on pay-as-you-go.</td>
 <td>Streaming limit: 60 concurrent on pay-as-you-go (200 Pro, 1,000 Growth), so not the bottleneck. Largest cost line, about 40% of a hunt.</td>
 <td>Short scripted lines. The fixed disclosure line can be cached. A fallback voice provider is possible.</td></tr>
 <tr><td class="k">Vobiz<br><span class="muted">Indian numbers and outbound calls</span></td>
-<td>₹0.45/min outbound in India, GST invoicing, TRAI-compliant 140, 160 and 92 series (Vobiz docs).</td>
+<td>₹0.45/min outbound in India, GST invoicing, confirm route and declarations with Vobiz.</td>
 <td>Concurrency and calls-per-second limits are set per account and trial limits are small. We confirm them in the console. TRAI rules
 govern number series and declaration.</td>
 <td>Global and per-hunt caps and dial spacing are set in config. The phone line sits behind a provider interface, so a second carrier can be added. Start supervised.</td></tr>
@@ -474,10 +474,10 @@ verified read-back, and a watchdog ends overruns. Demo mode keeps working with n
   <div class="card"><span class="tag green">WHAT WE DO</span>
     <ul class="l green tight" style="margin-top:12px">
       <li>Call only consenting pilot shops on an allowlist. A do-not-call flag in the dial guard honours opt-outs.</li>
-      <li>Use Vobiz's TRAI-compliant series, declare the use before a public launch, and get legal review of TRAI and DPDP Act 2023 duties.</li>
+      <li>Verify provider routing, declarations and recording settings before live use. Seek legal review.</li>
       <li>Say "I am an AI" in the first sentence. It is fixed text.</li>
       <li>Stay inside 09:00 to 21:30 IST, with per-shop, per-hunt and daily caps.</li>
-      <li>Collect little: shops hear a first name, numbers are masked in logs, no audio is recorded.</li>
+      <li>Collect little: shops hear a first name, numbers are masked in logs, hosted recording requires review.</li>
       <li>Give no medical advice and refuse restricted medicines.</li>
     </ul></div>
 </div>
@@ -512,7 +512,7 @@ We are not lawyers and will take legal advice before a public launch.</span></di
 <section class="slide "><div class="eyebrow">Team and ask</div><h1 class="title">Team and what would help most</h1><div class="body" style="zoom:1.08">
 <div class="grid g2">
   <div class="card"><h3>Team ARmy ANts, Hyderabad</h3>
-    <p style="font-size:17px">Eka Vardhan, Sindhu Ja Sai</p>
+    <p style="font-size:17px">Eka Vardhan, Sindhuja Sai</p>
     <p class="muted" style="margin-top:12px">Built with AI coding agents (Antigravity and Claude) under a written rulebook: AGENTS.md, eight
     safety rules and a test gate. The repository's README, SECURITY.md and docs/DECISIONS.md explain the choices.</p>
     <div class="bar" style="margin-top:16px;font-size:15px">Why us: we built the whole loop end to end, the engine, the verifier, the page, the safety layer
