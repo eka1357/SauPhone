@@ -1069,6 +1069,41 @@ test("P1-7: sample chips omit winner name, result facts lead with medicine/qty/p
   assert.match(byId.get("convoProof").textContent, /Haan ji, bilkul sahi\./);
 });
 
+test("Requested vs heard distinguishes confirmed stock from a promised hold", async () => {
+  const { byId, eventSources } = await bootApp({
+    search: "?demo=found&speed=4",
+    config: { mode: "demo", live_mode: "demo", allow_holds: true, demo_scenarios: [FOUND_SAMPLE] },
+    routes: {
+      "/api/intake/parse": PARSE_FOUND,
+      "/api/hunts": { status: 201, body: { hunt_id: "binding", stream_url: "/api/hunts/binding/events" } },
+    },
+  });
+  const checks = { Medicine: "not said", Strength: "not said", Quantity: "matched", Price: "matched", Hold: "not said" };
+  const at = "2026-12-09T10:00:25Z";
+  const call = {
+    id: "stock", seq: 1, worker: "demo", status: "confirmed", language: "hi-IN",
+    shop: { id: "s", name: "Sample", area: "Ameerpet", is_demo: true }, captions: [],
+    result: { in_stock: true, quantity_available: 2, unit: "vial", price_inr: 420, hold_agreed: null, binding: { checks, reasons: [] } },
+    verification: { decision: "confirmed", reasons: [], evidence: [] },
+  };
+  const hunt = {
+    id: "binding", status: "found", mode: "demo", request: FOUND_SAMPLE.request,
+    requested_quantity: 2, held_quantity: 0, winner_call_id: call.id, started_at: at, ended_at: at,
+    summary: { best_call_id: call.id, holds: [], available: [], referrals: [], needs_check: [], spoken: null },
+  };
+  eventSources[0].emit("hunt.snapshot", {
+    v: 1, seq: 1, type: "hunt.snapshot", at, data: { last_seq: 1, hunt, calls: [call] },
+  });
+  assert.equal(byId.get("resultEyebrow").textContent, "In stock, hold not confirmed");
+  assert.doesNotMatch(byId.get("resultTitle").textContent, /Held/);
+  assert.equal(byId.get("huntHeldLabel").textContent, "Found");
+  byId.get("resultEvidenceBtn").click();
+  const proof = byId.get("convoProof").textContent;
+  assert.match(proof, /Requested vs heard/);
+  assert.match(proof, /Medicine Not said.*Strength Not said.*Quantity Matched.*Price Matched.*Hold Not said/);
+  assert.doesNotMatch(proof, /each|in total|Held until/);
+});
+
 test("P1-8: stopped tiles show 'Stopped: <shop> already has it' with elapsed time after confirmed or available win", async () => {
   const { byId, eventSources } = await bootApp({
     search: "?demo=found&speed=4",

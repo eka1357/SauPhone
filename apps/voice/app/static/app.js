@@ -615,9 +615,9 @@ function isHybridScenario(scenario) {
 function renderLead() {
   if (!ui.lead) return;
   ui.lead.textContent = app.config.allow_holds
-    ? "Sau Phone phones nearby chemists at the same time, in Hindi, Telugu or English, " +
+    ? "Sau Phone can call up to eight nearby chemists in parallel in Hindi, Telugu or English, " +
       "and tells you who has it, the price, and who will hold it for you."
-    : "Sau Phone phones nearby chemists at the same time, in Hindi, Telugu or English, " +
+    : "Sau Phone can call up to eight nearby chemists in parallel in Hindi, Telugu or English, " +
       "and tells you who has it and the price.";
 }
 
@@ -1501,11 +1501,11 @@ function renderHead(state) {
   ui.radar.classList.toggle("idle", done);
   const holdsOff = Boolean(
     (isNearbyLive() && app.config && !app.config.allow_holds) ||
-      (hunt.held_quantity === 0 && calls.some((c) => c.status === "available")),
+      (hunt.held_quantity === 0 && calls.some((c) => c.status === "available" || stockOnly(c))),
   );
   if (holdsOff) {
     const foundQty = calls
-      .filter((c) => c.status === "available")
+      .filter((c) => c.status === "available" || stockOnly(c))
       .reduce((max, c) => Math.max(max, reportedQuantity(c.result)), 0);
     if (ui.huntHeldLabel) ui.huntHeldLabel.textContent = "Found";
     ui.huntHeld.textContent = `${foundQty} / ${hunt.requested_quantity}`;
@@ -1515,8 +1515,9 @@ function renderHead(state) {
   }
 
   let title;
-  if (!HUNT_TERMINAL.has(hunt.status)) title = `Calling ${calls.length} shops at the same time`;
+  if (!HUNT_TERMINAL.has(hunt.status)) title = `Calling up to ${calls.length} ${calls.length === 1 ? 'shop' : 'shops in parallel'}`;
   else if (!done) title = "Wrapping up the other calls";
+  else if (hunt.status === "found" && partialResult(hunt, winner)) title = "Partial stock";
   else if (hunt.status === "found") title = "Done: found it";
   else if (hunt.status === "exhausted") title = copyFor().noConfirmedStock;
   else if (hunt.status === "cancelled") title = "Search stopped";
@@ -1812,7 +1813,14 @@ function proofGloss(caption, quote, call, translated) {
   return h("span", { class: "gloss", lang: "en" }, caption.text_en);
 }
 
+const STOCK_ONLY = "In stock, hold not confirmed";
+
+function stockOnly(call) {
+  return call?.status === "confirmed" && call.result && !call.result.hold_agreed;
+}
+
 function holdStatus(result) {
+  if (result.binding && result.hold_agreed == null) return "Hold not confirmed";
   if (result.hold_agreed === "yes" || result.hold_agreed === true) {
     return result.hold_until_text ? `Held until ${result.hold_until_text}` : "Held";
   }
@@ -1824,8 +1832,7 @@ function unitPrice(result) {
   if (!result.price_inr) return "No price given";
   if (result.price_basis === "per_unit") return `${money(result.price_inr)} each`;
   if (result.price_basis === "total") {
-    const qty = result.hold_quantity || result.quantity_available;
-    return qty ? `${money(Math.round(result.price_inr / qty))} each (${money(result.price_inr)} in total)` : `${money(result.price_inr)} in total`;
+    return `${money(result.price_inr)} in total`;
   }
   return `${money(result.price_inr)} (unit price not confirmed)`;
 }
@@ -1844,6 +1851,7 @@ function proofPanel(call) {
   const translated = isSarvamBackend() && call.worker === "live";
   const tag = translated ? h("span", { class: "translated" }, "English translation") : null;
   const lang = translated ? "en" : (call.language || "en-IN").slice(0, 2);
+  const checks = result.binding?.checks || call.verification?.binding?.checks;
   const readbackGloss = readback ? proofGloss(readbackCaption, readback, call, translated) : null;
   const replyGloss = reply ? proofGloss(replyCaption, reply, call, translated) : null;
   const row = (label, ...value) => [h("dt", {}, label), h("dd", {}, ...value)];
@@ -1857,6 +1865,14 @@ function proofPanel(call) {
     "section",
     { class: "proof", "aria-label": `${heading}: ${call.shop.name}` },
     h("h4", {}, heading, tag),
+    checks ? h("div", { class: "proof-binding" },
+      h("h4", {}, "Requested vs heard"),
+      h("ul", {}, ...["Medicine", "Strength", "Quantity", "Price", "Hold"].map((field) => {
+        const mark = checks[field];
+        const label = mark === "matched" ? "Matched" : mark === "different" ? "Different" : "Not said";
+        return h("li", { class: mark === "different" ? "mismatch" : "" }, field, " ", h("strong", {}, label));
+      })),
+    ) : null,
     reasons.length ? h("p", { class: "proof-reason" }, `Why: ${reasons.join("; ")}`) : null,
     h(
       "dl",
@@ -1902,6 +1918,8 @@ function footLines(call, winner) {
       const qty = result.hold_quantity || result.quantity_available;
       const winTime = elapsedLabel(call.ended_at);
       lines.push(h("span", { class: "fact" }, `${quantityLabel(qty, unit)}${priceText(result)}`.trim()));
+      if (stockOnly(call)) lines.push(h("span", {}, STOCK_ONLY));
+      if (partialResult(app.state?.hunt, call)) lines.push(h("span", { class: "badge-partial" }, `${qty} of ${app.state.hunt.requested_quantity} reported`));
       if (result.hold_until_text) lines.push(h("span", {}, `Held until ${result.hold_until_text}`));
       lines.push(
         h(
@@ -2039,6 +2057,8 @@ function renderResult(state) {
   ui.result.classList.toggle("not-found", hunt.status === "exhausted" || hunt.status === "failed");
   ui.result.classList.toggle("cancelled", hunt.status === "cancelled");
   ui.resultEyebrow.textContent = confirmedWin ? "Confirmed hold" : availableWin ? "In stock" : found ? "Found" : "Result";
+  if (stockOnly(best)) ui.resultEyebrow.textContent = STOCK_ONLY;
+  if (partialResult(hunt, best)) ui.resultEyebrow.textContent = "Partial stock";
   ui.resultTitle.textContent = resultTitle(hunt, best);
   if (ui.resultCounts) {
     const countsText = hunt.status === "exhausted" ? outcomeSummaryText(calls) : "";
@@ -2063,7 +2083,7 @@ function renderResult(state) {
       ? calls.find((c) => c.status === "needs_check" && c.shop && c.shop.contact_phone) || null
       : null;
   const callShop =
-    best && (best.status === "available" || best.status === "needs_check") && best.shop && best.shop.contact_phone
+    best && (best.status === "available" || best.status === "needs_check" || stockOnly(best)) && best.shop && best.shop.contact_phone
       ? best.shop
       : checkCall
         ? checkCall.shop
@@ -2144,8 +2164,19 @@ function outcomeSummaryText(calls) {
   return parts.join(" \u00b7 ");
 }
 
+function partialResult(hunt, best) {
+  if (!hunt || !best?.result || hunt.status !== "found") return false;
+  const qty = best.result.hold_quantity || reportedQuantity(best.result);
+  return qty < hunt.requested_quantity;
+}
+
 function resultTitle(hunt, best) {
   if (hunt.status === "found" && best) {
+    if (partialResult(hunt, best)) {
+      const qty = best.result.hold_quantity || reportedQuantity(best.result);
+      return `${qty} of ${hunt.requested_quantity} at ${best.shop.name}`;
+    }
+    if (stockOnly(best)) return `In stock at ${best.shop.name}`;
     return best.status === "confirmed" ? `Held for you at ${best.shop.name}` : `In stock at ${best.shop.name}`;
   }
   if (hunt.status === "found") return "Found";
@@ -2175,6 +2206,7 @@ function resultFacts(state, best) {
     }
     facts.push(fact("Shop", best.shop.name));
     facts.push(fact("Where", best.shop.address || best.shop.area || "", true));
+    if (stockOnly(best)) facts.push(fact("Hold", "Hold not confirmed"));
     if (result.hold_until_text) facts.push(fact("Held until", result.hold_until_text));
     if (result.hold_agreed && hunt.request.requester_first_name) {
       facts.push(fact("Under the name", hunt.request.requester_first_name));
@@ -2270,7 +2302,7 @@ function resultExtra(state) {
       "p",
       { class: "hint" },
       hunt.mode === "live" && calls.some((call) => typeof call.shop.distance_m === "number")
-        ? "Prices and stock are what each shop said on the call. Every shop here is a real pharmacy and was asked for permission first."
+        ? "Prices and stock are what each shop said on the call. Nearby listings are called with a request for permission before stock questions."
         : hunt.mode === "live"
         ? "Prices and stock are what each shop said on the call. 7 shops are simulated and 1 is a real call to a volunteer."
         : "Prices and stock are what each shop said on the call. The demo shops are simulated.",

@@ -1778,6 +1778,9 @@ textarea:focus {
 
 /* Full proof lives inside #convoDialog so every tile keeps a stable height. */
 .convo-proof {
+  overflow-y: auto;
+  flex-shrink: 0;
+  max-height: 60vh;
   padding: 14px 16px 0;
 }
 
@@ -1786,6 +1789,29 @@ textarea:focus {
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface-soft);
+}
+
+.proof-binding {
+  margin-bottom: 14px;
+}
+
+.proof-binding ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
+  gap: 8px 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  color: var(--muted);
+}
+
+.proof-binding strong {
+  display: block;
+  color: var(--text);
+}
+
+.proof-binding .mismatch strong {
+  color: var(--amber-text);
 }
 
 .proof-reason {
