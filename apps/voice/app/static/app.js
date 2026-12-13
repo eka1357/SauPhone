@@ -35,6 +35,7 @@ const ui = {
   langBtns: [...document.querySelectorAll(".lang-btn")],
   readback: $("readback"),
   readbackTitle: $("readbackTitle"),
+  readbackAudioHint: $("readbackAudioHint"),
   readbackText: $("readbackText"),
   readbackSub: $("readbackSub"),
   listenBtn: $("listenBtn"),
@@ -73,6 +74,7 @@ const ui = {
   convoClose: $("convoClose"),
   resultEyebrow: $("resultEyebrow"),
   resultTitle: $("resultTitle"),
+  resultAudioHint: $("resultAudioHint"),
   resultCounts: $("resultCounts"),
   resultText: $("resultText"),
   resultSub: $("resultSub"),
@@ -371,6 +373,7 @@ const UI_COPY = {
     call: "Call",
     otherArea: "Try another area",
     areaHint: "Say or type a new area or landmark",
+    audioHint: "Audio unavailable. Read the details below.",
     placementFailed: "We couldn't place the calls right now.",
     unanswered: "Nobody picked up. Try again in 30 minutes, or call these shops yourself.",
   },
@@ -382,6 +385,7 @@ const UI_COPY = {
     call: "फ़ोन करें",
     otherArea: "दूसरे इलाके में ढूँढें",
     areaHint: "नया इलाका या पास की कोई जगह बोलें या लिखें",
+    audioHint: "आवाज़ नहीं चली। नीचे जानकारी पढ़ें।",
     placementFailed: "हम अभी कॉल नहीं कर पाए।",
     unanswered: "किसी ने फ़ोन नहीं उठाया। 30 मिनट बाद फिर कोशिश करें या इन दुकानों को खुद फ़ोन करें।",
   },
@@ -393,6 +397,7 @@ const UI_COPY = {
     call: "ఫోన్ చేయండి",
     otherArea: "మరో ప్రాంతంలో వెతకండి",
     areaHint: "కొత్త ప్రాంతం లేదా దగ్గరలోని ప్రదేశం చెప్పండి లేదా టైప్ చేయండి",
+    audioHint: "ఆడియో రాలేదు. కింద వివరాలు చదవండి.",
     placementFailed: "మేము ప్రస్తుతం కాల్స్ చేయలేకపోయాం.",
     unanswered: "ఎవరూ ఫోన్ ఎత్తలేదు. 30 నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి లేదా ఈ షాపులకు మీరే ఫోన్ చేయండి.",
   },
@@ -400,6 +405,19 @@ const UI_COPY = {
 
 function copyFor(lang = app.lang) {
   return UI_COPY[lang] || UI_COPY["en-IN"];
+}
+
+function speakWithFallback(line, hint, onSpoken) {
+  hint.hidden = true;
+  speak(line, (ok) => {
+    if (ok) {
+      if (onSpoken) onSpoken();
+      return;
+    }
+    hint.lang = line.language || app.lang;
+    hint.textContent = copyFor(hint.lang).audioHint;
+    hint.hidden = false;
+  });
 }
 
 function setLang(lang) {
@@ -891,6 +909,7 @@ function renderReadback(raw) {
   const missing = new Set(result.missing || []);
   const waiting = Boolean(result.clarify) || missing.size > 0;
   ui.readback.hidden = false;
+  ui.readbackAudioHint.hidden = true;
   ui.readbackTitle.textContent = waiting ? "One more thing" : "Is this right?";
 
   // Read-back sentence (only when nothing is missing)
@@ -959,11 +978,11 @@ function renderReadback(raw) {
   }
 
   // Voice loop: speak what we understood when spoken replies are on; auto-listen only for browser mic.
-  if (shouldSpeak() && support.synthesis) {
+  if (shouldSpeak()) {
     const line = waiting && result.clarify ? result.clarify.question : readback;
     if (line) {
-      speak(line, (ok) => {
-        if (ok && app.usedVoice && support.recognition && !app.hunt && !recognizer) {
+      speakWithFallback(line, ui.readbackAudioHint, () => {
+        if (app.usedVoice && support.recognition && !app.hunt && !recognizer) {
           startListening({ purpose: waiting ? "answer" : "confirm" });
         }
       });
@@ -1185,6 +1204,7 @@ function resetBoard() {
   tileViews.clear();
   fill(ui.tiles);
   ui.result.hidden = true;
+  ui.resultAudioHint.hidden = true;
   ui.manualShops.hidden = true;
   fill(ui.manualList);
   fill(ui.resultExtra);
@@ -2251,7 +2271,7 @@ function renderResult(state) {
     announce(spoken ? spoken.display || spoken.text : ui.resultTitle.textContent);
     if (shouldSpeak() && app.resultSpeech && !app.spokeResult) {
       app.spokeResult = true;
-      speak(app.resultSpeech);
+      speakWithFallback(app.resultSpeech, ui.resultAudioHint);
     }
     if (!app.replay) scrollTo(ui.result);
   }
@@ -2597,7 +2617,7 @@ function bindEvents() {
   }
   ui.listenBtn.addEventListener("click", () => {
     const line = app.parsed && app.parsed.readback;
-    if (line) speak(line);
+    if (line) speakWithFallback(line, ui.readbackAudioHint);
   });
   ui.clarifyForm.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -2623,7 +2643,7 @@ function bindEvents() {
   ui.shareBtn.addEventListener("click", copyReplayLink);
   ui.speakBtn.addEventListener("click", () => {
     if (isSpeaking()) stopSpeaking();
-    else if (app.resultSpeech) speak(app.resultSpeech);
+    else if (app.resultSpeech) speakWithFallback(app.resultSpeech, ui.resultAudioHint);
   });
 }
 

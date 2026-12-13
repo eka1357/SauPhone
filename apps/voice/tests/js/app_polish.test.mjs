@@ -1770,3 +1770,24 @@ test("a daily or time limit is never misreported as an empty area", async () => 
     assert.equal(byId.get("nearbyPlan").querySelector("button"), null);
   }
 });
+
+test("a broken browser voice keeps the verified result and actions available for a retry", async () => {
+  const { byId, snapshot, spoken } = await demoStream({ config: { mode: "live" }, voice: true });
+  const native = globalThis.SpeechSynthesisUtterance;
+  try {
+    globalThis.SpeechSynthesisUtterance = class {
+      constructor() { throw new Error("No audio engine"); }
+    };
+    snapshot([confirmedCall], { status: "found", summary: { best_call_id: "c0" } });
+    assert.equal(byId.get("resultAudioHint").hidden, false);
+    assert.match(byId.get("resultAudioHint").textContent, /Audio unavailable/);
+    assert.equal(byId.get("resultCallBtn").hidden, false);
+    assert.match(byId.get("resultFacts").textContent, /City Medicals/);
+    assert.equal(byId.get("result").hidden, false);
+  } finally {
+    globalThis.SpeechSynthesisUtterance = native;
+  }
+  byId.get("speakBtn").click();
+  assert.equal(byId.get("resultAudioHint").hidden, true);
+  assert.match(spoken.at(-1), /Call them before you go/);
+});

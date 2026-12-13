@@ -2499,8 +2499,12 @@ textarea:focus {
     flex-direction: column;
   }
 
+  #resultAudioHint,
   .result-head {
     order: -3;
+  }
+
+  .result-head {
     gap: 8px;
   }
 

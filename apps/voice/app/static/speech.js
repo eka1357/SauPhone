@@ -10,7 +10,11 @@ let voices = [];
 let current = null; // keep a reference, or Chrome may drop the "end" event
 
 function loadVoices() {
-  if (synth) voices = synth.getVoices();
+  try {
+    if (synth) voices = synth.getVoices();
+  } catch {
+    voices = [];
+  }
 }
 if (synth) {
   loadVoices();
@@ -47,28 +51,42 @@ export function speak(line, onEnd) {
     lang = voice ? voice.lang : "en-IN";
     mode = "roman";
   }
-  synth.cancel();
-  const utterance = new SpeechSynthesisUtterance(content);
-  utterance.lang = lang;
-  if (voice) utterance.voice = voice;
-  utterance.rate = 0.95;
-  let ended = false;
+  stopSpeaking();
+  let utterance;
+  try {
+    utterance = new SpeechSynthesisUtterance(content);
+    utterance.lang = lang;
+    if (voice) utterance.voice = voice;
+    utterance.rate = 0.95;
+  } catch {
+    if (onEnd) onEnd(false);
+    return "none";
+  }
   const finish = (ok) => {
-    if (ended) return;
-    ended = true;
+    // A deliberate stop or a superseded line is not an audio failure.
+    if (current !== utterance) return;
     current = null;
     if (onEnd) onEnd(ok);
   };
   utterance.onend = () => finish(true);
   utterance.onerror = () => finish(false);
   current = utterance;
-  synth.speak(utterance);
+  try {
+    synth.speak(utterance);
+  } catch {
+    finish(false);
+    return "none";
+  }
   return mode;
 }
 
 export function stopSpeaking() {
-  if (synth) synth.cancel();
   current = null;
+  try {
+    if (synth) synth.cancel();
+  } catch {
+    // A failed browser voice must not prevent review or manual confirmation.
+  }
 }
 
 export function isSpeaking() {
@@ -81,7 +99,13 @@ export function isSpeaking() {
  */
 export function createRecognizer({ lang, onInterim, onEnd }) {
   if (!Recognition) return null;
-  const recognition = new Recognition();
+  let recognition;
+  try {
+    recognition = new Recognition();
+  } catch {
+    if (onEnd) onEnd({ text: "", error: "unavailable" });
+    return null;
+  }
   recognition.lang = lang;
   recognition.interimResults = true;
   recognition.continuous = false;
