@@ -1185,6 +1185,9 @@ function resetBoard() {
   tileViews.clear();
   fill(ui.tiles);
   ui.result.hidden = true;
+  ui.manualShops.hidden = true;
+  fill(ui.manualList);
+  fill(ui.resultExtra);
   app.state = emptyState();
   app.clockFloor = 0;
   app.spokeResult = false;
@@ -1809,6 +1812,8 @@ function openConversation(callId) {
   appendCaptions(ui.convoList, call.captions.map((caption) => captionNode(caption, call)), true);
   if (typeof ui.convo.showModal === "function") ui.convo.showModal();
   else ui.convo.setAttribute("open", "");
+  ui.convo.scrollTop = 0;
+  if (ui.convoProof) ui.convoProof.scrollTop = 0;
   ui.convoList.scrollTop = proof ? 0 : ui.convoList.scrollHeight;
   ui.convoClose.focus();
 }

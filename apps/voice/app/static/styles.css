@@ -2547,6 +2547,50 @@ textarea:focus {
   .convo-head h2 {
     overflow-wrap: anywhere;
   }
+
+  /* A single scroll surface for evidence and conversation, with Close always reachable. */
+  .convo[open]:has(.convo-proof:not([hidden])) {
+    display: block;
+    max-height: calc(100dvh - 24px);
+    overscroll-behavior: contain;
+  }
+
+  .convo:has(.convo-proof:not([hidden])) .convo-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 8px 12px;
+    background: var(--surface);
+  }
+
+  .convo .convo-proof {
+    overflow: visible;
+    max-height: none;
+    padding: 10px 10px 0;
+  }
+
+  .convo .convo-note {
+    margin: 10px 12px 0;
+  }
+
+  .proof {
+    padding: 12px;
+  }
+
+  .proof-binding ul {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .proof-binding li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .proof-binding strong {
+    margin-top: 0;
+  }
 }
 
 /* Reduced motion: zero CSS motion, crisp static presentation */

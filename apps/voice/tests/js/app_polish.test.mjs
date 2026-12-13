@@ -1559,6 +1559,9 @@ test("a placement failure offers only public listings for manual calls", async (
   assert.doesNotMatch(list.textContent, /\d/);
   assert.equal(byId.get("resultFacts").hidden, true);
   assert.equal(byId.get("resultCallBtn").hidden, true);
+  byId.get("againBtn").click();
+  assert.equal(list.children.length, 0);
+  assert.equal(byId.get("manualShops").hidden, true);
 });
 
 test("only unanswered or busy shops get the 30-minute suggestion", async () => {
