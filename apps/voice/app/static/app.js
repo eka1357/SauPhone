@@ -367,6 +367,7 @@ const UI_COPY = {
     needsCheckHeading: "What still needs checking",
     noConfirmedStock: "No shop confirmed stock",
     manual: "Call these shops yourself",
+    call: "Call",
     placementFailed: "We couldn't place the calls right now.",
     unanswered: "Nobody picked up. Try again in 30 minutes, or call these shops yourself.",
   },
@@ -375,6 +376,7 @@ const UI_COPY = {
     needsCheckHeading: "किस बात की पुष्टि बाकी है",
     noConfirmedStock: "किसी दुकान से स्टॉक की पुष्टि नहीं मिली",
     manual: "इन दुकानों को खुद फ़ोन करें",
+    call: "फ़ोन करें",
     placementFailed: "हम अभी कॉल नहीं कर पाए।",
     unanswered: "किसी ने फ़ोन नहीं उठाया। 30 मिनट बाद फिर कोशिश करें या इन दुकानों को खुद फ़ोन करें।",
   },
@@ -383,6 +385,7 @@ const UI_COPY = {
     needsCheckHeading: "ఇంకా ఏం నిర్ధారించాలి?",
     noConfirmedStock: "మందు ఉందని ఏ షాపూ నిర్ధారించలేదు",
     manual: "ఈ షాపులకు మీరే ఫోన్ చేయండి",
+    call: "ఫోన్ చేయండి",
     placementFailed: "మేము ప్రస్తుతం కాల్స్ చేయలేకపోయాం.",
     unanswered: "ఎవరూ ఫోన్ ఎత్తలేదు. 30 నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి లేదా ఈ షాపులకు మీరే ఫోన్ చేయండి.",
   },
@@ -1919,7 +1922,8 @@ function proofPanel(call) {
       h("ul", {}, ...["Medicine", "Strength", "Quantity", "Price", "Hold"].map((field) => {
         const mark = checks[field];
         const label = mark === "matched" ? "Matched" : mark === "different" ? "Different" : "Not said";
-        return h("li", { class: mark === "different" ? "mismatch" : "" }, field, " ", h("strong", {}, label));
+        const status = mark === "matched" ? "matched" : mark === "different" ? "mismatch" : "";
+        return h("li", { class: status }, field, " ", h("strong", {}, label));
       })),
     ) : null,
     reasons.length ? h("p", { class: "proof-reason" }, `Why: ${reasons.join("; ")}`) : null,
@@ -2061,11 +2065,15 @@ function canCallShop(call) {
     /^\+91\d{10}$/.test(call.shop.contact_phone || "");
 }
 
-function telButton(shop, { small = false } = {}) {
+function telButton(shop, { small = false, shortLabel = null } = {}) {
   return h(
     "a",
-    { class: small ? "btn primary small tel-btn" : "btn primary shimmer tel-btn", href: `tel:${shop.contact_phone}` },
-    `Call ${shop.name}`,
+    {
+      class: small ? "btn primary small tel-btn" : "btn primary shimmer tel-btn",
+      href: `tel:${shop.contact_phone}`,
+      ...(shortLabel ? { "aria-label": `${shortLabel} ${shop.name}` } : {}),
+    },
+    shortLabel || `Call ${shop.name}`,
   );
 }
 
@@ -2107,14 +2115,16 @@ function renderManualShops(state, reason) {
     fill(ui.manualList);
     return;
   }
-  ui.manualTitle.textContent = copyFor(state.hunt.request.language).manual;
+  const copy = copyFor(state.hunt.request.language);
+  ui.manualTitle.textContent = copy.manual;
+  ui.manualTitle.lang = state.hunt.request.language;
   const rows = state.calls.map((call) => {
     const { shop } = call;
     const simulated = call.worker === "demo" || shop.is_demo;
     return h("li", {},
       h("div", {}, h("b", {}, shop.name), h("span", { class: "plan-meta" }, shop.area || shop.address)),
       simulated ? h("span", { class: "sim" }, "Simulated") :
-        canCallShop(call) ? telButton(shop, { small: true }) : h("span", { class: "hint" }, "Number unavailable"),
+        canCallShop(call) ? telButton(shop, { small: true, shortLabel: copy.call }) : h("span", { class: "hint" }, "Number unavailable"),
     );
   });
   fill(ui.manualList, ...rows);

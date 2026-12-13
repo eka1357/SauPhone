@@ -1101,6 +1101,10 @@ test("Requested vs heard distinguishes confirmed stock from a promised hold", as
   const proof = byId.get("convoProof").textContent;
   assert.match(proof, /Requested vs heard/);
   assert.match(proof, /Medicine Not said.*Strength Not said.*Quantity Matched.*Price Matched.*Hold Not said/);
+  assert.deepEqual(
+    byId.get("convoProof").querySelectorAll(".matched").map((row) => row.textContent),
+    ["Quantity Matched", "Price Matched"],
+  );
   assert.doesNotMatch(proof, /each|in total|Held until/);
 });
 
@@ -1549,6 +1553,8 @@ test("a placement failure offers only public listings for manual calls", async (
   assert.equal(list.querySelectorAll("li").length, 3);
   assert.equal(list.querySelectorAll("a").length, 1);
   assert.equal(list.querySelector("a").getAttribute("href"), "tel:" + fakeListing.contact_phone);
+  assert.equal(list.querySelector("a").textContent, "Call");
+  assert.equal(list.querySelector("a").getAttribute("aria-label"), "Call City Medicals");
   assert.match(list.textContent, /City MedicalsAmeerpet/);
   assert.doesNotMatch(list.textContent, /\d/);
   assert.equal(byId.get("resultFacts").hidden, true);
