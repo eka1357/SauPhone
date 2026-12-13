@@ -46,6 +46,15 @@ async def test_every_emitted_event_matches_the_schema(scenario: str) -> None:
     assert events[-2]["type"] == "notify.updated"
 
 
+async def test_provider_down_validates_without_synthetic_stock() -> None:
+    validator = Draft202012Validator(SCHEMA)
+    events = await _run("provider_down")
+    for event in events:
+        validator.validate(event)
+    assert [e["type"] for e in events].count("call.updated") == 8
+    assert all(e["type"] != "call.result" for e in events)
+
+
 def test_recorded_fixtures_still_validate() -> None:
     validator = Draft202012Validator(SCHEMA)
     for name in ("events.examples.json", "hunt.found.events.json"):

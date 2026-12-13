@@ -1,0 +1,87 @@
+{
+  "id": "provider_down",
+  "playbook": "medicine_hunt",
+  "title": "The calling service is unavailable",
+  "request": {
+    "medicine": {
+      "query": "cisplatin 50 mg injection",
+      "medicine_id": "cisplatin",
+      "display": "Cisplatin",
+      "strength": "50 mg",
+      "form": "injection"
+    },
+    "quantity": 2,
+    "unit": "vial",
+    "area": "Ameerpet, Hyderabad",
+    "needed_by": { "text": "tomorrow morning", "at": null },
+    "requester_first_name": "Ravi",
+    "language": "en-IN"
+  },
+  "expected": { "hunt_status": "failed", "held_quantity": 0 },
+  "calls": [
+    {
+      "shop_id": "demo-sai-medicals",
+      "language": "hi-IN",
+      "expected_status": "failed",
+      "steps": [
+        { "type": "end", "at_ms": 600, "status": "failed", "end_reason": "error", "placement_failed": true }
+      ]
+    },
+    {
+      "shop_id": "demo-arogya-pharmacy",
+      "language": "hi-IN",
+      "expected_status": "failed",
+      "steps": [
+        { "type": "end", "at_ms": 860, "status": "failed", "end_reason": "error", "placement_failed": true }
+      ]
+    },
+    {
+      "shop_id": "demo-sri-balaji",
+      "language": "te-IN",
+      "expected_status": "failed",
+      "steps": [
+        { "type": "end", "at_ms": 1120, "status": "failed", "end_reason": "error", "placement_failed": true }
+      ]
+    },
+    {
+      "shop_id": "demo-shree-ram",
+      "language": "hi-IN",
+      "expected_status": "failed",
+      "steps": [
+        { "type": "end", "at_ms": 1380, "status": "failed", "end_reason": "error", "placement_failed": true }
+      ]
+    },
+    {
+      "shop_id": "demo-city-chemist",
+      "language": "hi-IN",
+      "expected_status": "failed",
+      "steps": [
+        { "type": "end", "at_ms": 1640, "status": "failed", "end_reason": "error", "placement_failed": true }
+      ]
+    },
+    {
+      "shop_id": "demo-lakshmi-medical",
+      "language": "te-IN",
+      "expected_status": "failed",
+      "steps": [
+        { "type": "end", "at_ms": 1900, "status": "failed", "end_reason": "error", "placement_failed": true }
+      ]
+    },
+    {
+      "shop_id": "demo-gupta-medical",
+      "language": "en-IN",
+      "expected_status": "failed",
+      "steps": [
+        { "type": "end", "at_ms": 2160, "status": "failed", "end_reason": "error", "placement_failed": true }
+      ]
+    },
+    {
+      "shop_id": "demo-noor-pharmacy",
+      "language": "te-IN",
+      "expected_status": "failed",
+      "steps": [
+        { "type": "end", "at_ms": 2420, "status": "failed", "end_reason": "error", "placement_failed": true }
+      ]
+    }
+  ]
+}

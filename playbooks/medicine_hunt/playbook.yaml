@@ -26,6 +26,7 @@ files:
   demo_scenarios:
     found: ../../data/demo/medicine_hunt.found.json
     not_found: ../../data/demo/medicine_hunt.not_found.json
+    provider_down: ../../data/demo/medicine_hunt.provider_down.json
 
 request:
   fields:

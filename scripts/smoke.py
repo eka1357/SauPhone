@@ -120,7 +120,7 @@ def main() -> int:
     config = call("GET", "/api/config")
     scenarios = {s["id"]: s for s in config["demo_scenarios"]}
     check(config["mode"] == "demo" and not config["live_available"], "runs in demo mode, live calling is off")
-    check({"found", "not_found"} <= set(scenarios), "both demo scenarios are available")
+    check({"found", "not_found", "provider_down"} <= set(scenarios), "all three demo scenarios are available")
 
     found = run_hunt("found", scenarios["found"]["sample_utterance"])
     hunt, calls = final_state(found)
@@ -145,6 +145,18 @@ def main() -> int:
     hunt, calls = final_state(missing)
     check(hunt["status"] == "exhausted" and hunt["held_quantity"] == 0, "not_found: nothing held")
     check(not any(c["status"] == "confirmed" for c in calls.values()), "not_found: no shop shown as confirmed")
+
+    down = call("POST", "/api/hunts", {"mode": "demo", "scenario": "provider_down", "speed": SPEED})
+    hunt, calls = final_state(read_events(down["stream_url"]))
+    check(hunt["status"] == "failed" and not hunt["winner_call_id"], "provider_down: no stock claim")
+    check(
+        len(calls) == 8 and all(c["worker"] == "demo" and c["status"] == "failed" for c in calls.values()),
+        "provider_down: simulated failures only",
+    )
+    check(
+        hunt["summary"]["spoken"]["text"] == "We couldn't place the calls right now.",
+        "provider_down: plain-language fallback",
+    )
 
     restricted = None
     try:

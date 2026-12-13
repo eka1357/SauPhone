@@ -75,6 +75,7 @@ class DemoCallWorker:
                 str(step["end_reason"]),
                 status=step.get("status"),
                 verifier=self._verifier,
+                placement_failed=step.get("placement_failed") is True,
             )
         else:
             raise ValueError(f"unknown demo step type: {kind}")

@@ -1566,3 +1566,22 @@ test("only unanswered or busy shops get the 30-minute suggestion", async () => {
   assert.equal(byId.get("manualList").querySelectorAll("a").length, 0);
   assert.doesNotMatch(byId.get("resultTitle").textContent, /Nobody picked up/);
 });
+
+test("provider_down on a nearby host never asks for live calls, intake or location", async () => {
+  const scenario = { ...FOUND_SAMPLE, id: "provider_down", sample_utterance: null };
+  const { requests, byId, snapshot } = await demoStream({
+    scenario: scenario.id,
+    config: {
+      mode: "live", live_mode: "nearby", nearby_live: true, live_available: true,
+      demo_scenarios: [FOUND_SAMPLE, scenario],
+    },
+  });
+  assert.deepEqual(requests.map((r) => r.url), ["/api/config", "/api/hunts"]);
+  assert.equal(requests[1].body.mode, "demo");
+  assert.equal(requests[1].body.scenario, "provider_down");
+  assert.ok(!requests[1].headers["X-Live-Code"]);
+  assert.equal(byId.get("modeBadge").textContent, "DEMO MODE");
+  snapshot([{ status: "failed", worker: "demo", shop: { ...fakeListing, is_demo: true } }], { status: "failed" });
+  assert.equal(byId.get("manualList").querySelectorAll("a").length, 0);
+  assert.match(byId.get("manualList").textContent, /Simulated/);
+});

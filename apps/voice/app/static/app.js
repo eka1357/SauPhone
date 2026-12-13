@@ -821,7 +821,8 @@ function handleParseError(error) {
 function scenarioFor(request) {
   const id = request && request.medicine && request.medicine.medicine_id;
   if (!id) return null;
-  return app.config.demo_scenarios.find((scenario) => scenario.medicine_id === id) || null;
+  return app.config.demo_scenarios.find((scenario) =>
+    scenario.id !== "provider_down" && scenario.medicine_id === id) || null;
 }
 
 function sameArea(a, b) {
@@ -1023,6 +1024,7 @@ function renderDemoLimit(result) {
     ui.speedSel.disabled = false;
     if (ui.speedWrap) ui.speedWrap.hidden = false;
     const names = app.config.demo_scenarios
+      .filter((s) => s.id !== "provider_down")
       .map((s) => s.request && s.request.medicine && s.request.medicine.display)
       .filter(Boolean);
     ui.demoLimit.textContent =
@@ -1356,7 +1358,7 @@ async function offerMoreShops() {
   }
 }
 
-async function startHunt({ forceDemo = false } = {}) {
+async function startHunt({ forceDemo = false, demoScenario = null } = {}) {
   const demoOnly = Boolean(forceDemo || app.forceDemo);
   if (!demoOnly && isNearbyLive()) {
     if (ui.startBtn.disabled || !app.request) return;
@@ -1365,7 +1367,7 @@ async function startHunt({ forceDemo = false } = {}) {
     await findNearbyShops(ui.nearbyPlan, nearbyQuery());
     return;
   }
-  const scenario = scenarioFor(app.request);
+  const scenario = (demoOnly && demoScenario) || scenarioFor(app.request);
   if (!scenario || ui.startBtn.disabled) return;
   stopListening();
   stopSpeaking();
@@ -2567,11 +2569,18 @@ async function autoDemo(scenarioId, speed) {
   app.forceDemo = true;
   setDemoBanner();
   const scenario = app.config.demo_scenarios.find((s) => s.id === scenarioId);
-  if (!scenario || !scenario.sample_utterance) return;
+  if (!scenario) return;
   if (![...ui.speedSel.options].some((option) => option.value === String(speed))) {
     ui.speedSel.append(h("option", { value: String(speed) }, `${speed}x`));
   }
   ui.speedSel.value = String(speed);
+  if (scenario.id === "provider_down") {
+    // This shortcut should work even when intake services are down.
+    app.request = scenario.request;
+    await startHunt({ forceDemo: true, demoScenario: scenario });
+    return;
+  }
+  if (!scenario.sample_utterance) return;
   ui.utterance.value = scenario.sample_utterance;
   await submitUtterance(scenario.sample_utterance);
   if (!ui.startBtn.disabled) await startHunt({ forceDemo: true });

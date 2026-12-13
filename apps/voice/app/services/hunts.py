@@ -835,6 +835,9 @@ class HuntManager:
 
         self._check_restricted_medicine(body.request)
 
+        if body.mode != "demo" and body.scenario == "provider_down":
+            raise ApiError(400, "invalid_request", "This scenario is demo only.")
+
         if body.mode == "live" and self._settings.nearby_live_enabled:
             return await self._create_nearby_live(
                 body,

@@ -72,7 +72,7 @@ async def test_api_config_returns_demo_mode_and_scenarios(tmp_path: Path) -> Non
     assert body["languages"] == ["hi-IN", "te-IN", "en-IN"]
     assert any(pb["id"] == "medicine_hunt" for pb in body["playbooks"])
     scenario_ids = {s["id"] for s in body["demo_scenarios"]}
-    assert scenario_ids == {"found", "not_found"}
+    assert scenario_ids == {"found", "not_found", "provider_down"}
 
 
 def test_live_mode_refuses_startup_with_missing_keys(tmp_path: Path) -> None:

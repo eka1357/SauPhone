@@ -74,7 +74,7 @@ async def test_api_routes_still_win_over_the_static_mount(client: AsyncClient) -
     assert (await client.get("/healthz")).json() == {"status": "ok"}
     config = (await client.get("/api/config")).json()
     assert config["mode"] == "demo"
-    assert {s["id"] for s in config["demo_scenarios"]} == {"found", "not_found"}
+    assert {s["id"] for s in config["demo_scenarios"]} == {"found", "not_found", "provider_down"}
     missing = await client.get("/api/does-not-exist")
     assert missing.status_code == 404
 

@@ -88,6 +88,31 @@ async def test_found_hunt_streams_snapshot_then_every_event_and_closes(
     assert len(events) == 86
 
 
+async def test_provider_down_is_demo_only(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def forbidden(*args: Any, **kwargs: Any) -> None:
+        pytest.fail("provider_down must never construct a live worker")
+
+    monkeypatch.setattr("app.services.hunts.make_call_worker", forbidden)
+    monkeypatch.setattr("app.services.nearby.make_call_worker", forbidden)
+    events = await stream_all(client, await start(client, scenario="provider_down"))
+    first = events[0]["data"]
+    assert first["hunt"]["mode"] == "demo"
+    assert len(first["calls"]) == 8
+    assert all(c["worker"] == "demo" and c["shop"]["is_demo"] for c in first["calls"])
+    assert all("contact_phone" not in c["shop"] for c in first["calls"])
+    assert all(
+        event["data"]["status"] == "failed" for event in events if event["type"] == "call.updated"
+    )
+    final = events[-2]["data"]
+    assert final["status"] == "failed" and not final["winner_call_id"]
+    assert final["summary"]["spoken"]["text"] == "We couldn't place the calls right now."
+    assert events[-1]["type"] == "notify.updated"
+    refused = await client.post("/api/hunts", json={"scenario": "provider_down", "mode": "live"})
+    assert refused.status_code == 400
+
+
 async def test_snapshot_endpoint_matches_final_state(client: AsyncClient) -> None:
     created = await start(client)
     await stream_all(client, created)
