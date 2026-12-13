@@ -1626,3 +1626,47 @@ test("a closed stream retries from the last applied id without creating another 
   assert.equal(byId.get("reconnecting").hidden, true);
   assert.equal(resumed.closed, true);
 });
+
+const confirmedCall = {
+  shop: fakeListing, status: "confirmed",
+  result: {
+    in_stock: true, quantity_available: 2, unit: "vial", price_inr: 420, price_basis: "per_unit",
+    hold_agreed: true, hold_quantity: 2, hold_until_text: "9 am",
+  },
+};
+
+test("confirmed real stock keeps Call first, with private directions and sharing links", async () => {
+  const { byId, snapshot, spoken } = await demoStream({ config: { mode: "live" }, voice: true });
+  spoken.length = 0;
+  snapshot([confirmedCall], { status: "found", summary: { best_call_id: "c0" } });
+  const primary = byId.get("resultCallBtn");
+  assert.equal(primary.hidden, false);
+  assert.equal(primary.textContent, "Call City Medicals");
+  assert.equal(primary.getAttribute("href"), "tel:" + fakeListing.contact_phone);
+  for (const id of ["directionsBtn", "whatsappBtn"]) {
+    const button = byId.get(id);
+    assert.equal(button.hidden, false);
+    assert.equal(button.getAttribute("rel"), "noopener noreferrer");
+    assert.equal(button.getAttribute("target"), "_blank");
+    assert.ok(!decodeURIComponent(button.getAttribute("href")).includes(fakeListing.contact_phone));
+  }
+  assert.equal(spoken.length, 1);
+  assert.match(spoken[0], /City Medicals.*2 vials.*420 rupees each.*Call them before you go/);
+  byId.get("speakBtn").click();
+  assert.deepEqual(spoken, [spoken[0], spoken[0]]);
+  byId.get("againBtn").click();
+  assert.equal(byId.get("whatsappBtn").getAttribute("href"), null);
+  assert.equal(primary.getAttribute("href"), null);
+});
+
+test("simulated result offers a labelled share, no directions, callback or unsolicited speech", async () => {
+  const { byId, snapshot, spoken } = await demoStream();
+  snapshot([{ ...confirmedCall, worker: "demo", shop: { ...fakeListing, is_demo: true } }], {
+    status: "found", summary: { best_call_id: "c0" },
+  });
+  assert.equal(byId.get("directionsBtn").hidden, true);
+  assert.equal(byId.get("resultCallBtn").hidden, true);
+  const share = new URL(byId.get("whatsappBtn").getAttribute("href"));
+  assert.match(share.searchParams.get("text"), /^Demo only/);
+  assert.equal(spoken.length, 0);
+});

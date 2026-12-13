@@ -13,6 +13,7 @@ import {
   isFinished,
 } from "./reducer.js";
 import { createRecognizer, isSpeaking, speak, stopSpeaking, support, yesNo } from "./speech.js";
+import { familyResult } from "./family.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -81,6 +82,8 @@ const ui = {
   manualList: $("manualList"),
   resultExtra: $("resultExtra"),
   resultCallBtn: $("resultCallBtn"),
+  directionsBtn: $("directionsBtn"),
+  whatsappBtn: $("whatsappBtn"),
   resultEvidenceBtn: $("resultEvidenceBtn"),
   speakBtn: $("speakBtn"),
   againBtn: $("againBtn"),
@@ -318,6 +321,7 @@ const app = {
   closeTimer: null,
   retryTimer: null,
   spokeResult: false,
+  resultSpeech: null,
   announced: new Set(),
   replay: false,
   forceDemo: false,
@@ -1167,6 +1171,8 @@ function resetBoard() {
   app.state = emptyState();
   app.clockFloor = 0;
   app.spokeResult = false;
+  app.resultSpeech = null;
+  for (const button of [ui.resultCallBtn, ui.directionsBtn, ui.whatsappBtn]) setAction(button, null);
   app.announced = new Set();
   ui.huntClock.textContent = "00:00";
   if (ui.huntHeldLabel) {
@@ -1985,8 +1991,8 @@ function footLines(call, winner) {
       const wanted = (app.state && app.state.hunt && app.state.hunt.requested_quantity) || 1;
       const have = reportedQuantity(result);
       if (have < wanted) lines.push(h("span", { class: "badge-partial" }, `${have} of ${wanted} reported available`));
-      if (call.shop.contact_phone) {
-        lines.push(h("span", {}, "Call the shop to reserve: ", telLink(call.shop.contact_phone)));
+      if (canCallShop(call)) {
+        lines.push(h("span", {}, "Call the shop to reserve"));
         lines.push(telButton(call.shop, { small: true }));
       } else {
         lines.push(h("span", {}, "No hold agreed"));
@@ -2013,7 +2019,7 @@ function footLines(call, winner) {
       for (const reason of (call.verification && call.verification.reasons) || []) {
         lines.push(h("span", {}, `Why: ${REASON[reason] || reason}`));
       }
-      if (call.shop.contact_phone) {
+      if (canCallShop(call)) {
         lines.push(telButton(call.shop, { small: true }));
       }
       break;
@@ -2049,24 +2055,16 @@ function footLines(call, winner) {
   return lines;
 }
 
-/** The shop's own public number (nearby-live), as a tap-to-call link. */
-function telLink(e164) {
-  const digits = String(e164).replace(/[^+0-9]/g, "");
-  const shown = digits.startsWith("+91") ? `+91 ${digits.slice(3, 8)} ${digits.slice(8)}` : digits;
-  return h("a", { class: "tel", href: `tel:${digits}` }, shown);
-}
-
 /** Only the public business number of a real shop can be a callback target. */
 function canCallShop(call) {
   return !app.replay && call?.worker === "live" && !call.shop.is_demo &&
-    /^\+91[1-9]\d{9}$/.test(call.shop.contact_phone || "");
+    /^\+91\d{10}$/.test(call.shop.contact_phone || "");
 }
 
 function telButton(shop, { small = false } = {}) {
-  const digits = String(shop.contact_phone || "").replace(/[^+0-9]/g, "");
   return h(
     "a",
-    { class: small ? "btn primary small tel-btn" : "btn primary shimmer tel-btn", href: `tel:${digits}` },
+    { class: small ? "btn primary small tel-btn" : "btn primary shimmer tel-btn", href: `tel:${shop.contact_phone}` },
     `Call ${shop.name}`,
   );
 }
@@ -2085,6 +2083,12 @@ function priceText(result) {
 
 // ---------------------------------------------------------------------------------------------
 // The result card
+
+function setAction(button, href) {
+  button.hidden = !href;
+  if (href) button.setAttribute("href", href);
+  else button.removeAttribute("href");
+}
 
 function manualReason({ hunt, calls }) {
   if (hunt.status === "failed") return "placementFailed";
@@ -2126,6 +2130,10 @@ function renderResult(state) {
   const best = calls.find((call) => call.id === summary.best_call_id) || null;
   const spoken = summary.spoken || null;
   const found = hunt.status === "found";
+  const family = app.replay ? null : familyResult(hunt, best, app.request?.language || hunt.request.language);
+  app.resultSpeech = family?.spoken || spoken;
+  setAction(ui.directionsBtn, family?.directions);
+  setAction(ui.whatsappBtn, family?.whatsapp);
 
   const confirmedWin = Boolean(found && best && best.status === "confirmed");
   const availableWin = Boolean(found && best && best.status === "available");
@@ -2164,28 +2172,13 @@ function renderResult(state) {
   ui.resultExtra.hidden = Boolean(manual);
   fill(ui.resultFacts, ...(manual ? [] : resultFacts(state, best)));
   fill(ui.resultExtra, ...(manual ? [] : resultExtra(state)));
-  const checkCall =
-    !best
-      ? calls.find((c) => c.status === "needs_check" && c.shop && c.shop.contact_phone) || null
-      : null;
-  const callShop =
-    best && (best.status === "available" || best.status === "needs_check" || stockOnly(best)) && best.shop && best.shop.contact_phone
-      ? best.shop
-      : checkCall
-        ? checkCall.shop
-        : null;
-  if (ui.resultCallBtn) {
-    if (callShop) {
-      const digits = String(callShop.contact_phone).replace(/[^+0-9]/g, "");
-      ui.resultCallBtn.setAttribute("href", `tel:${digits}`);
-      ui.resultCallBtn.textContent = `Call ${callShop.name}`;
-      ui.resultCallBtn.hidden = false;
-      ui.speakBtn.className = "btn ghost";
-    } else {
-      ui.resultCallBtn.hidden = true;
-      ui.speakBtn.className = "btn primary shimmer";
-    }
-  }
+  const target = best || calls.find((call) => call.status === "needs_check" && canCallShop(call));
+  const callShop = canCallShop(target) ? target.shop : null;
+  setAction(ui.resultCallBtn, callShop ? `tel:${callShop.contact_phone}` : null);
+  if (callShop) ui.resultCallBtn.textContent = `Call ${callShop.name}`;
+  ui.speakBtn.className = callShop || manual ? "btn ghost" : "btn primary shimmer";
+  ui.moreBtn.className = callShop ? "btn ghost" : "btn primary shimmer";
+  ui.againBtn.className = manual ? "btn primary shimmer" : "btn ghost";
   if (ui.resultEvidenceBtn) {
     const evidenceCall =
       best && PROOF_STATUSES.has(best.status) && best.result
@@ -2199,15 +2192,15 @@ function renderResult(state) {
       ui.resultEvidenceBtn.onclick = null;
     }
   }
-  ui.speakBtn.hidden = !spoken || !support.synthesis;
+  ui.speakBtn.hidden = !app.resultSpeech || !support.synthesis;
 
   if (!app.announced.has("result")) {
     app.announced.add("result");
     if (hunt.status !== "failed") offerMoreShops();
     announce(spoken ? spoken.display || spoken.text : ui.resultTitle.textContent);
-    if (shouldSpeak() && spoken && !app.spokeResult) {
+    if (shouldSpeak() && app.resultSpeech && !app.spokeResult) {
       app.spokeResult = true;
-      speak(spoken);
+      speak(app.resultSpeech);
     }
     if (!app.replay) scrollTo(ui.result);
   }
@@ -2297,9 +2290,6 @@ function resultFacts(state, best) {
     if (result.hold_agreed && hunt.request.requester_first_name) {
       facts.push(fact("Under the name", hunt.request.requester_first_name));
     }
-    if (best.shop.contact_phone) {
-      facts.push(fact("Call to reserve", telLink(best.shop.contact_phone), true));
-    }
     return facts;
   }
   facts.push(fact("Shops called", String(calls.length)));
@@ -2357,8 +2347,7 @@ function resultExtra(state) {
         {},
         h("b", {}, `${shopOf(id)}: `),
         `needs a check${reasons.length ? ` (${reasons.join("; ")})` : ""}.`,
-        call && call.shop && call.shop.contact_phone ? " " : null,
-        call && call.shop && call.shop.contact_phone ? telLink(call.shop.contact_phone) : null,
+        canCallShop(call) ? telButton(call.shop, { small: true }) : null,
       ),
     );
   }
@@ -2582,9 +2571,8 @@ function bindEvents() {
   });
   ui.shareBtn.addEventListener("click", copyReplayLink);
   ui.speakBtn.addEventListener("click", () => {
-    const spoken = app.state.hunt && app.state.hunt.summary && app.state.hunt.summary.spoken;
     if (isSpeaking()) stopSpeaking();
-    else if (spoken) speak(spoken);
+    else if (app.resultSpeech) speak(app.resultSpeech);
   });
 }
 

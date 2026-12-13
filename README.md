@@ -51,6 +51,8 @@ Handy links while testing: `/?demo=found&speed=4` runs the whole found scenario 
 
 Open `/?demo=provider_down` to show the fallback when calls cannot start. This keyless demo skips voice intake, simulates eight rejected placements and lists the shops. Simulated shops have no phone links. A real nearby search offers a tap-to-call button for each public business listing.
 
+On a found result, **Share on WhatsApp** opens a draft containing the medicine, reported amount, shop, area, quoted price and hold status. Demo drafts are labelled. Phone numbers and the family member's name are omitted. **Directions** searches Google Maps for the real shop and area. Neither link is opened automatically. With **Speak answers aloud** enabled, the browser reads the result and reminds you to call before you go.
+
 ## What is real and what is simulated
 
 Demo mode is labelled on every screen. The shops, their voices and their stock are simulated. Everything between your sentence and the result is the real code.

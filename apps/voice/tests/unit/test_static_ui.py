@@ -14,7 +14,7 @@ from httpx import ASGITransport, AsyncClient
 from app.main import STATIC_DIR, create_app
 from app.settings import Settings
 
-ASSETS = ("app.js", "motion.js", "reducer.js", "speech.js", "styles.css")
+ASSETS = ("app.js", "family.js", "motion.js", "reducer.js", "speech.js", "styles.css")
 ALLOWED_URLS = {"http://www.w3.org/2000/svg"}  # the SVG namespace inside the inline favicon
 
 
@@ -91,7 +91,12 @@ def test_page_is_self_contained() -> None:
     """No CDN, font or script from another host: it must work offline inside one container."""
     for name in ("index.html", *ASSETS):
         urls = set(re.findall(r"https?://[^\s\"'<>)]+", read(name)))
-        assert urls <= ALLOWED_URLS, f"{name} reaches out to {sorted(urls - ALLOWED_URLS)}"
+        if name == "family.js":
+            # Destinations of user-initiated links only. Neither service is loaded by the app.
+            assert urls == {"https://www.google.com/maps/search/", "https://wa.me/"}
+            assert "fetch(" not in read(name) and "window.open(" not in read(name)
+        else:
+            assert urls <= ALLOWED_URLS, f"{name} reaches out to {sorted(urls - ALLOWED_URLS)}"
 
 
 def test_page_says_it_is_a_demo() -> None:
