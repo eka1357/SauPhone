@@ -35,7 +35,7 @@ from app.core.orchestrator import HuntOrchestrator
 from app.core.playbook import Playbook
 from app.core.render import Renderer
 from app.services.allowlist import load_allowlist_file
-from app.services.live_request import resolve_live_request
+from app.services.live_request import resolve_live_request, restricted_error
 from app.services.nearby import (
     NearbyDialer,
     build_nearby_run,
@@ -1040,12 +1040,7 @@ class HuntManager:
         if isinstance(med_id, str):
             entry = self._playbook.medicines.get(med_id)
             if entry and entry.get("restricted"):
-                raise ApiError(
-                    422,
-                    "restricted_medicine",
-                    "Cannot search for this medicine",
-                    "This medicine is restricted. Please ask the hospital pharmacy.",
-                )
+                raise restricted_error()
 
     def _infer_hybrid_scenario(self, body: CreateHuntBody) -> str:
         medicine = ((body.request or {}).get("medicine") or {}).get("medicine_id")

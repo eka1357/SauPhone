@@ -154,6 +154,17 @@ def test_restricted_medicine_is_refused(parser: IntakeParser) -> None:
     assert "hospital" in parser.restricted_message("en-IN")["text"].lower()
 
 
+@pytest.mark.parametrize(
+    ("language", "doctor", "pharmacy"),
+    [("hi-IN", "डॉक्टर", "फ़ार्मेसी"), ("te-IN", "డాక్టర్", "ఫార్మసీ"), ("en-IN", "doctor", "pharmacy")],
+)
+def test_restricted_guidance_gives_both_next_steps(
+    parser: IntakeParser, language: str, doctor: str, pharmacy: str
+) -> None:
+    text = parser.restricted_message(language)["text"]
+    assert doctor in text and pharmacy in text
+
+
 def test_typo_in_a_medicine_name_still_matches_but_shows_lower_confidence(
     parser: IntakeParser,
 ) -> None:

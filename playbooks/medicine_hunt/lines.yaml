@@ -217,11 +217,11 @@ user:
     en-IN: "I couldn't hear that clearly. Hold the phone closer and try again."
     kn-IN: "ಧ್ವನಿ ಸರಿಯಾಗಿ ಕೇಳಿಸಲಿಲ್ಲ. ಫೋನ್ ಹತ್ತಿರ ಇಟ್ಟುಕೊಂಡು ಇನ್ನೊಂದು ಸಲ ಹೇಳಿ."
   restricted:
-    hi-IN: "यह दवा हम नहीं ढूँढ सकते। अस्पताल की फ़ार्मेसी से पूछिए।"
-    hi-Latn: "Yeh dawai hum nahi dhoondh sakte. Hospital ki pharmacy se poochiye."
-    te-IN: "ఈ మందు మేము వెతకలేము. హాస్పిటల్ ఫార్మసీలో అడగండి."
-    en-IN: "We can't search for this medicine. Please ask the hospital pharmacy."
-    kn-IN: "ಈ ಔಷಧಿಯನ್ನ ನಾವು ಹುಡುಕೋಕೆ ಆಗಲ್ಲ. ಆಸ್ಪತ್ರೆಯ ಫಾರ್ಮಸಿಯಲ್ಲಿ ಕೇಳಿ."
+    hi-IN: "यह दवा हम नहीं ढूँढ सकते। कृपया अपने डॉक्टर या अस्पताल की फ़ार्मेसी से पूछिए।"
+    hi-Latn: "Yeh dawai hum nahi dhoondh sakte. Kripya apne doctor ya hospital ki pharmacy se poochiye."
+    te-IN: "ఈ మందు కోసం మేము వెతకలేము. దయచేసి మీ డాక్టర్‌ని లేదా ఆసుపత్రి ఫార్మసీలో అడగండి."
+    en-IN: "We can't search for this one. Please ask your doctor or the hospital pharmacy."
+    kn-IN: "ಈ ಔಷಧಿಯನ್ನು ನಾವು ಹುಡುಕಲು ಸಾಧ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ವೈದ್ಯರನ್ನು ಅಥವಾ ಆಸ್ಪತ್ರೆಯ ಫಾರ್ಮಸಿಯಲ್ಲಿ ಕೇಳಿ."
   ask_area:
     hi-IN: "किस एरिया के पास चाहिए?"
     hi-Latn: "Kis area ke paas chahiye?"

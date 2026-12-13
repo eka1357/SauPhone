@@ -295,6 +295,7 @@ async function api(path, { method = "GET", body, headers } = {}) {
 function problemText(error) {
   if (!(error instanceof ApiProblem)) return "Something went wrong. Please try again.";
   const { title, detail } = error.problem;
+  if (error.problem.code === "restricted_medicine" && detail) return detail;
   if (!detail || detail === title) return title;
   return `${title}. ${detail}`;
 }
@@ -368,6 +369,8 @@ const UI_COPY = {
     noConfirmedStock: "No shop confirmed stock",
     manual: "Call these shops yourself",
     call: "Call",
+    otherArea: "Try another area",
+    areaHint: "Say or type a new area or landmark",
     placementFailed: "We couldn't place the calls right now.",
     unanswered: "Nobody picked up. Try again in 30 minutes, or call these shops yourself.",
   },
@@ -377,6 +380,8 @@ const UI_COPY = {
     noConfirmedStock: "किसी दुकान से स्टॉक की पुष्टि नहीं मिली",
     manual: "इन दुकानों को खुद फ़ोन करें",
     call: "फ़ोन करें",
+    otherArea: "दूसरे इलाके में ढूँढें",
+    areaHint: "नया इलाका या पास की कोई जगह बोलें या लिखें",
     placementFailed: "हम अभी कॉल नहीं कर पाए।",
     unanswered: "किसी ने फ़ोन नहीं उठाया। 30 मिनट बाद फिर कोशिश करें या इन दुकानों को खुद फ़ोन करें।",
   },
@@ -386,6 +391,8 @@ const UI_COPY = {
     noConfirmedStock: "మందు ఉందని ఏ షాపూ నిర్ధారించలేదు",
     manual: "ఈ షాపులకు మీరే ఫోన్ చేయండి",
     call: "ఫోన్ చేయండి",
+    otherArea: "మరో ప్రాంతంలో వెతకండి",
+    areaHint: "కొత్త ప్రాంతం లేదా దగ్గరలోని ప్రదేశం చెప్పండి లేదా టైప్ చేయండి",
     placementFailed: "మేము ప్రస్తుతం కాల్స్ చేయలేకపోయాం.",
     unanswered: "ఎవరూ ఫోన్ ఎత్తలేదు. 30 నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి లేదా ఈ షాపులకు మీరే ఫోన్ చేయండి.",
   },
@@ -527,9 +534,10 @@ async function useMyLocation() {
           body: { location: coords },
         });
         app.location = { ...coords, label: found.label, city: found.city, callable: found.callable };
-        ui.locStatus.textContent =
-          `${found.label}: ${found.callable} ${found.callable === 1 ? "pharmacy" : "pharmacies"} can be called, ` +
-          `in ${LANG_NAME[found.language] || "the local language"}.`;
+        ui.locStatus.textContent = found.callable
+          ? `${found.label}: ${found.callable} ${found.callable === 1 ? "pharmacy" : "pharmacies"} can be called, ` +
+            `in ${LANG_NAME[found.language] || "the local language"}.`
+          : unavailableText(found);
         setNearbyBanner(found.callable);
         ui.utterance.placeholder = utterancePlaceholder();
         if (app.parsed) {
@@ -810,14 +818,20 @@ async function submitUtterance(text, { answer = false } = {}) {
 function handleParseError(error) {
   if (error instanceof ApiProblem && error.problem.code === "restricted_medicine") {
     const spoken = error.problem.spoken;
-    showNotice(
-      spoken && spoken.text
-        ? `${problemText(error)} ${spoken.display || spoken.text}`
-        : problemText(error),
-    );
+    stopListening();
+    stopSpeaking();
     ui.readback.hidden = true;
+    ui.startBtn.disabled = true;
+    ui.nearbyPlan.hidden = true;
+    fill(ui.nearbyPlan);
     app.parsed = null;
     app.request = null;
+    app.editing = false;
+    showNotice(spoken?.text || problemText(error));
+    if (spoken?.display && spoken.display !== spoken.text) {
+      ui.notice.append(h("span", { class: "sub block" }, spoken.display));
+    }
+    scrollTo(ui.notice);
     if (spoken && shouldSpeak()) speak(spoken);
     return;
   }
@@ -1269,7 +1283,14 @@ function renderPlaceChoice(container, query, found) {
 /** Step 2: the list and the one button that places the calls. */
 function renderPlan(container, found) {
   if (!found.callable || !found.plan_id) {
-    fill(container, h("p", { class: "notice soft" }, unavailableText(found)));
+    const reason = found.unavailable?.code;
+    const canChangeArea = !found.callable && (!reason ||
+      ["no_phone_numbers", "no_callable_numbers", "all_called_today"].includes(reason));
+    fill(container,
+      h("p", { class: "notice soft" }, unavailableText(found)),
+      canChangeArea ? h("button", { type: "button", class: "btn ghost", onclick: tryAnotherArea }, copyFor().otherArea) : null,
+    );
+    scrollTo(container);
     return;
   }
   const n = found.callable;
@@ -1312,7 +1333,22 @@ function unavailableText(found) {
     // Shops but no confirmable list: the voice service is older than this page.
     return "This list cannot be confirmed: the voice service is out of date. Restart it and try again.";
   }
-  return `No pharmacy ${nearText(found.label)} can be called right now.`;
+  return `No pharmacy ${nearText(found.label)} can be called right now. Try a wider area or another place.`;
+}
+
+function tryAnotherArea() {
+  // Keep the medicine and quantity. Neither GPS nor a previous list may override the new area.
+  app.location = null;
+  app.lastQuery = null;
+  app.parsed = null;
+  if (app.request) app.request = { ...app.request, area: null };
+  ui.readback.hidden = true;
+  ui.startBtn.disabled = true;
+  ui.nearbyPlan.hidden = true;
+  fill(ui.nearbyPlan);
+  ui.locStatus.textContent = copyFor().areaHint;
+  changeRequest();
+  ui.utterance.placeholder = copyFor().areaHint;
 }
 
 /** Step 3: dial exactly the confirmed list. */

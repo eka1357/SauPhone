@@ -80,7 +80,7 @@ async def parse_request(body: ParseBody, request: Request) -> dict[str, Any]:
             422,
             "restricted_medicine",
             "This medicine cannot be searched",
-            "Sau Phone does not search for controlled or restricted medicines.",
+            parser.restricted_message("en-IN")["text"],
             extra={"medicine_id": exc.medicine_id, "spoken": parser.restricted_message(lang)},
         ) from exc
 

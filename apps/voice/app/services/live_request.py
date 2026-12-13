@@ -60,7 +60,7 @@ def restricted_error() -> ApiError:
         422,
         "restricted_medicine",
         "Cannot search for this medicine",
-        "This medicine is restricted. Please ask the hospital pharmacy.",
+        "We can't search for this one. Please ask your doctor or the hospital pharmacy.",
     )
 
 

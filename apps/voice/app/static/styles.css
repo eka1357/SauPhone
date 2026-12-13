@@ -345,6 +345,15 @@ main:focus {
 }
 
 /* Alerts and notices */
+#notice,
+.nearby-plan {
+  scroll-margin-top: 72px;
+}
+
+.nearby-plan .notice + .btn {
+  margin-top: 10px;
+}
+
 .notice {
   max-width: 780px;
   margin: 0 auto 14px;

@@ -323,6 +323,10 @@ async def test_restricted_medicine_is_refused_with_a_spoken_message(client: Asyn
     problem = response.json()
     assert problem["code"] == "restricted_medicine" and problem["medicine_id"] == "morphine"
     assert problem["spoken"]["display"].startswith("Yeh dawai hum nahi dhoondh sakte")
+    assert "doctor" in problem["spoken"]["display"]
+    assert problem["detail"] == (
+        "We can't search for this one. Please ask your doctor or the hospital pharmacy."
+    )
 
 
 async def test_server_speech_is_unavailable_without_keys(client: AsyncClient) -> None:

@@ -1676,3 +1676,94 @@ test("simulated result offers a labelled share, no directions, callback or unsol
   assert.match(share.searchParams.get("text"), /^Demo only/);
   assert.equal(spoken.length, 0);
 });
+
+// Mock only the browser responses. A plan must always be confirmed separately.
+async function nearbyIntake({ parse, locate } = {}) {
+  const page = await bootApp({
+    config: { mode: "live", live_mode: "nearby", nearby_live: true, demo_scenarios: [FOUND_SAMPLE] },
+    routes: {
+      "/api/intake/parse": parse || { ...PARSE_FOUND, request: { ...FOUND_SAMPLE.request, language: "en-IN" } },
+      "/api/nearby/locate": locate || { status: "ready", label: "Ameerpet", callable: 0, shops: [] },
+    },
+  });
+  const click = async (id) => {
+    page.byId.get(id).click();
+    await new Promise((resolve) => setImmediate(resolve));
+  };
+  page.byId.get("utterance").value = FOUND_SAMPLE.sample_utterance;
+  await click("understandBtn");
+  return { ...page, click };
+}
+
+test("an unfamiliar name still needs the spelling checkbox before a shop lookup", async () => {
+  const { byId, requests } = await nearbyIntake({
+    parse: {
+      ...PARSE_FOUND, medicine_source: "as_said",
+      request: { ...FOUND_SAMPLE.request, medicine: { display: "Example medicine" } },
+    },
+  });
+  assert.match(byId.get("fields").querySelector(".spell-chip").textContent, /check spelling/);
+  const check = byId.get("fields").querySelector(".spell-ok").querySelector("input");
+  assert.equal(byId.get("startBtn").disabled, true);
+  for (const checked of [true, false]) {
+    check.checked = checked;
+    check.dispatchEvent({ type: "change", target: check });
+    assert.equal(byId.get("startBtn").disabled, !checked);
+  }
+  assert.equal(requests.some((r) => r.url === "/api/nearby/locate"), false);
+});
+
+test("a restricted correction clears the previous approval and reads one clear next step", async () => {
+  const text = "We can't search for this one. Please ask your doctor or the hospital pharmacy.";
+  const { byId, requests, spoken, click } = await nearbyIntake({
+    parse: (body) => body.text !== "restricted" ? PARSE_FOUND : {
+      status: 422, body: {
+        title: "Restricted", code: "restricted_medicine", detail: text, spoken: { text, language: "en-IN" },
+      },
+    },
+    locate: { status: "ready", label: "Ameerpet", callable: 1, plan_id: "test", shops: [{ name: "Shop" }] },
+  });
+  await click("startBtn");
+  assert.ok(byId.get("nearbyPlan").querySelector("button"));
+  byId.get("speakAloud").checked = true;
+  byId.get("speakAloud").dispatchEvent({ type: "change" });
+  byId.get("utterance").value = "restricted";
+  await click("understandBtn");
+  assert.equal(byId.get("notice").textContent, text);
+  assert.equal(byId.get("readback").hidden, true);
+  assert.equal(byId.get("startBtn").disabled, true);
+  assert.equal(byId.get("nearbyPlan").querySelector("button"), null);
+  assert.equal(spoken.at(-1), text);
+  assert.equal(requests.some((r) => r.url === "/api/hunts"), false);
+});
+
+test("an empty area can be changed without re-entering the request or placing calls", async () => {
+  const { byId, requests, click } = await nearbyIntake();
+  await click("startBtn");
+  const plan = byId.get("nearbyPlan");
+  assert.match(plan.textContent, /wider area/);
+  const retry = plan.querySelector("button");
+  assert.equal(retry.textContent, "Try another area");
+  retry.click();
+  assert.equal(byId.get("readback").hidden, true);
+  assert.equal(byId.get("utterance").focused, true);
+  assert.match(byId.get("utterance").placeholder, /new area/);
+  byId.get("utterance").value = "Kukatpally";
+  await click("understandBtn");
+  const { previous } = requests.at(-1).body;
+  assert.equal(previous.area, null);
+  assert.equal(previous.medicine.medicine_id, "cisplatin");
+  assert.equal(previous.quantity, 2);
+  assert.equal(requests.some((r) => r.url === "/api/hunts"), false);
+});
+
+test("a daily or time limit is never misreported as an empty area", async () => {
+  for (const code of ["daily_hunt_cap_reached", "outside_call_window"]) {
+    const { byId, click } = await nearbyIntake({
+      locate: { status: "ready", callable: 0, shops: [], unavailable: { code, message: "Try again tomorrow." } },
+    });
+    await click("startBtn");
+    assert.equal(byId.get("nearbyPlan").textContent, "Try again tomorrow.");
+    assert.equal(byId.get("nearbyPlan").querySelector("button"), null);
+  }
+});
