@@ -156,7 +156,11 @@ class HuntOrchestrator:
         async with self._lock:
             if self._finalized:
                 return
-            self._stop_remaining(END_TIMEOUT, self._clock.wall_now())
+            now = self._clock.wall_now()
+            self._stop_remaining(END_TIMEOUT, now)
+            # With only queued/ringing calls left, no worker will call end() again.
+            if all(call.terminal for call in self._run.calls):
+                self._finish(now)
 
     async def _watch_stop_deadline(self, deadline_ms: float) -> None:
         """Force-close any call that has not reached a terminal state after a stop."""

@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from secrets import token_hex
 from typing import Any
 from unittest.mock import AsyncMock, Mock
 
 import pytest
+from fastapi import FastAPI
+from httpx import ASGITransport, AsyncClient
 
+from app.api.sarvam_webhooks import router
 from app.core.clock import VirtualClock
 from app.core.dial_guard import DialDecision, ShopRecord
 from app.core.hunt import CallState, HuntRun
@@ -15,6 +19,7 @@ from app.core.orchestrator import HuntOrchestrator
 from app.core.playbook import load_playbook
 from app.core.states import CALL_NO_ANSWER, END_NO_ANSWER
 from app.settings import REPO_ROOT, Settings
+from app.telephony.sarvam_va_provider import sign_webhook
 from app.workers.sarvam import SarvamCallWorker, clear_sarvam_workers, get_sarvam_worker
 
 BOOK = load_playbook(REPO_ROOT / "playbooks")
@@ -189,6 +194,43 @@ async def test_late_decline_still_opts_out_and_discards_stock() -> None:
     assert case.run.calls[0].status == "no_result"
 
 
+@pytest.mark.parametrize("open_hunt", [True, False])
+async def test_signed_late_webhook_is_checked_and_used_only_once(open_hunt: bool) -> None:
+    case = HostedRun(2 if open_hunt else 1)
+    await case.hooks.start(case.workers[:1])
+    await case.clock.run_until_idle(limit_ms=151000)
+    call = case.run.calls[0]
+    assert call.status == "no_result"
+    app = FastAPI()
+    app.state.settings = Settings(_env_file=None, app_secret=token_hex(32))
+    app.include_router(router)
+    meta = {"hunt_id": case.run.id, "call_id": call.id}
+    payload = {**_answer(), "metadata": meta, "attempt_id": "attempt"}
+    before = case.run.snapshot()
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http:
+        assert (await http.post("/sarvam/webhook", json=payload)).status_code == 403
+        meta["sig"] = sign_webhook(app.state.settings.app_secret, case.run.id, call.id)
+        wrong = {**payload, "attempt_id": "other"}
+        assert (await http.post("/sarvam/webhook", json=wrong)).json()[
+            "status"
+        ] == "attempt_mismatch"
+        assert case.run.snapshot() == before and not case.run.late_evidence
+        assert (await http.post("/sarvam/webhook", json=payload)).json()["status"] == "ok"
+        delivered = case.run.last_seq
+        duplicate = await http.post("/sarvam/webhook", json=payload)
+        assert duplicate.json()["status"] in {"duplicate", "unknown_call"}
+        assert case.run.last_seq == delivered
+    await case.clock.run_until_idle()
+    if open_hunt:
+        assert case.run.status == "found" and len(call.captions) == 2
+        assert sum(e["type"] == "call.result" for e in case.run.events) == 1
+    else:
+        assert case.run.snapshot() == before and case.run.status == "exhausted"
+        assert len(case.run.late_evidence) == 1
+        assert not any(e["type"] in {"call.result", "call.caption"} for e in case.run.events)
+    case.released.assert_called_once()
+
+
 async def test_on_time_result_cancels_deadline() -> None:
     case = HostedRun()
     await case.hooks.start(case.workers)
@@ -252,3 +294,25 @@ async def test_unanswered_has_a_next_step_and_excludes_declines() -> None:
         await case.clock.run_until_idle()
         assert case.run.summary
         assert ("Nobody picked up." in case.run.summary["spoken"]["text"]) == (outcome == "busy")
+
+
+async def test_hunt_deadline_settles_when_only_queued_calls_remain() -> None:
+    case = HostedRun(2)
+    await case.hooks.start(case.workers[:1])
+    await case.clock.run_until_idle()
+    assert [c.status for c in case.run.calls] == ["no_result", "stopped"]
+    assert case.run.finished and case.run.status == "exhausted"
+    assert case.run.events[-1]["type"] == "notify.updated"
+    assert case.run.summary and case.run.summary["best_call_id"] is None
+
+
+async def test_short_notes_deadline_does_not_free_an_active_provider_slot() -> None:
+    case = HostedRun(timeout=2)
+    await case.hooks.start(case.workers)
+    await case.clock.run_until_idle()
+    assert case.run.finished and case.run.calls[0].status == "no_result"
+    case.released.assert_not_called()
+    await case.workers[0].on_webhook({"status": "busy"})
+    case.released.assert_called_once()
+    assert case.run.late_evidence["0"]["outcome"] == "busy"
+    assert case.run.calls[0].status == "no_result"

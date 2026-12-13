@@ -319,6 +319,7 @@ class SarvamCallWorker:
         self._delivery_started = False
         self._timed_out = False
         self._expiry: asyncio.TimerHandle | None = None
+        self._slot_expiry: asyncio.TimerHandle | None = None
         self._talking_reported = False
         self._orphaned = False
         self._finished = False
@@ -409,6 +410,9 @@ class SarvamCallWorker:
         if self._finished:
             return
         self._finished = True
+        if self._slot_expiry:
+            self._slot_expiry.cancel()
+            self._slot_expiry = None
         if self._on_finished is not None:
             self._on_finished()
 
@@ -426,7 +430,14 @@ class SarvamCallWorker:
         self._timed_out = True
         self._orphan()
         await self._hooks.end(self.call_id, END_TIMEOUT, status=CALL_NO_RESULT)
-        self._finish()  # free the slot without discarding the late webhook route
+        # A short notes deadline cannot hang up a hosted call. Keep the concurrency
+        # slot until its callback or the ring + conversation budget, whichever is first.
+        budget = self._settings.call_ring_timeout_s + self._settings.call_max_duration_s
+        remaining = budget - (self._clock.elapsed_ms() - placed_ms) / 1000
+        if remaining > 0 and not self._finished:
+            self._slot_expiry = asyncio.get_running_loop().call_later(remaining, self._finish)
+        else:
+            self._finish()
 
     async def _report_talking(self) -> None:
         if not self._talking_reported and not self._hooks.is_terminal(self.call_id):
