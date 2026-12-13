@@ -350,6 +350,7 @@ Rules:
 
 1. On connect without `Last-Event-ID`, the first event is `hunt.snapshot` whose `seq` equals the current last seq.
 2. With `Last-Event-ID: N`, the server replays every event with `seq > N`, then streams live.
+   The page shows "Reconnecting..." during an interruption. A closed EventSource retries the same stream with `after=<last applied seq>` and a delay capped at 15 seconds. It never starts another hunt.
 3. `seq` strictly increases per hunt. Clients ignore any event with `seq` <= the last applied.
 4. A ping comment every 15 s. Clients treat 45 s of silence as a dropped connection.
 5. When the hunt is terminal and all calls are terminal, the server sends the last events and closes the stream; the client does not reconnect after it has seen a terminal `hunt.updated` and every call terminal.

@@ -53,6 +53,7 @@ const ui = {
   speedWrap: $("speedWrap"),
   speedSel: $("speedSel"),
   hunt: $("hunt"),
+  reconnecting: $("reconnecting"),
   radar: $("radar"),
   huntTitle: $("huntTitle"),
   huntSub: $("huntSub"),
@@ -315,6 +316,7 @@ const app = {
   clockFloor: 0,
   ticker: null,
   closeTimer: null,
+  retryTimer: null,
   spokeResult: false,
   announced: new Set(),
   replay: false,
@@ -1427,31 +1429,52 @@ const STREAM_EVENTS = [
   "notify.updated",
 ];
 
-function openStream(url) {
-  closeStream();
-  const source = new EventSource(url);
+function openStream(url, retryMs = 0) {
+  if (!retryMs) closeStream();
+  const after = retryMs && app.state.lastSeq >= 0
+    ? `${url.includes("?") ? "&" : "?"}after=${app.state.lastSeq}` : "";
+  const source = new EventSource(url + after);
   app.stream = source;
+  source.addEventListener("open", () => {
+    if (app.stream !== source) return;
+    ui.reconnecting.hidden = true;
+    retryMs = 0;
+  });
   for (const type of STREAM_EVENTS) {
     source.addEventListener(type, (message) => {
+      if (app.stream !== source) return;
       let event;
       try {
         event = JSON.parse(message.data);
       } catch {
         return;
       }
+      ui.reconnecting.hidden = true;
       onEvent(event);
     });
   }
   source.addEventListener("error", () => {
-    if (isDone(app.state)) {
+    if (app.stream !== source) return;
+    if (isFinished(app.state)) {
       closeStream();
-    } else if (source.readyState === EventSource.CLOSED) {
-      showNotice("The live connection closed. Reload the page to see the final result.");
+      return;
+    }
+    ui.reconnecting.hidden = false;
+    // A connecting EventSource resumes with Last-Event-ID itself. Only recreate a closed one.
+    if (source.readyState === EventSource.CLOSED && !app.retryTimer) {
+      const delay = Math.min(15000, retryMs ? retryMs * 2 : 1000);
+      app.retryTimer = window.setTimeout(() => {
+        app.retryTimer = null;
+        if (app.stream === source && !isFinished(app.state)) openStream(url, delay);
+      }, delay);
     }
   });
 }
 
 function closeStream() {
+  if (app.retryTimer) window.clearTimeout(app.retryTimer);
+  app.retryTimer = null;
+  ui.reconnecting.hidden = true;
   if (app.closeTimer) window.clearTimeout(app.closeTimer);
   app.closeTimer = null;
   if (app.stream) app.stream.close();

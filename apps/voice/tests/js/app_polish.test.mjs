@@ -1585,3 +1585,44 @@ test("provider_down on a nearby host never asks for live calls, intake or locati
   assert.equal(byId.get("manualList").querySelectorAll("a").length, 0);
   assert.match(byId.get("manualList").textContent, /Simulated/);
 });
+
+test("temporary disconnect uses native resume, hides the banner and ignores duplicate events", async () => {
+  const { byId, source, snapshot, send, eventSources } = await demoStream();
+  snapshot([{ status: "talking" }], { status: "dialing" });
+  const caption = { call_id: "c0", caption_id: "cap-1", speaker: "shop", text: "One moment" };
+  send("call.caption", 2, caption);
+  source.readyState = 0;
+  source.emit("error");
+  assert.equal(byId.get("reconnecting").hidden, false);
+  assert.equal(eventSources.length, 1);
+  source.readyState = 1;
+  source.emit("open");
+  assert.equal(byId.get("reconnecting").hidden, true);
+  send("call.caption", 2, caption);
+  send("call.caption", 3, { ...caption, caption_id: "cap-2", text: "Checking" });
+  assert.equal(byId.get("tiles").querySelectorAll(".cap").length, 2);
+});
+
+test("a closed stream retries from the last applied id without creating another hunt", async () => {
+  const { byId, source, snapshot, send, eventSources, requests } = await demoStream();
+  snapshot([{ status: "talking" }], { seq: 10, status: "dialing" });
+  send("call.updated", 11, { call_id: "c0", status: "no_answer", end_reason: "busy" });
+  let reconnect;
+  window.setTimeout = (fn) => { reconnect = fn; return 1; };
+  source.readyState = 2;
+  source.emit("error");
+  assert.equal(byId.get("reconnecting").hidden, false);
+  reconnect();
+  const resumed = eventSources[1];
+  assert.equal(resumed.url, "/events?after=11");
+  assert.equal(requests.filter((r) => r.url === "/api/hunts").length, 1);
+  resumed.emit("open");
+  send("call.updated", 12, { call_id: "c0", status: "talking" }); // abandoned stream
+  resumed.emit("hunt.updated", { type: "hunt.updated", seq: 12, data: {
+    status: "exhausted", held_quantity: 0, winner_call_id: null, summary: {},
+  } });
+  assert.equal(byId.get("result").hidden, false);
+  resumed.emit("error");
+  assert.equal(byId.get("reconnecting").hidden, true);
+  assert.equal(resumed.closed, true);
+});

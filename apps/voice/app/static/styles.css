@@ -1183,6 +1183,22 @@ textarea:focus {
   scroll-margin-top: 72px;
 }
 
+.reconnecting {
+  position: fixed;
+  z-index: 32;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  background: var(--blue-soft);
+  color: var(--blue-text);
+  border: 1px solid var(--blue-line);
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+}
+
 .hunt-head {
   padding: 12px 18px;
   display: flex;
