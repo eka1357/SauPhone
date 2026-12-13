@@ -46,6 +46,7 @@ class CallState:
     result: dict[str, Any] | None = None
     verification: dict[str, Any] | None = None
     stop_requested: bool = False
+    placement_failed: bool = False  # provider refused to start, distinct from a later failure
     stop_reason: str | None = None
     interrupt: asyncio.Event = field(default_factory=asyncio.Event)
 

@@ -51,7 +51,6 @@ from app.services.logging import mask_phone
 from app.settings import Settings
 from app.telephony.sarvam_va_provider import (
     OutboundCall,
-    SarvamVAError,
     SarvamVAProvider,
     agent_variables,
 )
@@ -364,15 +363,13 @@ class SarvamCallWorker:
             )
             try:
                 self._attempt_id = await self._provider.place_call(call)
-            except SarvamVAError as exc:
-                logger.error("Sarvam call not placed (call_id={}): {}", self.call_id, exc)
-                await self._hooks.end(self.call_id, END_ERROR, status=CALL_FAILED)
-                return
             except Exception as exc:
                 logger.error(
                     "Sarvam call not placed (call_id={}, err={})", self.call_id, type(exc).__name__
                 )
-                await self._hooks.end(self.call_id, END_ERROR, status=CALL_FAILED)
+                await self._hooks.end(
+                    self.call_id, END_ERROR, status=CALL_FAILED, placement_failed=True
+                )
                 return
             placed_ms = self._clock.elapsed_ms()
             await self._hooks.status(self.call_id, CALL_RINGING)

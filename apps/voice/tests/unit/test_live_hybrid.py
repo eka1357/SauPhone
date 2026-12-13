@@ -561,7 +561,7 @@ async def test_live_worker_ring_timeout_and_errors_cleanup(tmp_path: Path) -> No
     assert get_live_worker(call.id) is None
 
     # B. place_call failure -> failed
-    _, orch2, call2 = _make_single_call_orchestrator(_sample_request())
+    failed_run, orch2, call2 = _make_single_call_orchestrator(_sample_request())
     failing_provider = _FakeProvider(fail_place=RuntimeError("boom"))
     worker2 = LiveCallWorker(
         call_id=call2.id,
@@ -579,6 +579,8 @@ async def test_live_worker_ring_timeout_and_errors_cleanup(tmp_path: Path) -> No
     await asyncio.wait_for(worker2.run(), timeout=2.0)
     assert call2.status == CALL_FAILED
     assert call2.end_reason == "error"
+    assert failed_run.status == "failed"
+    assert failed_run.summary and failed_run.summary["spoken"]["text"]
     assert get_live_worker(call2.id) is None
 
     # C. dial_guard refusal (do_not_call) -> never dials

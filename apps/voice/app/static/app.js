@@ -75,6 +75,9 @@ const ui = {
   resultText: $("resultText"),
   resultSub: $("resultSub"),
   resultFacts: $("resultFacts"),
+  manualShops: $("manualShops"),
+  manualTitle: $("manualTitle"),
+  manualList: $("manualList"),
   resultExtra: $("resultExtra"),
   resultCallBtn: $("resultCallBtn"),
   resultEvidenceBtn: $("resultEvidenceBtn"),
@@ -357,16 +360,25 @@ const UI_COPY = {
     review: "Review details",
     needsCheckHeading: "What still needs checking",
     noConfirmedStock: "No shop confirmed stock",
+    manual: "Call these shops yourself",
+    placementFailed: "We couldn't place the calls right now.",
+    unanswered: "Nobody picked up. Try again in 30 minutes, or call these shops yourself.",
   },
   "hi-IN": {
     review: "विवरण जाँचें",
     needsCheckHeading: "किस बात की पुष्टि बाकी है",
     noConfirmedStock: "किसी दुकान से स्टॉक की पुष्टि नहीं मिली",
+    manual: "इन दुकानों को खुद फ़ोन करें",
+    placementFailed: "हम अभी कॉल नहीं कर पाए।",
+    unanswered: "किसी ने फ़ोन नहीं उठाया। 30 मिनट बाद फिर कोशिश करें या इन दुकानों को खुद फ़ोन करें।",
   },
   "te-IN": {
     review: "వివరాలు చూసుకోండి",
     needsCheckHeading: "ఇంకా ఏం నిర్ధారించాలి?",
     noConfirmedStock: "మందు ఉందని ఏ షాపూ నిర్ధారించలేదు",
+    manual: "ఈ షాపులకు మీరే ఫోన్ చేయండి",
+    placementFailed: "మేము ప్రస్తుతం కాల్స్ చేయలేకపోయాం.",
+    unanswered: "ఎవరూ ఫోన్ ఎత్తలేదు. 30 నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి లేదా ఈ షాపులకు మీరే ఫోన్ చేయండి.",
   },
 };
 
@@ -1522,6 +1534,7 @@ function renderHead(state) {
   else if (hunt.status === "found") title = "Done: found it";
   else if (hunt.status === "exhausted") title = copyFor().noConfirmedStock;
   else if (hunt.status === "cancelled") title = "Search stopped";
+  else if (hunt.status === "failed") title = copyFor(hunt.request.language).placementFailed;
   else title = "The search could not finish";
   ui.huntTitle.textContent = title;
 
@@ -2018,7 +2031,12 @@ function telLink(e164) {
   return h("a", { class: "tel", href: `tel:${digits}` }, shown);
 }
 
-/** Primary Call <shop> action button for available and needs_check results. */
+/** Only the public business number of a real shop can be a callback target. */
+function canCallShop(call) {
+  return !app.replay && call?.worker === "live" && !call.shop.is_demo &&
+    /^\+91[1-9]\d{9}$/.test(call.shop.contact_phone || "");
+}
+
 function telButton(shop, { small = false } = {}) {
   const digits = String(shop.contact_phone || "").replace(/[^+0-9]/g, "");
   return h(
@@ -2043,6 +2061,36 @@ function priceText(result) {
 // ---------------------------------------------------------------------------------------------
 // The result card
 
+function manualReason({ hunt, calls }) {
+  if (hunt.status === "failed") return "placementFailed";
+  if (hunt.status !== "exhausted" || !calls.length) return null;
+  if (calls.every((call) => call.status === "no_answer" && ["no_answer", "busy"].includes(call.end_reason))) {
+    return "unanswered";
+  }
+  // Missing notes do not prove that nobody answered.
+  if (calls.every((call) => call.status === "no_result")) return "noConfirmedStock";
+  return null;
+}
+
+function renderManualShops(state, reason) {
+  ui.manualShops.hidden = !reason;
+  if (!reason) {
+    fill(ui.manualList);
+    return;
+  }
+  ui.manualTitle.textContent = copyFor(state.hunt.request.language).manual;
+  const rows = state.calls.map((call) => {
+    const { shop } = call;
+    const simulated = call.worker === "demo" || shop.is_demo;
+    return h("li", {},
+      h("div", {}, h("b", {}, shop.name), h("span", { class: "plan-meta" }, shop.area || shop.address)),
+      simulated ? h("span", { class: "sim" }, "Simulated") :
+        canCallShop(call) ? telButton(shop, { small: true }) : h("span", { class: "hint" }, "Number unavailable"),
+    );
+  });
+  fill(ui.manualList, ...rows);
+}
+
 function renderResult(state) {
   const { hunt, calls } = state;
   if (!isFinished(state) || !hunt.summary) {
@@ -2064,14 +2112,20 @@ function renderResult(state) {
   ui.resultEyebrow.textContent = confirmedWin ? "Confirmed hold" : availableWin ? "In stock" : found ? "Found" : "Result";
   if (stockOnly(best)) ui.resultEyebrow.textContent = STOCK_ONLY;
   if (partialResult(hunt, best)) ui.resultEyebrow.textContent = "Partial stock";
-  ui.resultTitle.textContent = resultTitle(hunt, best);
+  const manual = manualReason(state);
+  const fallback = manual === "placementFailed" || manual === "unanswered";
+  ui.resultTitle.textContent = fallback
+    ? spoken?.text || copyFor(hunt.request.language)[manual]
+    : resultTitle(hunt, best);
+  ui.resultTitle.lang = fallback ? hunt.request.language : "en";
+  renderManualShops(state, manual);
   if (ui.resultCounts) {
     const countsText = hunt.status === "exhausted" ? outcomeSummaryText(calls) : "";
     ui.resultCounts.textContent = countsText;
     ui.resultCounts.hidden = !countsText;
   }
 
-  ui.resultText.hidden = !spoken;
+  ui.resultText.hidden = !spoken || fallback;
   ui.resultSub.hidden = !spoken;
   if (spoken) {
     ui.resultText.textContent = spoken.text;
@@ -2081,8 +2135,10 @@ function renderResult(state) {
     ui.resultSub.hidden = !roman;
   }
 
-  fill(ui.resultFacts, ...resultFacts(state, best));
-  fill(ui.resultExtra, ...resultExtra(state));
+  ui.resultFacts.hidden = Boolean(manual);
+  ui.resultExtra.hidden = Boolean(manual);
+  fill(ui.resultFacts, ...(manual ? [] : resultFacts(state, best)));
+  fill(ui.resultExtra, ...(manual ? [] : resultExtra(state)));
   const checkCall =
     !best
       ? calls.find((c) => c.status === "needs_check" && c.shop && c.shop.contact_phone) || null
@@ -2122,8 +2178,8 @@ function renderResult(state) {
 
   if (!app.announced.has("result")) {
     app.announced.add("result");
-    offerMoreShops();
-    announce(spoken ? spoken.display || spoken.text : resultTitle(hunt, best));
+    if (hunt.status !== "failed") offerMoreShops();
+    announce(spoken ? spoken.display || spoken.text : ui.resultTitle.textContent);
     if (shouldSpeak() && spoken && !app.spokeResult) {
       app.spokeResult = true;
       speak(spoken);

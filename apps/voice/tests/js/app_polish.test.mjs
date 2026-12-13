@@ -1533,3 +1533,36 @@ test("missing Sarvam notes are terminal, counted once and never labelled receive
   assert.equal(byId.get("result").hidden, false);
   assert.equal(byId.get("resultEvidenceBtn").hidden, true);
 });
+
+const fakeListing = { name: "City Medicals", area: "Ameerpet", is_demo: false, contact_phone: "+91" + "8".repeat(10) };
+
+test("a placement failure offers only public listings for manual calls", async () => {
+  const { byId, snapshot } = await demoStream();
+  snapshot([
+    { shop: fakeListing, status: "failed" },
+    { worker: "demo", shop: { ...fakeListing, name: "Demo", is_demo: true }, status: "failed" },
+    { shop: { name: "Volunteer", area: "Test" }, status: "failed" },
+  ], { status: "failed" });
+  assert.equal(byId.get("resultTitle").textContent, "We couldn't place the calls right now.");
+  assert.equal(byId.get("manualTitle").textContent, "Call these shops yourself");
+  const list = byId.get("manualList");
+  assert.equal(list.querySelectorAll("li").length, 3);
+  assert.equal(list.querySelectorAll("a").length, 1);
+  assert.equal(list.querySelector("a").getAttribute("href"), "tel:" + fakeListing.contact_phone);
+  assert.match(list.textContent, /City MedicalsAmeerpet/);
+  assert.doesNotMatch(list.textContent, /\d/);
+  assert.equal(byId.get("resultFacts").hidden, true);
+  assert.equal(byId.get("resultCallBtn").hidden, true);
+});
+
+test("only unanswered or busy shops get the 30-minute suggestion", async () => {
+  const { byId, snapshot } = await demoStream();
+  const missed = { shop: fakeListing, status: "no_answer", end_reason: "busy" };
+  snapshot([missed]);
+  assert.match(byId.get("resultTitle").textContent, /Nobody picked up. Try again in 30 minutes/);
+  assert.equal(byId.get("manualList").querySelectorAll("a").length, 1);
+  snapshot([missed, { ...missed, end_reason: "declined" }], { seq: 2 });
+  assert.equal(byId.get("manualShops").hidden, true);
+  assert.equal(byId.get("manualList").querySelectorAll("a").length, 0);
+  assert.doesNotMatch(byId.get("resultTitle").textContent, /Nobody picked up/);
+});

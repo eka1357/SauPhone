@@ -462,7 +462,9 @@ class LiveCallWorker:
                     self.call_id,
                     type(exc).__name__,
                 )
-                await self._hooks.end(self.call_id, END_ERROR, status=CALL_FAILED)
+                await self._hooks.end(
+                    self.call_id, END_ERROR, status=CALL_FAILED, placement_failed=True
+                )
                 return
 
             if self._interrupt.is_set() or self._hooks.is_terminal(self.call_id):

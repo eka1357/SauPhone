@@ -37,6 +37,7 @@ class CallHooks(Protocol):
         *,
         status: str | None = None,
         verifier: dict[str, Any] | None = None,
+        placement_failed: bool = False,
     ) -> None:
         """The call is over. Explicit statuses bypass a normal stock decision."""
         ...

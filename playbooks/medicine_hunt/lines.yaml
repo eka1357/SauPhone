@@ -180,6 +180,18 @@ user:
     te-IN: "{shop} దగ్గర ఉంది, {price} రూపాయలు, ఒక్కో యూనిట్ ధర నిర్ధారించలేదు. ఉంచమని చెప్పడానికి షాపుకు ఫోన్ చేయండి."
     en-IN: "Available at {shop}, {price} rupees, unit price not confirmed. Call the shop to reserve."
     kn-IN: "{shop} ಹತ್ರ ಇದೆ, {price} ರೂಪಾಯಿ, ಪ್ರತಿ ಯೂನಿಟ್ ಬೆಲೆ ಖಚಿತವಾಗಿಲ್ಲ. ಇಟ್ಟುಕೊಳ್ಳೋಕೆ ಅಂಗಡಿಗೆ ಫೋನ್ ಮಾಡಿ."
+  provider_down:
+    hi-IN: "हम अभी कॉल नहीं कर पाए।"
+    hi-Latn: "Hum abhi call nahi kar paaye."
+    te-IN: "మేము ప్రస్తుతం కాల్స్ చేయలేకపోయాం."
+    en-IN: "We couldn't place the calls right now."
+    kn-IN: "ಈಗ ಕರೆ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."
+  unanswered:
+    hi-IN: "किसी ने फ़ोन नहीं उठाया। 30 मिनट बाद फिर कोशिश करें या इन दुकानों को खुद फ़ोन करें।"
+    hi-Latn: "Kisi ne phone nahi uthaya. 30 minute baad phir koshish karein ya in dukaanon ko khud phone karein."
+    te-IN: "ఎవరూ ఫోన్ ఎత్తలేదు. 30 నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి లేదా ఈ షాపులకు మీరే ఫోన్ చేయండి."
+    en-IN: "Nobody picked up. Try again in 30 minutes, or call these shops yourself."
+    kn-IN: "ಯಾರೂ ಫೋನ್ ಎತ್ತಲಿಲ್ಲ. 30 ನಿಮಿಷಗಳ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಈ ಅಂಗಡಿಗಳಿಗೆ ನೀವೇ ಕರೆ ಮಾಡಿ."
   not_found:
     hi-IN: "{n} दुकानों से स्टॉक की पुष्टि नहीं मिली। {counts_sentence} {referral_sentence} {next_batch_sentence}"
     hi-Latn: "{n} dukaanon se stock ki pushti nahi mili. {counts_sentence} {referral_sentence} {next_batch_sentence}"

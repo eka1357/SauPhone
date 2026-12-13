@@ -38,6 +38,7 @@ from app.core.states import (
     END_TIMEOUT,
     HUNT_CANCELLED,
     HUNT_EXHAUSTED,
+    HUNT_FAILED,
     HUNT_FOUND,
 )
 from app.core.transcript_evidence import transcript_evidence
@@ -260,6 +261,7 @@ class HuntOrchestrator:
         *,
         status: str | None = None,
         verifier: dict[str, Any] | None = None,
+        placement_failed: bool = False,
     ) -> None:
         async with self._lock:
             call = self._run.call_by_id(call_id)
@@ -274,6 +276,7 @@ class HuntOrchestrator:
                 call.end_reason = end_reason
             if status in (CALL_NO_ANSWER, CALL_NO_RESULT, CALL_FAILED):
                 call.status = status
+                call.placement_failed = status == CALL_FAILED and placement_failed
             else:
                 stopped = status == CALL_STOPPED
                 if verifier is None and self._use_transcript_evidence and not stopped:
@@ -476,6 +479,12 @@ class HuntOrchestrator:
         spoken: dict[str, Any] | None
         if run.status == HUNT_CANCELLED:
             spoken = None
+        elif run.status == HUNT_FAILED:
+            spoken = self._renderer.spoken("user", "provider_down", language, lambda _: {})
+        elif run.calls and all(
+            c.status == CALL_NO_ANSWER and c.end_reason in ("busy", "no_answer") for c in run.calls
+        ):
+            spoken = self._renderer.spoken("user", "unanswered", language, lambda _: {})
         elif best is not None and best.id in holds and best.result is not None:
             shop = self._playbook.shops.get(str(best.shop["id"]), best.shop)
             spoken = self._renderer.found(request, shop, best.result, language)
@@ -527,8 +536,12 @@ class HuntOrchestrator:
             return
         self._finalized = True
         if not run.terminal:
+            # Simulated tiles cannot hide a placement outage on the real side of a hybrid hunt.
+            attempts = [c for c in run.calls if c.worker == "live"] or run.calls
             if any(c.status in (CALL_CONFIRMED, CALL_AVAILABLE) for c in run.calls):
                 run.status = HUNT_FOUND
+            elif attempts and all(c.placement_failed for c in attempts):
+                run.status = HUNT_FAILED
             else:
                 run.status = HUNT_EXHAUSTED
         best = self._best_call()

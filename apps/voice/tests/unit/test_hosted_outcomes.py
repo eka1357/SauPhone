@@ -199,3 +199,56 @@ async def test_on_time_result_cancels_deadline() -> None:
     assert not any(e["data"].get("status") == "no_result" for e in case.run.events)
     assert get_sarvam_worker("0") is None
     case.released.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    ("language", "words"),
+    [
+        ("en-IN", "We couldn't place the calls right now."),
+        ("hi-IN", "अभी कॉल नहीं कर पाए"),
+        ("te-IN", "ప్రస్తుతం కాల్స్ చేయలేకపోయాం"),
+    ],
+)
+async def test_all_placements_failed(language: str, words: str) -> None:
+    case = HostedRun(2, language=language)
+    case.provider.place_call.side_effect = ConnectionError("upstream unavailable")
+    await case.hooks.start(case.workers)
+    await case.clock.run_until_idle()
+    assert case.run.finished and case.run.status == "failed"
+    assert all(call.status == "failed" and not call.dialed_at for call in case.run.calls)
+    assert case.run.summary and words in case.run.summary["spoken"]["text"]
+    assert case.run.summary["spoken"]["language"] == language
+    assert "upstream" not in str(case.run.events)
+
+
+async def test_mixed_failure_does_not_replace_verified_stock() -> None:
+    case = HostedRun(2)
+    case.provider.place_call.side_effect = [ConnectionError(), "ok"]
+    await case.hooks.start(case.workers)
+    await case.clock.run_until_idle(limit_ms=10000)
+    await case.workers[1].on_webhook(_answer())
+    await case.clock.run_until_idle()
+    assert case.run.calls[0].status == "failed"
+    assert case.run.status == "found" and case.run.winner_call_id == "1"
+
+
+async def test_provider_error_after_placement_is_not_an_outage() -> None:
+    case = HostedRun()
+    await case.hooks.start(case.workers)
+    await case.clock.run_until_idle(limit_ms=10000)
+    await case.workers[0].on_webhook({"status": "failed"})
+    await case.clock.run_until_idle()
+    assert case.run.calls[0].status == "failed"
+    assert case.run.status == "exhausted"
+
+
+async def test_unanswered_has_a_next_step_and_excludes_declines() -> None:
+    for outcome in ("busy", "declined"):
+        case = HostedRun()
+        await case.hooks.start(case.workers)
+        await case.clock.run_until_idle(limit_ms=10000)
+        payload = {"status": "busy"} if outcome == "busy" else _answer(consent=False)
+        await case.workers[0].on_webhook(payload)
+        await case.clock.run_until_idle()
+        assert case.run.summary
+        assert ("Nobody picked up." in case.run.summary["spoken"]["text"]) == (outcome == "busy")

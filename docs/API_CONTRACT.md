@@ -87,6 +87,8 @@ nearby-live (ADR-020) adds `distance_m` (metres from the user) and `contact_phon
 
 Hosted calls whose notes have not arrived `CALL_RESULT_TIMEOUT_S` seconds after placement (default 150) emit terminal `call.updated` with `status=no_result`, `end_reason=timeout` and no stock decision. Count them with unanswered calls. A signed late result can replace only this outcome while the hunt is still dialing. It follows the normal consent and verification path. After the hunt ends it stays in the private, in-memory late evidence log, outside the event stream, snapshots and replays. Opt-outs still apply. Timing out does not hang up a hosted call.
 
+If every real placement fails before provider acceptance, the hunt ends `failed` with a localized `summary.spoken`. Each failed call still has `status=failed` and `end_reason=error`. A guard refusal or a failure after placement is not a provider outage. A hunt with only busy or unanswered lines ends `exhausted` and suggests trying again in 30 minutes. Both screens offer manual calls only for real shops with a public `contact_phone`.
+
 ## 3. REST endpoints
 
 ### `GET /healthz`
