@@ -8,6 +8,7 @@ export const CALL_TERMINAL = new Set([
   "available",
   "no_stock",
   "no_answer",
+  "no_result",
   "needs_check",
   "stopped",
   "failed",

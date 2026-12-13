@@ -45,6 +45,7 @@ class Settings(BaseSettings):
     max_hunts_per_ip_per_day: int = Field(default=20, ge=1)
     call_ring_timeout_s: int = Field(default=20, ge=5)
     call_max_duration_s: int = Field(default=90, ge=15)
+    call_result_timeout_s: int = Field(default=150, ge=1)
     line_wait_max_s: int = Field(default=60, ge=5)
     greeting_wait_ms: int = Field(default=1500, ge=0)
     stt_silence_duration_ms: int = Field(default=500, ge=50)

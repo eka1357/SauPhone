@@ -16,7 +16,7 @@
 
     "HuntStatus": { "enum": ["dialing", "found", "exhausted", "cancelled", "failed"] },
     "CallStatus": {
-      "enum": ["queued", "ringing", "talking", "confirmed", "available", "no_stock", "no_answer", "needs_check", "stopped", "failed"]
+      "enum": ["queued", "ringing", "talking", "confirmed", "available", "no_stock", "no_answer", "no_result", "needs_check", "stopped", "failed"]
     },
     "Decision": { "enum": ["confirmed", "available", "no_stock", "needs_check"] },
     "EndReason": {

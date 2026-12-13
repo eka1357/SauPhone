@@ -38,7 +38,18 @@ class CallHooks(Protocol):
         status: str | None = None,
         verifier: dict[str, Any] | None = None,
     ) -> None:
-        """The call is over. `status` is set only for no_answer, stopped and failed."""
+        """The call is over. Explicit statuses bypass a normal stock decision."""
+        ...
+
+    async def resume_result(
+        self,
+        call_id: str,
+        *,
+        outcome: str,
+        record: dict[str, Any] | None,
+        captions: list[dict[str, str]],
+    ) -> bool:
+        """Reopen only a timed-out call in a still-running hunt, or retain private evidence."""
         ...
 
     def is_terminal(self, call_id: str) -> bool:

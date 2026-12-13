@@ -320,6 +320,7 @@ def build_nearby_run(
         workers.append(
             make_call_worker(
                 settings,
+                clock=clock,
                 hunt_id=run.id,
                 call_id=call.id,
                 shop=_shop_record(shop, language),

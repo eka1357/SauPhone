@@ -1363,6 +1363,7 @@ textarea:focus {
   border-color: var(--slate-line);
 }
 
+.pill-no_result,
 .pill-no_answer {
   background: var(--slate-soft);
   color: var(--slate-text);
@@ -1430,6 +1431,7 @@ textarea:focus {
 .tile[data-status="stopped"],
 .tile[data-status="cancelled"],
 .tile[data-status="declined"],
+.tile[data-status="no_result"],
 .tile[data-status="no_answer"],
 .tile[data-status="no_stock"] {
   border-left: 4px solid var(--quiet-stripe);

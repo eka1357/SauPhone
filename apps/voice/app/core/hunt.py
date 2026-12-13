@@ -126,6 +126,8 @@ class HuntRun:
     summary: dict[str, Any] | None = None
     calls: list[CallState] = field(default_factory=list)
     events: list[dict[str, Any]] = field(default_factory=list)
+    # Private, in-memory evidence only. Never included in snapshots, SSE or public replays.
+    late_evidence: dict[str, dict[str, Any]] = field(default_factory=dict, repr=False)
     initial_snapshot: dict[str, Any] | None = None
     finished: bool = False
     tasks: list[asyncio.Task[None]] = field(default_factory=list)

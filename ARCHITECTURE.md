@@ -321,7 +321,7 @@ stateDiagram-v2
 | `talking` | wrong number | `failed` (end_reason `wrong_number`) |
 | `talking` | pipeline or provider error | `failed` (end_reason `error`) |
 
-Terminal: `confirmed`, `available`, `no_stock`, `no_answer`, `needs_check`, `stopped`, `failed`. `line_wait` is a boolean on a `talking` call, not a status. A `confirmed` call with `hold_quantity < requested_quantity` is partial ("Held 1 of 2").
+Terminal: `confirmed`, `available`, `no_stock`, `no_answer`, `no_result`, `needs_check`, `stopped`, `failed`. Only `no_result` may be replaced by a signed hosted result while the hunt is still dialing. The deadline starts at provider acceptance and defaults to 150 seconds (`CALL_RESULT_TIMEOUT_S`). After a decision, late notes stay in private memory and never update the result or replay. `line_wait` is a boolean on a `talking` call, not a status. A `confirmed` call with `hold_quantity < requested_quantity` is partial ("Held 1 of 2").
 
 `end_reason` values: `completed`, `no_answer`, `busy`, `rejected`, `voicemail`, `silent`, `early_stop`, `cancelled`, `timeout`, `hung_up`, `wrong_number`, `error`.
 

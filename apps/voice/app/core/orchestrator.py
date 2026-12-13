@@ -26,6 +26,7 @@ from app.core.states import (
     CALL_FAILED,
     CALL_NEEDS_CHECK,
     CALL_NO_ANSWER,
+    CALL_NO_RESULT,
     CALL_NO_STOCK,
     CALL_QUEUED,
     CALL_RINGING,
@@ -75,7 +76,7 @@ def _not_found_counts(calls: Sequence[CallState]) -> dict[str, int]:
             counts["needs_check"] += 1
         elif call.status == CALL_FAILED:
             counts["failed"] += 1
-        elif call.status == CALL_NO_ANSWER:
+        elif call.status in (CALL_NO_ANSWER, CALL_NO_RESULT):
             if call.end_reason == "declined":
                 counts["declined"] += 1
             elif call.end_reason == "no_consent":
@@ -221,6 +222,37 @@ class HuntOrchestrator:
             if not call.terminal:
                 call.record = dict(record)
 
+    async def resume_result(
+        self,
+        call_id: str,
+        *,
+        outcome: str,
+        record: dict[str, Any] | None,
+        captions: list[dict[str, str]],
+    ) -> bool:
+        """Only a result timeout can be superseded. Never reopen a decided hunt."""
+        async with self._lock:
+            call = self._run.call_by_id(call_id)
+            if call.status != CALL_NO_RESULT:
+                return False
+            now = self._clock.wall_now()
+            if self._run.terminal or self._finalized:
+                self._run.late_evidence.setdefault(
+                    call_id,
+                    {
+                        "at": iso(now),
+                        "outcome": outcome,
+                        "record": record,
+                        "captions": captions,
+                    },
+                )
+                return False
+            call.status = CALL_TALKING if call.answered_at else CALL_RINGING
+            call.ended_at = None
+            call.end_reason = None
+            self._run.emit("call.updated", call.updated_data(), now)
+            return True
+
     async def end(
         self,
         call_id: str,
@@ -240,7 +272,7 @@ class HuntOrchestrator:
                 call.end_reason = call.stop_reason
             else:
                 call.end_reason = end_reason
-            if status in (CALL_NO_ANSWER, CALL_FAILED):
+            if status in (CALL_NO_ANSWER, CALL_NO_RESULT, CALL_FAILED):
                 call.status = status
             else:
                 stopped = status == CALL_STOPPED

@@ -1488,3 +1488,48 @@ test("A5: no-answer tiles show 'No conversation: <reason>' in the empty transcri
   const spokeEmpty = tiles[2].querySelector(".cap-empty");
   assert.equal(spokeEmpty.hidden, true);
 });
+
+// Exercise the actual page renderer against synthetic SSE. No external connections.
+async function demoStream({ scenario = "found", config = {}, voice = false } = {}) {
+  const page = await bootApp({
+    search: `?demo=${scenario}&voice=${voice ? 1 : 0}`,
+    config: {
+      mode: "demo", live_mode: "demo", demo_scenarios: [FOUND_SAMPLE], ...config,
+    },
+    routes: {
+      "/api/intake/parse": PARSE_FOUND,
+      "/api/hunts": { status: 201, body: { hunt_id: "test", stream_url: "/events" } },
+    },
+  });
+  const source = page.eventSources[0];
+  assert.ok(source);
+  const send = (type, seq, data) => source.emit(type, { type, seq, data, at: new Date().toISOString() });
+  function snapshot(calls, { seq = 1, status = "exhausted", language = "en-IN", summary = {} } = {}) {
+    const hunt = {
+      id: "test", mode: config.mode || "demo", status,
+      request: { ...FOUND_SAMPLE.request, language }, requested_quantity: 2, held_quantity: 0,
+      started_at: new Date().toISOString(), winner_call_id: summary.best_call_id ?? null,
+      summary: status === "dialing" ? null : { best_call_id: null, ...summary },
+    };
+    send("hunt.snapshot", seq, {
+      hunt, last_seq: seq,
+      calls: calls.map((call, i) => ({
+        id: "c" + i, worker: "live", language, captions: [], result: null,
+        shop: { name: "City Medicals", area: "Ameerpet", is_demo: false }, ...call,
+      })),
+    });
+  }
+  return { ...page, source, snapshot, send };
+}
+
+test("missing Sarvam notes are terminal, counted once and never labelled received", async () => {
+  const { byId, snapshot } = await demoStream({ config: { call_backend: "sarvam" } });
+  snapshot([{ status: "no_result", end_reason: "timeout" }]);
+  const tile = byId.get("tiles").querySelector(".tile");
+  assert.equal(tile.querySelector(".pill").textContent, "No result");
+  assert.equal(tile.querySelector(".received").hidden, true);
+  assert.equal(tile.querySelector(".cap-empty").textContent, "No result received. The call notes did not arrive.");
+  assert.equal(byId.get("resultCounts").textContent, "1 no answer");
+  assert.equal(byId.get("result").hidden, false);
+  assert.equal(byId.get("resultEvidenceBtn").hidden, true);
+});

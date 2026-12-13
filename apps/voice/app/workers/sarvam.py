@@ -31,11 +31,13 @@ from zoneinfo import ZoneInfo
 
 from loguru import logger
 
+from app.core.clock import Clock, RealClock
 from app.core.dial_guard import DialCounters, DialDecision, ShopRecord, can_dial
 from app.core.numbers import parse_numbers
 from app.core.states import (
     CALL_FAILED,
     CALL_NO_ANSWER,
+    CALL_NO_RESULT,
     CALL_RINGING,
     CALL_TALKING,
     END_COMPLETED,
@@ -57,12 +59,12 @@ from app.workers.base import CallHooks, CallWorker
 
 TALKING_AFTER_S = 6.0
 WEBHOOK_GRACE_S = 180.0
+_LATE_RESULT_TTL_S = 24 * 3600  # at most the in-memory live hunt retention window
 _MAX_SEEN_ATTEMPTS = 500
 
 _SARVAM_WORKERS: dict[str, SarvamCallWorker] = {}
-# Workers whose hunt ended (its tasks were cancelled) while their phone call was still running.
-# They wait here for the late webhook, so a refusal still reaches the do-not-call list and the
-# concurrency slot is released only when the call has really ended.
+# Cancelled workers and expired result waits can still receive a signed webhook.
+# A late refusal must reach the do-not-call list even when the hunt is over.
 _ORPHANS: dict[str, SarvamCallWorker] = {}
 _SEEN_ATTEMPTS: OrderedDict[str, None] = OrderedDict()
 
@@ -77,6 +79,8 @@ def get_sarvam_worker(call_id: str) -> SarvamCallWorker | None:
 
 def clear_sarvam_workers() -> None:
     _SARVAM_WORKERS.clear()
+    for worker in list(_ORPHANS.values()):
+        worker._release_orphan()
     _ORPHANS.clear()
     _SEEN_ATTEMPTS.clear()
 
@@ -289,6 +293,7 @@ class SarvamCallWorker:
         on_outcome: Callable[[str], None] | None = None,
         talking_after_s: float = TALKING_AFTER_S,
         webhook_grace_s: float = WEBHOOK_GRACE_S,
+        clock: Clock | None = None,
         **_: Any,
     ) -> None:
         self.call_id = call_id
@@ -309,8 +314,12 @@ class SarvamCallWorker:
         self._on_outcome = on_outcome
         self._talking_after_s = talking_after_s
         self._webhook_grace_s = webhook_grace_s
+        self._clock = clock or RealClock()
         self._attempt_id = ""
         self._webhook_done = asyncio.Event()
+        self._delivery_started = False
+        self._timed_out = False
+        self._expiry: asyncio.TimerHandle | None = None
         self._talking_reported = False
         self._orphaned = False
         self._finished = False
@@ -365,10 +374,11 @@ class SarvamCallWorker:
                 )
                 await self._hooks.end(self.call_id, END_ERROR, status=CALL_FAILED)
                 return
+            placed_ms = self._clock.elapsed_ms()
             await self._hooks.status(self.call_id, CALL_RINGING)
-            await self._wait_for_webhook()
+            await self._wait_for_webhook(placed_ms)
         except asyncio.CancelledError:
-            if self._attempt_id and not self._webhook_done.is_set():
+            if self._attempt_id and not self._webhook_done.is_set() and not self._orphaned:
                 self._orphan()
             raise
         finally:
@@ -386,9 +396,15 @@ class SarvamCallWorker:
     def _orphan(self) -> None:
         self._orphaned = True
         _ORPHANS[self.call_id] = self
-        asyncio.get_running_loop().call_later(self._call_budget_s(), self._release_orphan)
+        ttl = self._call_budget_s()
+        if self._timed_out:
+            ttl = max(0.0, _LATE_RESULT_TTL_S - self._clock.elapsed_ms() / 1000)
+        self._expiry = asyncio.get_running_loop().call_later(ttl, self._release_orphan)
 
     def _release_orphan(self) -> None:
+        if self._expiry:
+            self._expiry.cancel()
+            self._expiry = None
         if _ORPHANS.pop(self.call_id, None) is not None:
             self._finish()
 
@@ -399,20 +415,21 @@ class SarvamCallWorker:
         if self._on_finished is not None:
             self._on_finished()
 
-    async def _wait_for_webhook(self) -> None:
-        budget = self._call_budget_s()
-        try:
-            await asyncio.wait_for(self._webhook_done.wait(), timeout=self._talking_after_s)
-        except TimeoutError:
+    async def _wait_for_webhook(self, placed_ms: float) -> None:
+        deadline = placed_ms + self._settings.call_result_timeout_s * 1000
+        talking_at = placed_ms + self._talking_after_s * 1000
+        if talking_at < deadline:
+            if await self._clock.sleep_until(talking_at, interrupt=self._webhook_done):
+                return
             await self._report_talking()
-            try:
-                await asyncio.wait_for(
-                    self._webhook_done.wait(), timeout=max(0.0, budget - self._talking_after_s)
-                )
-            except TimeoutError:
-                logger.warning("Sarvam webhook never arrived (call_id={})", self.call_id)
-                if not self._hooks.is_terminal(self.call_id):
-                    await self._hooks.end(self.call_id, END_TIMEOUT, status=CALL_FAILED)
+        if await self._clock.sleep_until(deadline, interrupt=self._webhook_done):
+            return
+        if self._delivery_started or self._hooks.is_terminal(self.call_id):
+            return
+        self._timed_out = True
+        self._orphan()
+        await self._hooks.end(self.call_id, END_TIMEOUT, status=CALL_NO_RESULT)
+        self._finish()  # free the slot without discarding the late webhook route
 
     async def _report_talking(self) -> None:
         if not self._talking_reported and not self._hooks.is_terminal(self.call_id):
@@ -431,6 +448,9 @@ class SarvamCallWorker:
 
     async def on_webhook(self, payload: Mapping[str, Any]) -> None:
         """Apply one verified, first-time webhook delivery to this call."""
+        if self._delivery_started:
+            return
+        self._delivery_started = True
         try:
             await self._apply(payload)
         finally:
@@ -446,14 +466,20 @@ class SarvamCallWorker:
             status,
             mask_phone(self._shop.phone_e164),
         )
-        if status in ("no_answer", "busy"):
-            if not self._hooks.is_terminal(self.call_id):
-                reason = END_NO_ANSWER if status == "no_answer" else "busy"
-                await self._hooks.end(self.call_id, reason, status=CALL_NO_ANSWER)
-            return
         if status != "connected":
+            if self._timed_out and not await self._hooks.resume_result(
+                self.call_id,
+                outcome=status if status in ("no_answer", "busy") else "failed",
+                record=None,
+                captions=[],
+            ):
+                return
             if not self._hooks.is_terminal(self.call_id):
-                await self._hooks.end(self.call_id, END_ERROR, status=CALL_FAILED)
+                if status in ("no_answer", "busy"):
+                    reason = END_NO_ANSWER if status == "no_answer" else "busy"
+                    await self._hooks.end(self.call_id, reason, status=CALL_NO_ANSWER)
+                else:
+                    await self._hooks.end(self.call_id, END_ERROR, status=CALL_FAILED)
             return
 
         raw_vars = payload.get("final_agent_variables")
@@ -462,10 +488,9 @@ class SarvamCallWorker:
         if refused:
             # do-not-call, even after an early stop and even when the opt-out came late
             self._record_outcome("declined")
-        if self._hooks.is_terminal(self.call_id):
+        if not self._timed_out and self._hooks.is_terminal(self.call_id):
             return  # closed by early stop or the watchdog while the phone call went on
 
-        await self._report_talking()
         captions: list[dict[str, str]] = []
         turns = payload.get("interaction_transcript")
         for turn in turns if isinstance(turns, list) else []:
@@ -476,31 +501,43 @@ class SarvamCallWorker:
                 continue
             speaker = SPEAKER_AGENT if turn.get("role") == "agent" else SPEAKER_SHOP
             captions.append({"speaker": speaker, "text": text})
-            await self._hooks.caption(self.call_id, speaker, text, None)
-
-        if not consented(variables):
-            # No explicit yes (refused, opted out, or consent missing or blank): no stock, price
-            # or hold field from this call is recorded or used, whatever else the agent filled in.
-            reason = "declined" if refused else "no_consent"
+        reason = "declined" if refused else "no_consent"
+        record = None
+        if consented(variables):
+            record = record_from_variables(
+                variables,
+                unit=str(self._request.get("unit") or ""),
+                allow_holds=self._allow_holds,
+            )
+            suggested = alternative_shop(variables, record, captions)
+            if suggested:
+                record["alternative_shop"] = suggested
+            record = align_readback(record, captions)
+        if self._timed_out and not await self._hooks.resume_result(
+            self.call_id,
+            outcome=status if record else reason,
+            record=record,
+            captions=captions if record else [],
+        ):
+            return
+        await self._report_talking()
+        for caption in captions:
+            await self._hooks.caption(self.call_id, caption["speaker"], caption["text"], None)
+        if record is None:
+            # Never use stock, price or hold fields without explicit consent.
             await self._hooks.end(self.call_id, reason, status=CALL_NO_ANSWER)
             return
-        record = record_from_variables(
-            variables,
-            unit=str(self._request.get("unit") or ""),
-            allow_holds=self._allow_holds,
-        )
-        suggested = alternative_shop(variables, record, captions)
-        if suggested:
-            record["alternative_shop"] = suggested
-        await self._hooks.record(self.call_id, align_readback(record, captions))
+        await self._hooks.record(self.call_id, record)
         await self._hooks.end(self.call_id, END_COMPLETED)
 
 
-def make_call_worker(settings: Settings, *, hunt_id: str, **kwargs: Any) -> CallWorker:
+def make_call_worker(
+    settings: Settings, *, hunt_id: str, clock: Clock | None = None, **kwargs: Any
+) -> CallWorker:
     """The live worker for CALL_BACKEND: Vobiz + Pipecat (default) or a hosted Sarvam agent."""
     if settings.uses_sarvam_agent:
         kwargs.pop("provider", None)  # a Vobiz provider; the Sarvam worker builds its own
-        return SarvamCallWorker(settings=settings, hunt_id=hunt_id, **kwargs)
+        return SarvamCallWorker(settings=settings, hunt_id=hunt_id, clock=clock, **kwargs)
     from app.workers.live import LiveCallWorker
 
     return LiveCallWorker(settings=settings, **kwargs)

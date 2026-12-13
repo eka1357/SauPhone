@@ -82,8 +82,10 @@ nearby-live (ADR-020) adds `distance_m` (metres from the user) and `contact_phon
 ### Statuses
 
 - Hunt: `dialing`, `found`, `exhausted`, `cancelled`, `failed`.
-- Call: `queued`, `ringing`, `talking`, `confirmed`, `available`, `no_stock`, `no_answer`, `needs_check`, `stopped`, `failed`.
+- Call: `queued`, `ringing`, `talking`, `confirmed`, `available`, `no_stock`, `no_answer`, `no_result`, `needs_check`, `stopped`, `failed`.
 - `end_reason`: `completed`, `no_answer`, `busy`, `rejected`, `voicemail`, `silent`, `early_stop`, `cancelled`, `timeout`, `hung_up`, `wrong_number`, `error`.
+
+Hosted calls whose notes have not arrived `CALL_RESULT_TIMEOUT_S` seconds after placement (default 150) emit terminal `call.updated` with `status=no_result`, `end_reason=timeout` and no stock decision. Count them with unanswered calls. A signed late result can replace only this outcome while the hunt is still dialing. It follows the normal consent and verification path. After the hunt ends it stays in the private, in-memory late evidence log, outside the event stream, snapshots and replays. Opt-outs still apply. Timing out does not hang up a hosted call.
 
 ## 3. REST endpoints
 

@@ -94,6 +94,7 @@ const CALL_LABEL = {
   available: "In stock",
   no_stock: "No stock",
   no_answer: "No answer",
+  no_result: "No result",
   needs_check: "Needs a check",
   stopped: "Stopped early",
   failed: "Failed",
@@ -1665,7 +1666,8 @@ function updateTile(view, call, winner) {
   view.pill.textContent = pillLabel(call);
   const sarvamLive = isSarvamBackend() && call.worker === "live";
   view.pending.hidden = !(sarvamLive && !CALL_TERMINAL.has(call.status) && !call.captions.length);
-  view.received.hidden = !(sarvamLive && CALL_TERMINAL.has(call.status) && call.status !== "stopped");
+  view.received.hidden = !(sarvamLive && CALL_TERMINAL.has(call.status) &&
+    !["stopped", "no_result", "failed"].includes(call.status));
   view.langChip.textContent = LANG_SHORT[call.language] || "";
 
   const fresh = [];
@@ -1682,7 +1684,10 @@ function updateTile(view, call, winner) {
   if (noConvo) {
     view.emptyCaps.textContent = `No conversation: ${END_REASON[call.end_reason] || "no one spoke"}`;
   }
-  view.emptyCaps.hidden = !noConvo;
+  if (call.status === "no_result") {
+    view.emptyCaps.textContent = "No result received. The call notes did not arrive.";
+  }
+  view.emptyCaps.hidden = !noConvo && call.status !== "no_result";
   const hasProof = Boolean(PROOF_STATUSES.has(call.status) && call.result);
   view.fullBtn.textContent = hasProof ? "View evidence" : "View full conversation";
   view.fullBtn.hidden = !hasProof && call.captions.length === 0;
@@ -2141,7 +2146,7 @@ function outcomeCounts(calls) {
     else if (call.status === "needs_check") needsCheck += 1;
     else if (call.status === "stopped") stopped += 1;
     else if (call.status === "failed") failed += 1;
-    else if (call.status === "no_answer") {
+    else if (call.status === "no_answer" || call.status === "no_result") {
       if (call.end_reason === "declined") declined += 1;
       else if (call.end_reason === "no_consent") noConsent += 1;
       else if (call.end_reason === "automated_line") automated += 1;

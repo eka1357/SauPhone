@@ -25,6 +25,7 @@ CALL_CONFIRMED: Final = "confirmed"
 CALL_AVAILABLE: Final = "available"
 CALL_NO_STOCK: Final = "no_stock"
 CALL_NO_ANSWER: Final = "no_answer"
+CALL_NO_RESULT: Final = "no_result"
 CALL_NEEDS_CHECK: Final = "needs_check"
 CALL_STOPPED: Final = "stopped"
 CALL_FAILED: Final = "failed"
@@ -35,6 +36,7 @@ CALL_TERMINAL: Final[frozenset[str]] = frozenset(
         CALL_AVAILABLE,
         CALL_NO_STOCK,
         CALL_NO_ANSWER,
+        CALL_NO_RESULT,
         CALL_NEEDS_CHECK,
         CALL_STOPPED,
         CALL_FAILED,
